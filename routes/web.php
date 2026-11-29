@@ -2,6 +2,11 @@
 
 use App\Http\Controllers\Admin\DashboardAdminController;
 use App\Http\Controllers\Admin\KelolaAlatController;
+use App\Http\Controllers\Admin\KelolaDendaController;
+use App\Http\Controllers\Admin\KelolaKategoriController;
+use App\Http\Controllers\Admin\KelolaPaketController;
+use App\Http\Controllers\Admin\KelolaPenggunaController;
+use App\Http\Controllers\Admin\LaporanTransaksiController;
 use App\Http\Controllers\AutentikasiController;
 use App\Http\Controllers\KatalogPublikController;
 use App\Http\Controllers\PenyewaanPelangganController;
@@ -34,17 +39,38 @@ Route::middleware(['auth', 'peran:pelanggan'])->prefix('pelanggan')->name('pelan
 // Route Area Admin
 Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardAdminController::class, 'indeks'])->name('dashboard');
+
     Route::get('/alat', [KelolaAlatController::class, 'indeks'])->name('alat.index');
     Route::get('/alat/tambah', [KelolaAlatController::class, 'tambah'])->name('alat.create');
     Route::post('/alat', [KelolaAlatController::class, 'simpan'])->name('alat.store');
     Route::get('/alat/{alatCamping}/ubah', [KelolaAlatController::class, 'ubah'])->name('alat.edit');
     Route::put('/alat/{alatCamping}', [KelolaAlatController::class, 'perbarui'])->name('alat.update');
     Route::delete('/alat/{alatCamping}', [KelolaAlatController::class, 'hapus'])->name('alat.destroy');
-    Route::view('/kategori', 'admin.kategori.index')->name('kategori.index');
-    Route::view('/paket', 'admin.paket.index')->name('paket.index');
-    Route::view('/denda', 'admin.denda.index')->name('denda.index');
-    Route::view('/pengguna', 'admin.pengguna.index')->name('pengguna.index');
-    Route::view('/laporan', 'admin.laporan.index')->name('laporan.index');
+
+    Route::get('/kategori', [KelolaKategoriController::class, 'indeks'])->name('kategori.index');
+    Route::post('/kategori', [KelolaKategoriController::class, 'simpan'])->name('kategori.store');
+    Route::put('/kategori/{kategoriAlat}', [KelolaKategoriController::class, 'perbarui'])->name('kategori.update');
+    Route::delete('/kategori/{kategoriAlat}', [KelolaKategoriController::class, 'hapus'])->name('kategori.destroy');
+
+    Route::get('/paket', [KelolaPaketController::class, 'indeks'])->name('paket.index');
+    Route::post('/paket', [KelolaPaketController::class, 'simpan'])->name('paket.store');
+    Route::put('/paket/{paketSewa}', [KelolaPaketController::class, 'perbarui'])->name('paket.update');
+    Route::delete('/paket/{paketSewa}', [KelolaPaketController::class, 'hapus'])->name('paket.destroy');
+
+    Route::get('/denda', [KelolaDendaController::class, 'indeks'])->name('denda.index');
+    Route::post('/denda', [KelolaDendaController::class, 'simpan'])->name('denda.store');
+    Route::put('/denda/{denda}', [KelolaDendaController::class, 'perbarui'])->name('denda.update');
+    Route::patch('/denda/{denda}/lunasi', [KelolaDendaController::class, 'lunasi'])->name('denda.lunasi');
+    Route::delete('/denda/{denda}', [KelolaDendaController::class, 'hapus'])->name('denda.destroy');
+
+    Route::get('/pengguna', [KelolaPenggunaController::class, 'indeks'])->name('pengguna.index');
+    Route::post('/pengguna', [KelolaPenggunaController::class, 'simpan'])->name('pengguna.store');
+    Route::put('/pengguna/{user}', [KelolaPenggunaController::class, 'perbarui'])->name('pengguna.update');
+    Route::delete('/pengguna/{user}', [KelolaPenggunaController::class, 'hapus'])->name('pengguna.destroy');
+
+    Route::get('/laporan', [LaporanTransaksiController::class, 'indeks'])->name('laporan.index');
+    Route::patch('/laporan/{penyewaan}/status', [LaporanTransaksiController::class, 'perbaruiStatus'])->name('laporan.status');
+    Route::delete('/laporan/{penyewaan}', [LaporanTransaksiController::class, 'hapus'])->name('laporan.destroy');
 });
 
 // Route Area Petugas & Admin

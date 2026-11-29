@@ -3,45 +3,105 @@
 @section('judul', 'Kategori Alat')
 
 @section('konten')
-@php
-    $daftarKategori = \App\Models\KategoriAlat::withCount('alatCamping')
-        ->orderBy('nama_kategori')
-        ->get();
-@endphp
+<div x-data="{
+    modalTerbuka: false,
+    modeEdit: false,
+    aksiUrl: '{{ route('admin.kategori.store') }}',
+    namaKategori: '',
+    bukaTambah() {
+        this.modeEdit = false
+        this.aksiUrl = '{{ route('admin.kategori.store') }}'
+        this.namaKategori = ''
+        this.modalTerbuka = true
+    },
+    bukaEdit(url, nama) {
+        this.modeEdit = true
+        this.aksiUrl = url
+        this.namaKategori = nama
+        this.modalTerbuka = true
+    }
+}">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-zinc-600">Kelola kategori pengelompokan alat camping di katalog.</p>
+        <div class="flex items-center gap-2.5">
+            <a href="{{ route('admin.alat.index') }}" class="tombol-garis">Kelola Alat Katalog</a>
+            <button type="button" @click="bukaTambah()" class="tombol-utama">
+                <x-ikon nama="tambah" kelas="h-4 w-4" />
+                Tambah Kategori
+            </button>
+        </div>
+    </div>
 
-<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <p class="text-sm text-zinc-600">Daftar kategori pengelompokan alat camping di katalog.</p>
-    <a href="{{ route('admin.alat.index') }}" class="tombol-garis self-start sm:self-auto">
-        Kelola Alat Katalog
-    </a>
-</div>
-
-<div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-    <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-            <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                <tr>
-                    <th class="px-6 py-3">Nama Kategori</th>
-                    <th class="px-6 py-3">Slug</th>
-                    <th class="px-6 py-3">Jumlah Alat</th>
-                    <th class="px-6 py-3">Ditambahkan</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-zinc-200">
-                @forelse ($daftarKategori as $kategori)
-                    <tr class="transition hover:bg-zinc-50/70">
-                        <td class="px-6 py-4 font-medium text-zinc-900">{{ $kategori->nama_kategori }}</td>
-                        <td class="px-6 py-4 font-mono text-xs text-zinc-500">{{ $kategori->slug }}</td>
-                        <td class="px-6 py-4 text-zinc-700 tabular-nums">{{ $kategori->alat_camping_count }} item</td>
-                        <td class="px-6 py-4 text-xs text-zinc-500 tabular-nums">{{ $kategori->created_at?->locale('id')->translatedFormat('d M Y') ?? '-' }}</td>
-                    </tr>
-                @empty
+    <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     <tr>
-                        <td colspan="4" class="px-6 py-14 text-center text-sm text-zinc-500">Belum ada kategori alat yang terdaftar.</td>
+                        <th class="px-6 py-3">Nama Kategori</th>
+                        <th class="px-6 py-3">Slug</th>
+                        <th class="px-6 py-3">Jumlah Alat</th>
+                        <th class="px-6 py-3">Ditambahkan</th>
+                        <th class="px-6 py-3 text-right">Aksi</th>
                     </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-zinc-200">
+                    @forelse ($daftarKategori as $kategori)
+                        <tr class="transition hover:bg-zinc-50/70">
+                            <td class="px-6 py-4 font-medium text-zinc-900">{{ $kategori->nama_kategori }}</td>
+                            <td class="px-6 py-4 font-mono text-xs text-zinc-500">{{ $kategori->slug }}</td>
+                            <td class="px-6 py-4 text-zinc-700 tabular-nums">{{ $kategori->alat_camping_count }} item</td>
+                            <td class="px-6 py-4 text-xs text-zinc-500 tabular-nums">{{ $kategori->created_at?->locale('id')->translatedFormat('d M Y') ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-6 py-4 text-right">
+                                <div class="inline-flex items-center gap-2">
+                                    <button type="button" @click="bukaEdit('{{ route('admin.kategori.update', $kategori) }}', @js($kategori->nama_kategori))" class="tombol-garis px-3 py-1.5 text-xs">
+                                        <x-ikon nama="edit" kelas="h-3.5 w-3.5" />
+                                        Edit
+                                    </button>
+                                    <form action="{{ route('admin.kategori.destroy', $kategori) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="tombol-bahaya px-3 py-1.5 text-xs">
+                                            <x-ikon nama="hapus" kelas="h-3.5 w-3.5" />
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-14 text-center text-sm text-zinc-500">Belum ada kategori alat yang terdaftar.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{-- Modal Tambah/Edit Kategori --}}
+    <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs">
+        <div @click.outside="modalTerbuka = false" class="kartu w-full max-w-md overflow-hidden shadow-xl">
+            <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
+                <h3 class="text-sm font-semibold text-zinc-900" x-text="modeEdit ? 'Edit Kategori Alat' : 'Tambah Kategori Alat'"></h3>
+                <button type="button" @click="modalTerbuka = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
+                    <x-ikon nama="silang" kelas="h-4 w-4" />
+                </button>
+            </div>
+            <form :action="aksiUrl" method="POST" class="space-y-4 p-6">
+                @csrf
+                <template x-if="modeEdit">
+                    <input type="hidden" name="_method" value="PUT">
+                </template>
+                <div>
+                    <label for="nama_kategori" class="label-input">Nama Kategori</label>
+                    <input type="text" id="nama_kategori" name="nama_kategori" x-model="namaKategori" required class="kolom-input" placeholder="Contoh: Tenda & Shelter">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="modalTerbuka = false" class="tombol-garis">Batal</button>
+                    <button type="submit" class="tombol-utama" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Kategori'"></button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 @endsection
