@@ -4,11 +4,6 @@
 
 @section('konten')
 @php
-    $transaksiTerbaru = \App\Models\Penyewaan::with(['pelanggan', 'detailPenyewaan.alat'])
-        ->latest()
-        ->take(5)
-        ->get();
-
     $daftarKpi = [
         ['Total Alat Camping', $statistik['total_alat'], 'tenda'],
         ['Kategori Alat', $statistik['total_kategori'], 'tag'],
@@ -17,9 +12,8 @@
     ];
 @endphp
 
-{{-- Subheader aksi tanpa duplikasi judul halaman --}}
 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <p class="text-sm text-zinc-600">Ringkasan data katalog, penyewaan aktif, dan pendapatan masuk.</p>
+    <p class="text-sm text-zinc-600">Ringkasan data katalog, grafik penyewaan, dan pendapatan masuk.</p>
     <div class="flex items-center gap-2.5">
         <a href="{{ route('petugas.antrean') }}" class="tombol-garis">
             Antrean Verifikasi
@@ -31,7 +25,7 @@
     </div>
 </div>
 
-{{-- Kartu KPI minimalis tanpa kotak ikon pastel --}}
+{{-- Kartu KPI --}}
 <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     @foreach ($daftarKpi as $kpi)
         <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
@@ -50,8 +44,42 @@
     @endforeach
 </div>
 
+{{-- Grafik Pendapatan dan Status Penyewaan --}}
+<div class="mt-6 grid gap-6 lg:grid-cols-12">
+    <section class="rounded-xl border border-zinc-200 bg-white p-6 lg:col-span-8">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-sm font-semibold text-zinc-900">Pendapatan & Jumlah Penyewaan</h2>
+                <p class="mt-0.5 text-xs text-zinc-500">Rekap 6 bulan terakhir</p>
+            </div>
+            <span class="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-600">6 Bulan</span>
+        </div>
+        <div class="mt-5 h-64">
+            <canvas id="grafik-pendapatan"></canvas>
+        </div>
+    </section>
+
+    <section class="rounded-xl border border-zinc-200 bg-white p-6 lg:col-span-4">
+        <div>
+            <h2 class="text-sm font-semibold text-zinc-900">Distribusi Status Sewa</h2>
+            <p class="mt-0.5 text-xs text-zinc-500">Proporsi status seluruh transaksi</p>
+        </div>
+        <div class="mt-4 flex h-44 items-center justify-center">
+            <canvas id="grafik-status"></canvas>
+        </div>
+        <div class="mt-4 space-y-2 border-t border-zinc-100 pt-3">
+            @foreach ($grafikKategori as $itemKategori)
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-zinc-600">{{ $itemKategori['label'] }}</span>
+                    <span class="font-semibold text-zinc-900 tabular-nums">{{ $itemKategori['total'] }} alat</span>
+                </div>
+            @endforeach
+        </div>
+    </section>
+</div>
+
 {{-- Tabel transaksi terbaru --}}
-<div class="mt-8 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+<div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
     <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
         <div>
             <h2 class="text-sm font-semibold text-zinc-900">Transaksi Penyewaan Terbaru</h2>
@@ -90,7 +118,7 @@
                             @endforeach
                         </td>
                         <td class="whitespace-nowrap px-6 py-3.5 text-xs text-zinc-600 tabular-nums">
-                            {{ $sewa->tanggal_sewa->locale('id')->translatedFormat('d M') }} &ndash; {{ $sewa->tanggal_kembali->locale('id')->translatedFormat('d M Y') }}
+                            {{ $sewa->tanggal_sewa->locale('id')->translatedFormat('d M') }} s/d {{ $sewa->tanggal_kembali->locale('id')->translatedFormat('d M Y') }}
                         </td>
                         <td class="whitespace-nowrap px-6 py-3.5 font-medium text-zinc-900 tabular-nums">@rupiah($sewa->jumlah_dibayar)</td>
                         <td class="whitespace-nowrap px-6 py-3.5"><x-lencana-status :status="$sewa->status_sewa" /></td>
@@ -107,3 +135,76 @@
     </div>
 </div>
 @endsection
+
+@push('skrip')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    const dataBulanan = @json($grafikBulanan);
+    const dataStatus = @json($grafikStatus);
+
+    new Chart(document.getElementById('grafik-pendapatan'), {
+        type: 'bar',
+        data: {
+            labels: dataBulanan.map(item => item.label),
+            datasets: [
+                {
+                    label: 'Pendapatan (Rp)',
+                    data: dataBulanan.map(item => item.pendapatan),
+                    backgroundColor: '#14532D',
+                    borderRadius: 6,
+                    yAxisID: 'y',
+                },
+                {
+                    label: 'Jumlah Transaksi',
+                    data: dataBulanan.map(item => item.transaksi),
+                    type: 'line',
+                    borderColor: '#18181B',
+                    backgroundColor: '#18181B',
+                    tension: 0.3,
+                    yAxisID: 'y1',
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        font: { size: 11 },
+                        callback: (val) => 'Rp ' + Number(val).toLocaleString('id-ID')
+                    }
+                },
+                y1: {
+                    beginAtZero: true,
+                    position: 'right',
+                    grid: { drawOnChartArea: false },
+                    ticks: { stepSize: 1, font: { size: 11 } }
+                }
+            }
+        }
+    });
+
+    const totalStatus = dataStatus.reduce((acc, item) => acc + item.total, 0);
+    new Chart(document.getElementById('grafik-status'), {
+        type: 'doughnut',
+        data: {
+            labels: totalStatus ? dataStatus.map(item => item.label) : ['Belum ada transaksi'],
+            datasets: [{
+                data: totalStatus ? dataStatus.map(item => item.total) : [1],
+                backgroundColor: totalStatus ? ['#D97706', '#14532D', '#18181B', '#059669', '#DC2626'] : ['#E4E4E7'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+    });
+</script>
+@endpush
