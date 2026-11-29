@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -80,13 +81,12 @@ class PenyewaanPelangganController extends Controller
             ],
             'bukti_bayar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'foto_ktp_jaminan' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'setuju_ambil_di_toko' => ['accepted'],
-            'setuju_jaminan_ktp' => ['accepted'],
+            'setuju_ketentuan' => ['required_without:setuju_ambil_di_toko', 'accepted'],
         ], [
             'nik.digits' => 'NIK wajib berjumlah tepat 16 digit angka.',
             'nik.unique' => 'NIK tersebut sudah terdaftar pada akun pengguna lain.',
-            'setuju_ambil_di_toko.accepted' => 'Anda wajib menyetujui pengambilan alat langsung di toko (Self-Pickup).',
-            'setuju_jaminan_ktp.accepted' => 'Anda wajib menyetujui penyerahan KTP fisik asli saat mengambil alat.',
+            'setuju_ketentuan.accepted' => 'Anda wajib menyetujui ketentuan penyewaan RimbaCamp.',
+            'setuju_ketentuan.required_without' => 'Anda wajib menyetujui ketentuan penyewaan RimbaCamp.',
         ]);
 
         // Validasi ulang stok ketersediaan pada rentang tanggal
@@ -105,37 +105,74 @@ class PenyewaanPelangganController extends Controller
         $subtotal = $durasiHari * (int) $dataValid['jumlah'] * (float) $alatCamping->harga_per_hari;
         $jumlahDibayar = $dataValid['tipe_pembayaran'] === 'dp' ? ($subtotal * 0.5) : $subtotal;
 
-        $pathBuktiBayar = $request->file('bukti_bayar')->store('bukti_bayar', 'public');
-        $pathFotoKtp = $request->file('foto_ktp_jaminan')->store('ktp_jaminan', 'public');
+        // Cegah pengiriman ganda dengan atomic lock per pengguna
+        $kunciProses = Cache::lock('checkout_pelanggan_'.$pengguna->id, 10);
+        if (! $kunciProses->get()) {
+            return redirect()->route('pelanggan.sewa-saya')
+                ->with('sukses', 'Pesanan Anda sedang diproses, mohon tunggu sebentar.');
+        }
 
-        DB::transaction(function () use ($pengguna, $alatCamping, $dataValid, $hasilNik, $subtotal, $jumlahDibayar, $pathBuktiBayar, $pathFotoKtp) {
-            // Perbarui profil pelanggan dengan data hasil API NIK
-            $pengguna->update($hasilNik['data']);
+        try {
+            $statusTransaksi = DB::transaction(function () use ($pengguna, $alatCamping, $dataValid, $hasilNik, $subtotal, $jumlahDibayar, $request) {
+                // Cegah duplikasi pesanan identik dalam 30 detik terakhir
+                $sudahAda = Penyewaan::where('user_id', $pengguna->id)
+                    ->where('created_at', '>=', now()->subSeconds(30))
+                    ->where('tanggal_sewa', $dataValid['tanggal_sewa'])
+                    ->where('tanggal_kembali', $dataValid['tanggal_kembali'])
+                    ->where('total_harga', $subtotal)
+                    ->exists();
 
-            // Buat data transaksi penyewaan
-            $penyewaan = Penyewaan::create([
-                'kode_booking' => 'CMP-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
-                'user_id' => $pengguna->id,
-                'tanggal_sewa' => $dataValid['tanggal_sewa'],
-                'tanggal_kembali' => $dataValid['tanggal_kembali'],
-                'tipe_pembayaran' => $dataValid['tipe_pembayaran'],
-                'total_harga' => $subtotal,
-                'jumlah_dibayar' => $jumlahDibayar,
-                'bukti_bayar' => $pathBuktiBayar,
-                'foto_ktp_jaminan' => $pathFotoKtp,
-                'status_sewa' => 'menunggu_acc',
-                'status_jaminan_ktp' => 'belum_diserahkan',
-            ]);
+                if ($sudahAda) {
+                    return 'duplikat';
+                }
 
-            // Buat rincian item yang disewa
-            DetailPenyewaan::create([
-                'penyewaan_id' => $penyewaan->id,
-                'alat_id' => $alatCamping->id,
-                'jumlah' => (int) $dataValid['jumlah'],
-                'harga_satuan' => $alatCamping->harga_per_hari,
-                'subtotal' => $subtotal,
-            ]);
-        });
+                // Kunci baris alat untuk mencegah race condition stok
+                $alatTerkunci = AlatCamping::whereKey($alatCamping->id)->lockForUpdate()->firstOrFail();
+                if ($alatTerkunci->hitungStokTersedia($dataValid['tanggal_sewa'], $dataValid['tanggal_kembali']) < (int) $dataValid['jumlah']) {
+                    return 'stok_habis';
+                }
+
+                $pathBuktiBayar = $request->file('bukti_bayar')->store('bukti_bayar', 'public');
+                $pathFotoKtp = $request->file('foto_ktp_jaminan')->store('ktp_jaminan', 'public');
+
+                $pengguna->update($hasilNik['data']);
+
+                $penyewaan = Penyewaan::create([
+                    'kode_booking' => 'CMP-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
+                    'user_id' => $pengguna->id,
+                    'tanggal_sewa' => $dataValid['tanggal_sewa'],
+                    'tanggal_kembali' => $dataValid['tanggal_kembali'],
+                    'tipe_pembayaran' => $dataValid['tipe_pembayaran'],
+                    'total_harga' => $subtotal,
+                    'jumlah_dibayar' => $jumlahDibayar,
+                    'bukti_bayar' => $pathBuktiBayar,
+                    'foto_ktp_jaminan' => $pathFotoKtp,
+                    'status_sewa' => 'menunggu_acc',
+                    'status_jaminan_ktp' => 'belum_diserahkan',
+                ]);
+
+                DetailPenyewaan::create([
+                    'penyewaan_id' => $penyewaan->id,
+                    'alat_id' => $alatTerkunci->id,
+                    'jumlah' => (int) $dataValid['jumlah'],
+                    'harga_satuan' => $alatTerkunci->harga_per_hari,
+                    'subtotal' => $subtotal,
+                ]);
+
+                return 'berhasil';
+            });
+
+            if ($statusTransaksi === 'duplikat') {
+                return redirect()->route('pelanggan.sewa-saya')
+                    ->with('sukses', 'Pengajuan sewa sudah tercatat sebelumnya.');
+            }
+
+            if ($statusTransaksi === 'stok_habis') {
+                return back()->withInput()->with('galat', 'Stok tidak mencukupi pada tanggal yang dipilih.');
+            }
+        } finally {
+            $kunciProses->release();
+        }
 
         return redirect()->route('pelanggan.sewa-saya')
             ->with('sukses', 'Pengajuan sewa berhasil dikirim dan sedang menunggu verifikasi Petugas.');

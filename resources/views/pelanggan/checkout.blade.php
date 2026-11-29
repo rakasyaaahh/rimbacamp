@@ -13,7 +13,7 @@
     </div>
 </div>
 
-<form action="{{ route('pelanggan.checkout.simpan', $alatCamping) }}" method="POST" enctype="multipart/form-data" class="grid gap-8 lg:grid-cols-12">
+<form id="form-checkout" action="{{ route('pelanggan.checkout.simpan', $alatCamping) }}" method="POST" enctype="multipart/form-data" class="grid gap-8 lg:grid-cols-12">
     @csrf
     <input type="hidden" name="tanggal_sewa" value="{{ $tanggalSewa }}">
     <input type="hidden" name="tanggal_kembali" value="{{ $tanggalKembali }}">
@@ -101,17 +101,17 @@
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14532D] text-xs font-semibold text-white tabular-nums">3</span>
                 <h2 class="text-sm font-semibold text-zinc-900">Persetujuan</h2>
             </div>
-            <div class="mt-5 space-y-3">
-                @foreach (['setuju_ambil_di_toko' => ['Ambil sendiri di toko', 'Saya akan mengambil dan mengembalikan alat langsung di toko (self-pickup).'], 'setuju_jaminan_ktp' => ['Serahkan KTP fisik asli', 'Saya bersedia menyerahkan KTP asli sesuai NIK di atas untuk ditahan selama masa sewa.']] as $namaSetuju => [$judulSetuju, $isiSetuju])
-                    <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 p-4 transition has-[:checked]:border-[#14532D] has-[:checked]:bg-emerald-50/40">
-                        <input type="checkbox" name="{{ $namaSetuju }}" value="1" required @checked(old($namaSetuju)) class="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-[#14532D]">
-                        <span>
-                            <span class="block text-sm font-medium text-zinc-900">{{ $judulSetuju }}</span>
-                            <span class="block text-xs text-zinc-500">{{ $isiSetuju }}</span>
-                        </span>
-                    </label>
-                @endforeach
-            </div>
+
+            <label class="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 p-4 transition has-[:checked]:border-[#14532D] has-[:checked]:bg-emerald-50/40">
+                <input type="checkbox" id="setuju_ketentuan" name="setuju_ketentuan" value="1" required @checked(old('setuju_ketentuan')) class="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-[#14532D]">
+                <span class="flex-1">
+                    <span class="block text-sm font-medium text-zinc-900">Saya menyetujui Ketentuan Penyewaan RimbaCamp</span>
+                    <span class="mt-1 block text-xs leading-relaxed text-zinc-500">
+                        Wajib ambil dan kembalikan alat di toko (self-pickup) serta menyerahkan KTP fisik asli sesuai NIK sebagai jaminan.
+                        <button type="button" id="tombol-buka-modal" class="ml-1 font-semibold text-[#14532D] underline hover:text-emerald-950">Lihat Ketentuan Lengkap</button>
+                    </span>
+                </span>
+            </label>
         </section>
     </div>
 
@@ -153,8 +153,8 @@
                     </div>
                 </dl>
 
-                <button type="submit" class="tombol-utama mt-5 w-full py-3">
-                    Ajukan Penyewaan
+                <button type="submit" id="tombol-submit-checkout" class="tombol-utama mt-5 w-full py-3">
+                    <span id="teks-submit-checkout">Ajukan Penyewaan</span>
                     <x-ikon nama="panah-kanan" kelas="h-4 w-4" />
                 </button>
                 <p class="mt-3 text-center text-xs text-zinc-500">Pesanan akan diverifikasi oleh petugas toko.</p>
@@ -162,6 +162,45 @@
         </div>
     </aside>
 </form>
+
+{{-- Modal Pernyataan dan Ketentuan Pelanggan --}}
+<div id="modal-pernyataan" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="judul-modal-pernyataan">
+    <div class="kartu flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden shadow-xl">
+        <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
+            <div class="flex items-center gap-2.5">
+                <x-ikon nama="tameng" kelas="h-5 w-5 text-[#14532D]" />
+                <h3 id="judul-modal-pernyataan" class="text-base font-semibold text-zinc-900">Pernyataan & Ketentuan Pelanggan</h3>
+            </div>
+            <button type="button" id="tombol-tutup-modal" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-900" aria-label="Tutup">
+                <x-ikon nama="silang" kelas="h-4 w-4" />
+            </button>
+        </div>
+
+        <div class="space-y-4 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-zinc-600">
+            <p class="font-medium text-zinc-900">Dengan mengajukan penyewaan alat camping di RimbaCamp, saya sebagai pelanggan menyatakan dan menyetujui seluruh ketentuan berikut ini:</p>
+
+            <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
+                <h4 class="font-semibold text-zinc-900">1. Pengambilan dan Pengembalian di Toko (Self-Pickup)</h4>
+                <p class="mt-1 text-xs leading-relaxed text-zinc-600">Seluruh proses pengambilan maupun pengembalian perlengkapan wajib dilakukan secara langsung di toko fisik RimbaCamp sesuai tanggal sewa dan tanggal kembali yang tertera pada pesanan. Pelanggan wajib memeriksa kondisi serta jumlah kelengkapan standar bersama petugas saat serah terima berlangsung.</p>
+            </div>
+
+            <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
+                <h4 class="font-semibold text-zinc-900">2. Penyerahan Jaminan KTP Fisik Asli</h4>
+                <p class="mt-1 text-xs leading-relaxed text-zinc-600">Pelanggan wajib menyerahkan satu kartu KTP fisik asli yang masih berlaku dan sesuai dengan nomor 16 digit NIK yang diisikan pada formulir checkout. Identitas selain KTP tidak dapat diterima sebagai jaminan. KTP fisik akan disimpan secara aman oleh pihak toko selama masa sewa dan dikembalikan setelah seluruh alat kembali dalam kondisi lengkap.</p>
+            </div>
+
+            <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
+                <h4 class="font-semibold text-zinc-900">3. Tanggung Jawab Kelengkapan, Kerusakan, dan Keterlambatan</h4>
+                <p class="mt-1 text-xs leading-relaxed text-zinc-600">Pelanggan bertanggung jawab penuh menjaga kebersihan, keutuhan fungsi, dan kelengkapan standar alat selama masa penyewaan. Apabila terjadi keterlambatan pengembalian melewati jadwal, kehilangan bagian alat, atau kerusakan akibat kelalaian penggunaan, pelanggan bersedia melunasi sisa pembayaran serta biaya denda sesuai ketentuan yang berlaku di toko.</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 bg-[#FAFAFA] px-6 py-4">
+            <button type="button" id="tombol-batal-modal" class="tombol-garis px-4 py-2 text-xs">Tutup</button>
+            <button type="button" id="tombol-setuju-modal" class="tombol-utama px-4 py-2 text-xs">Saya Mengerti & Setuju</button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('skrip')
@@ -228,6 +267,41 @@
             document.getElementById('teks-cek-nik').textContent = 'Cek NIK';
             tombolNik.disabled = masukanNik.value.length !== 16;
         }
+    });
+
+    // Proteksi double-submit saat klik Ajukan Penyewaan berkali-kali
+    const formCheckout = document.getElementById('form-checkout');
+    const tombolSubmitCheckout = document.getElementById('tombol-submit-checkout');
+    formCheckout.addEventListener('submit', (e) => {
+        if (formCheckout.dataset.terkirim === '1') {
+            e.preventDefault();
+            return;
+        }
+        formCheckout.dataset.terkirim = '1';
+        tombolSubmitCheckout.disabled = true;
+        document.getElementById('teks-submit-checkout').textContent = 'Memproses Pesanan...';
+    });
+
+    // Kontrol modal pernyataan pelanggan
+    const modalPernyataan = document.getElementById('modal-pernyataan');
+    const bukaModal = () => {
+        modalPernyataan.classList.remove('hidden');
+        modalPernyataan.classList.add('flex');
+    };
+    const tutupModal = () => {
+        modalPernyataan.classList.add('hidden');
+        modalPernyataan.classList.remove('flex');
+    };
+
+    document.getElementById('tombol-buka-modal').addEventListener('click', bukaModal);
+    document.getElementById('tombol-tutup-modal').addEventListener('click', tutupModal);
+    document.getElementById('tombol-batal-modal').addEventListener('click', tutupModal);
+    modalPernyataan.addEventListener('click', (e) => {
+        if (e.target === modalPernyataan) tutupModal();
+    });
+    document.getElementById('tombol-setuju-modal').addEventListener('click', () => {
+        document.getElementById('setuju_ketentuan').checked = true;
+        tutupModal();
     });
 </script>
 @endpush
