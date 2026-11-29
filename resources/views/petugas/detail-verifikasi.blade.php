@@ -8,6 +8,12 @@
     $sisaBayar = max(0, $penyewaan->total_harga - $penyewaan->jumlah_dibayar);
     $nikValid = $dataApiNik['berhasil'] ?? false;
     $dataWilayah = $nikValid ? $dataApiNik['data'] : [];
+    $nilaiTaksiranUnit = \App\Models\Denda::hitungNilaiUnit($penyewaan);
+    $tarifHarianTransaksi = \App\Models\Denda::hitungTarifHarian($penyewaan);
+    $hariTerlambat = \Carbon\Carbon::today()->gt($penyewaan->tanggal_kembali)
+        ? $penyewaan->tanggal_kembali->diffInDays(\Carbon\Carbon::today())
+        : 0;
+    $dendaTerlambatOtomatis = $hariTerlambat * $tarifHarianTransaksi;
 @endphp
 
 <a href="{{ route('petugas.antrean') }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900">
@@ -183,7 +189,16 @@
                 <button type="submit" class="tombol-utama mt-5 w-full sm:w-auto">Konfirmasi Serah Terima</button>
             </form>
         @elseif ($penyewaan->status_sewa === 'sedang_disewa')
-            <form action="{{ route('petugas.verifikasi.pengembalian', $penyewaan) }}" method="POST" class="mt-4 rounded-xl border border-zinc-200 bg-[#F7F8F7] p-5">
+            <form action="{{ route('petugas.verifikasi.pengembalian', $penyewaan) }}" method="POST"
+                x-data="{
+                    persen: {{ old('persen_kerusakan', 0) }},
+                    nilaiUnit: {{ $nilaiTaksiranUnit }},
+                    dendaTelat: {{ $dendaTerlambatOtomatis }},
+                    get dendaKerusakan() { return Math.round(this.nilaiUnit * (Math.min(100, Math.max(0, Number(this.persen) || 0)) / 100)) },
+                    get totalDenda() { return this.dendaKerusakan + this.dendaTelat },
+                    formatRp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID') }
+                }"
+                class="mt-4 rounded-xl border border-zinc-200 bg-[#F7F8F7] p-5">
                 @csrf
                 @method('PATCH')
                 <div class="flex items-start gap-4">
@@ -191,10 +206,57 @@
                         <x-ikon nama="kembali" kelas="h-4 w-4" />
                     </span>
                     <div class="flex-1">
-                        <p class="font-semibold text-zinc-900">Pengembalian di Toko</p>
-                        <p class="mt-1 text-sm text-zinc-600">Periksa kelengkapan alat, lalu kembalikan KTP fisik kepada pelanggan. Tanggal kembali aktual dicatat hari ini.</p>
+                        <p class="font-semibold text-zinc-900">Pengembalian di Toko & Pemeriksaan Kerusakan</p>
+                        <p class="mt-1 text-xs text-zinc-500">
+                            Nilai taksiran ganti unit (10x tarif sewa harian): <strong class="text-zinc-900 tabular-nums">@rupiah($nilaiTaksiranUnit)</strong>
+                        </p>
+
+                        {{-- Pilihan Persentase Kerusakan --}}
+                        <div class="mt-4">
+                            <label class="label-input">Tingkat Kerusakan Alat (%)</label>
+                            <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                                @foreach ([0 => '0% Baik', 10 => '10% Ringan', 25 => '25% Sedang', 50 => '50% Berat', 75 => '75% Parah', 100 => '100% Total'] as $nilaiPersen => $labelPersen)
+                                    <button type="button" @click="persen = {{ $nilaiPersen }}"
+                                        :class="Number(persen) === {{ $nilaiPersen }} ? 'border-[#14532D] bg-[#14532D] text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400'"
+                                        class="rounded-lg border px-2.5 py-2 text-xs font-medium transition">
+                                        {{ $labelPersen }}
+                                    </button>
+                                @endforeach
+                            </div>
+                            <div class="mt-3 flex items-center gap-3">
+                                <label for="persen_kerusakan" class="text-xs font-medium text-zinc-600">Persentase kustom (0 - 100%):</label>
+                                <input type="number" id="persen_kerusakan" name="persen_kerusakan" x-model.number="persen" min="0" max="100" class="kolom-input w-24 py-1.5 text-center font-mono">
+                            </div>
+                        </div>
+
+                        {{-- Ringkasan Kalkulasi Denda --}}
+                        <div class="mt-4 space-y-2 rounded-lg border border-zinc-200 bg-white p-4 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-zinc-500">Denda Kerusakan (<span x-text="persen"></span>% x @rupiah($nilaiTaksiranUnit))</span>
+                                <span class="font-semibold text-zinc-900 tabular-nums" x-text="formatRp(dendaKerusakan)"></span>
+                            </div>
+                            @if ($hariTerlambat > 0)
+                                <div class="flex justify-between text-red-700">
+                                    <span>Denda Keterlambatan ({{ $hariTerlambat }} hari x @rupiah($tarifHarianTransaksi))</span>
+                                    <span class="font-semibold tabular-nums">@rupiah($dendaTerlambatOtomatis)</span>
+                                </div>
+                            @endif
+                            <div class="flex justify-between border-t border-zinc-100 pt-2 text-sm">
+                                <span class="font-semibold text-zinc-900">Total Denda Pengembalian</span>
+                                <span class="font-semibold text-[#14532D] tabular-nums" x-text="formatRp(totalDenda)"></span>
+                            </div>
+                        </div>
+
+                        <div x-show="totalDenda > 0" class="mt-3">
+                            <label for="status_bayar_denda" class="label-input">Status Pembayaran Denda</label>
+                            <select id="status_bayar_denda" name="status_bayar_denda" class="kolom-input bg-white">
+                                <option value="lunas">Dibayar Lunas di Toko Sekarang</option>
+                                <option value="belum_lunas">Belum Lunas (Ditagihkan)</option>
+                            </select>
+                        </div>
+
                         <label for="catatan_kondisi" class="label-input mt-4">Catatan kondisi alat</label>
-                        <input type="text" id="catatan_kondisi" name="catatan_kondisi" value="{{ old('catatan_kondisi', 'Lengkap dan kondisi baik') }}" class="kolom-input">
+                        <input type="text" id="catatan_kondisi" name="catatan_kondisi" value="{{ old('catatan_kondisi', 'Lengkap dan kondisi baik') }}" class="kolom-input bg-white">
                     </div>
                 </div>
                 <button type="submit" class="tombol-gelap mt-5 w-full sm:w-auto">Konfirmasi Pengembalian</button>
@@ -209,6 +271,30 @@
                     <p class="mt-2">Dikembalikan pada {{ $penyewaan->tanggal_dikembalikan_aktual->locale('id')->translatedFormat('d F Y') }}. {{ $penyewaan->catatan_kondisi }}</p>
                 @endif
             </div>
+
+            @if ($penyewaan->denda->isNotEmpty())
+                <div class="mt-4 rounded-xl border border-zinc-200 bg-white p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Catatan Denda Tercatat</p>
+                    <div class="mt-3 space-y-2">
+                        @foreach ($penyewaan->denda as $itemDenda)
+                            <div class="flex items-center justify-between border-t border-zinc-100 pt-2 text-sm">
+                                <div>
+                                    <span class="font-medium capitalize text-zinc-900">{{ $itemDenda->jenis_denda }}</span>
+                                    <span class="text-xs text-zinc-500">({{ $itemDenda->keterangan }})</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-zinc-900 tabular-nums">@rupiah($itemDenda->nominal_denda)</span>
+                                    <span @class([
+                                        'rounded-md border px-2 py-0.5 text-[11px] font-medium',
+                                        'border-emerald-200/80 bg-emerald-50/70 text-[#14532D]' => $itemDenda->status_bayar === 'lunas',
+                                        'border-amber-200/80 bg-amber-50/70 text-amber-800' => $itemDenda->status_bayar !== 'lunas',
+                                    ])>{{ $itemDenda->status_bayar === 'lunas' ? 'Lunas' : 'Belum Lunas' }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         @endif
     </section>
 </div>
