@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AlatCamping;
 use App\Models\DetailPenyewaan;
+use App\Models\PaymentMethod;
 use App\Models\Penyewaan;
 use App\Services\LayananCekNik;
 use Carbon\Carbon;
@@ -19,7 +20,7 @@ use Illuminate\View\View;
 
 class PenyewaanPelangganController extends Controller
 {
-    // Tampilkan halaman checkout penyewaan alat
+    // Tampilkan halaman checkout penyewaan alat beserta pilihan metode pembayaran aktif
     public function formCheckout(Request $request, AlatCamping $alatCamping): View|RedirectResponse
     {
         $tanggalSewa = $request->query('tanggal_sewa', Carbon::today()->toDateString());
@@ -39,6 +40,15 @@ class PenyewaanPelangganController extends Controller
         $durasiHari = max(1, Carbon::parse($tanggalSewa)->diffInDays(Carbon::parse($tanggalKembali)));
         $totalHarga = $durasiHari * $jumlah * (float) $alatCamping->harga_per_hari;
 
+        $daftarMetode = PaymentMethod::aktif()
+            ->where('type', '!=', 'cash')
+            ->orderBy('id')
+            ->get();
+
+        if ($daftarMetode->isEmpty()) {
+            $daftarMetode = PaymentMethod::aktif()->orderBy('id')->get();
+        }
+
         return view('pelanggan.checkout', compact(
             'alatCamping',
             'tanggalSewa',
@@ -46,7 +56,8 @@ class PenyewaanPelangganController extends Controller
             'jumlah',
             'durasiHari',
             'totalHarga',
-            'stokTersedia'
+            'stokTersedia',
+            'daftarMetode'
         ));
     }
 
@@ -64,7 +75,7 @@ class PenyewaanPelangganController extends Controller
         return response()->json($hasil, $hasil['berhasil'] ? 200 : 422);
     }
 
-    // Simpan transaksi penyewaan beserta validasi ulang API NIK
+    // Simpan transaksi penyewaan beserta validasi ulang API NIK dan metode pembayaran
     public function simpanCheckout(Request $request, AlatCamping $alatCamping, LayananCekNik $layananCekNik): RedirectResponse
     {
         $pengguna = Auth::user();
@@ -74,6 +85,10 @@ class PenyewaanPelangganController extends Controller
             'tanggal_kembali' => ['required', 'date', 'after:tanggal_sewa'],
             'jumlah' => ['required', 'integer', 'min:1'],
             'tipe_pembayaran' => ['required', Rule::in(['dp', 'lunas'])],
+            'payment_method_id' => [
+                'required',
+                Rule::exists('payment_methods', 'id')->where('is_active', true),
+            ],
             'nik' => [
                 'required',
                 'digits:16',
@@ -83,6 +98,8 @@ class PenyewaanPelangganController extends Controller
             'foto_ktp_jaminan' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'setuju_ketentuan' => ['required_without:setuju_ambil_di_toko', 'accepted'],
         ], [
+            'payment_method_id.required' => 'Silakan pilih metode pembayaran.',
+            'payment_method_id.exists' => 'Metode pembayaran yang dipilih tidak valid atau sudah nonaktif.',
             'nik.digits' => 'NIK wajib berjumlah tepat 16 digit angka.',
             'nik.unique' => 'NIK tersebut sudah terdaftar pada akun pengguna lain.',
             'setuju_ketentuan.accepted' => 'Anda wajib menyetujui ketentuan penyewaan RimbaCamp.',
@@ -103,7 +120,10 @@ class PenyewaanPelangganController extends Controller
 
         $durasiHari = max(1, Carbon::parse($dataValid['tanggal_sewa'])->diffInDays(Carbon::parse($dataValid['tanggal_kembali'])));
         $subtotal = $durasiHari * (int) $dataValid['jumlah'] * (float) $alatCamping->harga_per_hari;
-        $jumlahDibayar = $dataValid['tipe_pembayaran'] === 'dp' ? ($subtotal * 0.5) : $subtotal;
+        $isDp = $dataValid['tipe_pembayaran'] === 'dp';
+        $dpAmount = $isDp ? (int) round($subtotal * 0.5) : 0;
+        $jumlahDibayar = $isDp ? $dpAmount : (int) round($subtotal);
+        $remainingAmount = $isDp ? max(0, (int) round($subtotal) - $dpAmount) : 0;
 
         // Cegah pengiriman ganda dengan atomic lock per pengguna
         $kunciProses = Cache::lock('checkout_pelanggan_'.$pengguna->id, 10);
@@ -113,7 +133,7 @@ class PenyewaanPelangganController extends Controller
         }
 
         try {
-            $statusTransaksi = DB::transaction(function () use ($pengguna, $alatCamping, $dataValid, $hasilNik, $subtotal, $jumlahDibayar, $request) {
+            $statusTransaksi = DB::transaction(function () use ($pengguna, $alatCamping, $dataValid, $hasilNik, $subtotal, $jumlahDibayar, $isDp, $dpAmount, $remainingAmount, $request) {
                 // Cegah duplikasi pesanan identik dalam 30 detik terakhir
                 $sudahAda = Penyewaan::where('user_id', $pengguna->id)
                     ->where('created_at', '>=', now()->subSeconds(30))
@@ -140,11 +160,16 @@ class PenyewaanPelangganController extends Controller
                 $penyewaan = Penyewaan::create([
                     'kode_booking' => 'CMP-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
                     'user_id' => $pengguna->id,
+                    'payment_method_id' => $dataValid['payment_method_id'],
                     'tanggal_sewa' => $dataValid['tanggal_sewa'],
                     'tanggal_kembali' => $dataValid['tanggal_kembali'],
                     'tipe_pembayaran' => $dataValid['tipe_pembayaran'],
+                    'payment_type' => $isDp ? 'dp' : 'full',
+                    'payment_status' => $isDp ? 'dp_paid' : 'paid',
                     'total_harga' => $subtotal,
                     'jumlah_dibayar' => $jumlahDibayar,
+                    'dp_amount' => $dpAmount,
+                    'remaining_amount' => $remainingAmount,
                     'bukti_bayar' => $pathBuktiBayar,
                     'foto_ktp_jaminan' => $pathFotoKtp,
                     'status_sewa' => 'menunggu_acc',
@@ -181,7 +206,7 @@ class PenyewaanPelangganController extends Controller
     // Tampilkan halaman riwayat dan status sewa pelanggan
     public function daftarSewaSaya(): View
     {
-        $daftarPenyewaan = Penyewaan::with(['detailPenyewaan.alat', 'petugas'])
+        $daftarPenyewaan = Penyewaan::with(['detailPenyewaan.alat', 'petugas', 'paymentMethod'])
             ->where('user_id', Auth::id())
             ->latest()
             ->get();
@@ -189,4 +214,3 @@ class PenyewaanPelangganController extends Controller
         return view('pelanggan.sewa-saya', compact('daftarPenyewaan'));
     }
 }
-

@@ -108,5 +108,7 @@ class DatabaseSeeder extends Seeder
             'harga_per_hari' => 15000,
             'stok_total' => 15,
         ]);
+
+        $this->call(PaymentMethodSeeder::class);
     }
 }

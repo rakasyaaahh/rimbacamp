@@ -37,6 +37,10 @@
 {{-- Daftar penyewaan --}}
 <div class="mt-6 space-y-4">
     @forelse ($daftarPenyewaan as $sewa)
+        @php
+            $sisaBayar = $sewa->sisaTagihan();
+            $dpBelumLunas = $sewa->adalahDpBelumLunas();
+        @endphp
         <article class="kartu overflow-hidden">
             <div class="flex flex-col gap-3 border-b border-zinc-200/80 bg-[#FAFAFA] px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-3">
@@ -73,11 +77,21 @@
                 </div>
 
                 <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4 lg:col-span-3">
-                    <p class="text-xs text-zinc-500">Total ({{ $sewa->tipe_pembayaran === 'dp' ? 'DP 50%' : 'Lunas' }})</p>
+                    <p class="text-xs text-zinc-500">
+                        Total ({{ $sewa->tipe_pembayaran === 'dp' ? 'DP' : 'Lunas' }})
+                        @if ($sewa->paymentMethod)
+                            &middot; {{ $sewa->paymentMethod->name }}
+                        @endif
+                    </p>
                     <p class="mt-0.5 text-lg font-semibold text-zinc-900 tabular-nums">@rupiah($sewa->total_harga)</p>
                     <p class="mt-1 text-xs text-zinc-500">
                         Dibayar <span class="font-medium text-[#14532D] tabular-nums">@rupiah($sewa->jumlah_dibayar)</span>
                     </p>
+                    @if ($dpBelumLunas)
+                        <p class="mt-1 text-xs font-medium text-amber-800 tabular-nums">Sisa DP: @rupiah($sisaBayar)</p>
+                    @elseif ($sewa->settled_at)
+                        <p class="mt-1 text-xs font-medium text-[#14532D]">Pelunasan tercatat ({{ $sewa->settlement_method }})</p>
+                    @endif
                 </div>
             </div>
 

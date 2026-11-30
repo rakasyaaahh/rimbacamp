@@ -3,6 +3,22 @@
 @section('judul', 'Checkout Penyewaan')
 
 @section('konten')
+@php
+    $petaMetode = $daftarMetode->mapWithKeys(fn ($m) => [
+        $m->id => [
+            'id' => $m->id,
+            'name' => $m->name,
+            'type' => $m->type,
+            'label_type' => $m->labelTipe(),
+            'account_number' => $m->account_number,
+            'account_name' => $m->account_name,
+            'qris_url' => $m->qris_image ? asset('storage/'.$m->qris_image) : null,
+            'instructions' => $m->instructions,
+        ],
+    ]);
+    $metodeDefault = old('payment_method_id', $daftarMetode->first()?->id);
+@endphp
+
 <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
         <a href="{{ route('alat.detail', $alatCamping) }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900">
@@ -13,20 +29,41 @@
     </div>
 </div>
 
-<form id="form-checkout" action="{{ route('pelanggan.checkout.simpan', $alatCamping) }}" method="POST" enctype="multipart/form-data" class="grid gap-8 lg:grid-cols-12">
+<form
+    id="form-checkout"
+    action="{{ route('pelanggan.checkout.simpan', $alatCamping) }}"
+    method="POST"
+    enctype="multipart/form-data"
+    class="grid gap-8 lg:grid-cols-12"
+    x-data="{
+        metodeId: '{{ $metodeDefault }}',
+        petaMetode: @js($petaMetode),
+        tersalin: false,
+        modalQris: false,
+        get metodeAktif() {
+            return this.petaMetode[this.metodeId] ?? null;
+        },
+        salinNomor(nomor) {
+            if (!nomor) return;
+            navigator.clipboard.writeText(nomor);
+            this.tersalin = true;
+            setTimeout(() => this.tersalin = false, 2000);
+        }
+    }"
+>
     @csrf
     <input type="hidden" name="tanggal_sewa" value="{{ $tanggalSewa }}">
     <input type="hidden" name="tanggal_kembali" value="{{ $tanggalKembali }}">
     <input type="hidden" name="jumlah" value="{{ $jumlah }}">
 
     <div class="space-y-6 lg:col-span-7">
-        {{-- Langkah 1: Pembayaran --}}
+        {{-- Langkah 1: Pembayaran & Metode Pembayaran --}}
         <section class="kartu p-6">
             <div class="flex items-center gap-3">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14532D] text-xs font-semibold text-white tabular-nums">1</span>
                 <div>
-                    <h2 class="text-sm font-semibold text-zinc-900">Pembayaran</h2>
-                    <p class="text-xs text-zinc-500">Pilih DP atau lunas, lalu unggah bukti transfer.</p>
+                    <h2 class="text-sm font-semibold text-zinc-900">Skema & Metode Pembayaran</h2>
+                    <p class="text-xs text-zinc-500">Pilih pembayaran lunas atau DP 50%, lalu pilih metode tujuan pembayaran.</p>
                 </div>
             </div>
 
@@ -46,17 +83,110 @@
                 @endforeach
             </div>
 
-            <div class="mt-5 flex items-start gap-3 rounded-lg border border-zinc-200 bg-[#F7F8F7] p-4 text-sm">
-                <x-ikon nama="kartu" kelas="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
-                <div class="space-y-0.5 text-zinc-600">
-                    <p class="font-medium text-zinc-900">Transfer ke rekening toko</p>
-                    <p>BCA <span class="font-mono text-zinc-900">123 456 7890</span> &middot; Mandiri <span class="font-mono text-zinc-900">987 654 3210</span></p>
-                    <p class="text-xs text-zinc-500">a.n. RimbaCamp Outdoor</p>
-                </div>
+            {{-- Pilihan Metode Pembayaran Aktif --}}
+            <div class="mt-6">
+                <span class="label-input">Pilih Metode Pembayaran</span>
+                @if ($daftarMetode->isEmpty())
+                    <p class="rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-800">
+                        Belum ada metode pembayaran aktif yang tersedia. Silakan hubungi admin toko.
+                    </p>
+                @else
+                    <div class="grid gap-2.5 sm:grid-cols-3">
+                        @foreach ($daftarMetode as $metode)
+                            <label class="cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="payment_method_id"
+                                    value="{{ $metode->id }}"
+                                    x-model="metodeId"
+                                    required
+                                    class="peer sr-only"
+                                >
+                                <div class="rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 transition peer-checked:border-[#14532D] peer-checked:bg-emerald-50/40 peer-checked:ring-1 peer-checked:ring-[#14532D]">
+                                    <p class="truncate text-xs font-semibold text-zinc-900">{{ $metode->name }}</p>
+                                    <p class="mt-0.5 text-[11px] text-zinc-500">{{ $metode->labelTipe() }}</p>
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+
+                    {{-- Detail Metode Pembayaran Terpilih --}}
+                    <template x-if="metodeAktif">
+                        <div class="mt-4 rounded-xl border border-zinc-200 bg-[#F7F8F7] p-4">
+                            {{-- Tampilan QRIS --}}
+                            <template x-if="metodeAktif.type === 'qris'">
+                                <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+                                    <div class="shrink-0">
+                                        <template x-if="metodeAktif.qris_url">
+                                            <div class="rounded-lg border border-zinc-200 bg-white p-2">
+                                                <img :src="metodeAktif.qris_url" :alt="metodeAktif.name" class="h-32 w-32 object-contain">
+                                            </div>
+                                        </template>
+                                        <template x-if="!metodeAktif.qris_url">
+                                            <div class="flex h-32 w-32 items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white text-center text-[11px] text-zinc-400">
+                                                QRIS belum diunggah
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <div class="flex-1 space-y-2 text-sm">
+                                        <div>
+                                            <p class="font-semibold text-zinc-900" x-text="metodeAktif.name"></p>
+                                            <p class="text-xs text-zinc-500" x-show="metodeAktif.account_name">a.n. <span x-text="metodeAktif.account_name"></span></p>
+                                        </div>
+                                        <p class="text-xs leading-relaxed text-zinc-600" x-show="metodeAktif.instructions" x-text="metodeAktif.instructions"></p>
+                                        <div class="flex flex-wrap gap-2 pt-1" x-show="metodeAktif.qris_url">
+                                            <button type="button" @click="modalQris = true" class="tombol-garis px-3 py-1.5 text-xs">
+                                                <x-ikon nama="mata" kelas="h-3.5 w-3.5" />
+                                                Perbesar QRIS
+                                            </button>
+                                            <a :href="metodeAktif.qris_url" download class="tombol-garis px-3 py-1.5 text-xs">
+                                                <x-ikon nama="unggah" kelas="h-3.5 w-3.5 rotate-180" />
+                                                Unduh QRIS
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            {{-- Tampilan Transfer Bank / E-Wallet --}}
+                            <template x-if="metodeAktif.type === 'bank_transfer' || metodeAktif.type === 'ewallet'">
+                                <div class="space-y-2.5 text-sm">
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
+                                        <div>
+                                            <p class="text-xs text-zinc-500" x-text="metodeAktif.label_type"></p>
+                                            <p class="font-semibold text-zinc-900" x-text="metodeAktif.name"></p>
+                                        </div>
+                                        <div class="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-1.5">
+                                            <span class="font-mono text-sm font-semibold text-zinc-900 tabular-nums" x-text="metodeAktif.account_number"></span>
+                                            <button
+                                                type="button"
+                                                @click="salinNomor(metodeAktif.account_number)"
+                                                class="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 transition hover:border-[#14532D] hover:text-[#14532D]"
+                                                x-text="tersalin ? 'Tersalin!' : 'Salin Nomor'"
+                                            ></button>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-zinc-600" x-show="metodeAktif.account_name">
+                                        Atas nama: <strong class="text-zinc-900" x-text="metodeAktif.account_name"></strong>
+                                    </p>
+                                    <p class="text-xs leading-relaxed text-zinc-600" x-show="metodeAktif.instructions" x-text="metodeAktif.instructions"></p>
+                                </div>
+                            </template>
+
+                            {{-- Tampilan Tunai --}}
+                            <template x-if="metodeAktif.type === 'cash'">
+                                <div class="text-xs leading-relaxed text-zinc-600">
+                                    <p class="text-sm font-semibold text-zinc-900" x-text="metodeAktif.name"></p>
+                                    <p class="mt-1" x-text="metodeAktif.instructions"></p>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                @endif
             </div>
 
             <div class="mt-5">
-                <x-unggah-berkas nama="bukti_bayar" label="Bukti transfer" />
+                <x-unggah-berkas nama="bukti_bayar" label="Bukti pembayaran" />
             </div>
         </section>
 
@@ -143,6 +273,10 @@
                         <dt class="text-zinc-500">Durasi &times; jumlah</dt>
                         <dd class="text-zinc-900 tabular-nums">{{ $durasiHari }} hari &times; {{ $jumlah }} unit</dd>
                     </div>
+                    <div class="flex justify-between" x-show="metodeAktif">
+                        <dt class="text-zinc-500">Metode bayar</dt>
+                        <dd class="font-medium text-zinc-900" x-text="metodeAktif?.name"></dd>
+                    </div>
                     <div class="flex justify-between border-t border-zinc-200 pt-3">
                         <dt class="font-medium text-zinc-900">Total sewa</dt>
                         <dd class="font-semibold text-zinc-900 tabular-nums">@rupiah($totalHarga)</dd>
@@ -161,6 +295,25 @@
             </div>
         </div>
     </aside>
+
+    {{-- Modal Perbesar Kode QRIS --}}
+    <div x-show="modalQris" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs">
+        <div @click.outside="modalQris = false" class="kartu w-full max-w-sm overflow-hidden p-5 text-center shadow-xl">
+            <div class="flex items-center justify-between pb-3">
+                <h3 class="text-sm font-semibold text-zinc-900" x-text="metodeAktif?.name"></h3>
+                <button type="button" @click="modalQris = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
+                    <x-ikon nama="silang" kelas="h-4 w-4" />
+                </button>
+            </div>
+            <div class="rounded-lg border border-zinc-200 bg-white p-4">
+                <img :src="metodeAktif?.qris_url" :alt="metodeAktif?.name" class="mx-auto max-h-80 object-contain">
+            </div>
+            <div class="mt-4 flex gap-2">
+                <a :href="metodeAktif?.qris_url" download class="tombol-utama flex-1 text-xs">Unduh QRIS</a>
+                <button type="button" @click="modalQris = false" class="tombol-garis text-xs">Tutup</button>
+            </div>
+        </div>
+    </div>
 </form>
 
 {{-- Modal Pernyataan dan Ketentuan Pelanggan --}}

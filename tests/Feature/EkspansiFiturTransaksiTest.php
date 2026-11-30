@@ -1,0 +1,294 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AlatCamping;
+use App\Models\KategoriAlat;
+use App\Models\PaymentMethod;
+use App\Models\Penyewaan;
+use App\Models\User;
+use App\Services\LayananCekNik;
+use Database\Seeders\PaymentMethodSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Mockery\MockInterface;
+use Tests\TestCase;
+
+class EkspansiFiturTransaksiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    private User $petugas;
+
+    private User $pelanggan;
+
+    private AlatCamping $alatTenda;
+
+    private AlatCamping $alatKompor;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+
+        $this->admin = User::create([
+            'nama_lengkap' => 'Admin RimbaCamp',
+            'email' => 'admin@gmail.com',
+            'no_hp' => '081200000001',
+            'password' => Hash::make('password'),
+            'peran' => 'admin',
+        ]);
+
+        $this->petugas = User::create([
+            'nama_lengkap' => 'Petugas Toko',
+            'email' => 'petugas@gmail.com',
+            'no_hp' => '081200000002',
+            'password' => Hash::make('password'),
+            'peran' => 'petugas',
+        ]);
+
+        $this->pelanggan = User::create([
+            'nama_lengkap' => 'Budi Santoso',
+            'email' => 'pelanggan@gmail.com',
+            'no_hp' => '081200000003',
+            'password' => Hash::make('password'),
+            'peran' => 'pelanggan',
+        ]);
+
+        $kategori = KategoriAlat::create([
+            'nama_kategori' => 'Tenda & Shelter',
+            'slug' => 'tenda-shelter',
+        ]);
+
+        $this->alatTenda = AlatCamping::create([
+            'kategori_id' => $kategori->id,
+            'nama_alat' => 'Tenda Dome 4P',
+            'deskripsi' => 'Tenda kapasitas 4 orang.',
+            'kelengkapan_standar' => '1x Tenda, 1x Flysheet',
+            'harga_per_hari' => 50000,
+            'stok_total' => 5,
+        ]);
+
+        $this->alatKompor = AlatCamping::create([
+            'kategori_id' => $kategori->id,
+            'nama_alat' => 'Kompor Portable',
+            'deskripsi' => 'Kompor camping windproof.',
+            'kelengkapan_standar' => '1x Kompor',
+            'harga_per_hari' => 20000,
+            'stok_total' => 3,
+        ]);
+
+        $this->seed(PaymentMethodSeeder::class);
+    }
+
+    public function test_admin_dapat_mengelola_metode_pembayaran_dan_non_admin_ditolak(): void
+    {
+        $this->actingAs($this->petugas)
+            ->get(route('admin.metode-pembayaran.index'))
+            ->assertForbidden();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.metode-pembayaran.index'))
+            ->assertOk()
+            ->assertSee('QRIS RimbaCamp')
+            ->assertSee('Transfer Bank BCA');
+
+        $fileQris = UploadedFile::fake()->image('qris-baru.png', 300, 300);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.metode-pembayaran.store'), [
+                'name' => 'QRIS Event Gunung',
+                'type' => 'qris',
+                'account_name' => 'RimbaCamp Official',
+                'qris_image' => $fileQris,
+                'instructions' => 'Scan QRIS ini.',
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.metode-pembayaran.index'));
+
+        $metodeBaru = PaymentMethod::where('name', 'QRIS Event Gunung')->firstOrFail();
+        $this->assertTrue($metodeBaru->is_active);
+        $this->assertNotNull($metodeBaru->qris_image);
+        Storage::disk('public')->assertExists($metodeBaru->qris_image);
+
+        $pathQrisLama = $metodeBaru->qris_image;
+
+        $this->actingAs($this->admin)
+            ->patch(route('admin.metode-pembayaran.toggle', $metodeBaru))
+            ->assertRedirect(route('admin.metode-pembayaran.index'));
+
+        $this->assertFalse($metodeBaru->fresh()->is_active);
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.metode-pembayaran.destroy', $metodeBaru))
+            ->assertRedirect(route('admin.metode-pembayaran.index'));
+
+        $this->assertDatabaseMissing('payment_methods', ['id' => $metodeBaru->id]);
+        Storage::disk('public')->assertMissing($pathQrisLama);
+    }
+
+    public function test_checkout_pelanggan_menyimpan_metode_pembayaran_dan_pelunasan_dp_oleh_petugas(): void
+    {
+        $this->mock(LayananCekNik::class, function (MockInterface $mock) {
+            $mock->shouldReceive('periksaNik')->andReturn([
+                'berhasil' => true,
+                'pesan' => 'NIK valid dan terverifikasi.',
+                'data' => [
+                    'nik' => '3204123456789012',
+                    'jenis_kelamin' => 'Laki-laki',
+                    'tanggal_lahir' => '1999-05-10',
+                    'provinsi' => 'JAWA BARAT',
+                    'kota_kabupaten' => 'KAB. BANDUNG',
+                    'kecamatan' => 'DAYEUHKOLOT',
+                    'kode_pos' => '40257',
+                ],
+            ]);
+        });
+
+        $metodeBca = PaymentMethod::where('type', 'bank_transfer')->firstOrFail();
+        $tglSewa = now()->toDateString();
+        $tglKembali = now()->addDays(2)->toDateString();
+
+        $this->actingAs($this->pelanggan)
+            ->get(route('pelanggan.checkout', [
+                'alatCamping' => $this->alatTenda,
+                'tanggal_sewa' => $tglSewa,
+                'tanggal_kembali' => $tglKembali,
+                'jumlah' => 2,
+            ]))
+            ->assertOk()
+            ->assertSee('Transfer Bank BCA')
+            ->assertSee('Salin Nomor');
+
+        $this->actingAs($this->pelanggan)
+            ->post(route('pelanggan.checkout.simpan', $this->alatTenda), [
+                'tanggal_sewa' => $tglSewa,
+                'tanggal_kembali' => $tglKembali,
+                'jumlah' => 2,
+                'tipe_pembayaran' => 'dp',
+                'payment_method_id' => $metodeBca->id,
+                'nik' => '3204123456789012',
+                'bukti_bayar' => UploadedFile::fake()->image('dp.jpg'),
+                'foto_ktp_jaminan' => UploadedFile::fake()->image('ktp.jpg'),
+                'setuju_ketentuan' => '1',
+            ])
+            ->assertRedirect(route('pelanggan.sewa-saya'));
+
+        // Total: 2 hari * 2 unit * 50.000 = 200.000 -> DP 50% = 100.000
+        $penyewaan = Penyewaan::firstOrFail();
+        $this->assertSame($metodeBca->id, $penyewaan->payment_method_id);
+        $this->assertSame('dp', $penyewaan->payment_type);
+        $this->assertSame('dp_paid', $penyewaan->payment_status);
+        $this->assertSame(100000, $penyewaan->dp_amount);
+        $this->assertSame(100000, $penyewaan->remaining_amount);
+        $this->assertTrue($penyewaan->adalahDpBelumLunas());
+
+        // Petugas melihat badge sisa DP pada halaman antrean dan verifikasi detail
+        $this->actingAs($this->petugas)
+            ->get(route('petugas.antrean'))
+            ->assertOk()
+            ->assertSee('DP Dibayar (Sisa: Rp 100.000)')
+            ->assertSee('Input Pelunasan DP');
+
+        // Petugas mencatat pelunasan DP beserta bukti gambar
+        $this->actingAs($this->petugas)
+            ->patch(route('petugas.verifikasi.pelunasan-dp', $penyewaan), [
+                'settlement_method' => 'Tunai di Toko',
+                'settlement_proof' => UploadedFile::fake()->image('pelunasan.jpg'),
+                'settlement_note' => 'Dilunasi saat ambil alat.',
+            ])
+            ->assertRedirect();
+
+        $penyewaan->refresh();
+        $this->assertSame(0, $penyewaan->remaining_amount);
+        $this->assertSame('paid', $penyewaan->payment_status);
+        $this->assertEquals(200000, (int) $penyewaan->jumlah_dibayar);
+        $this->assertSame('Tunai di Toko', $penyewaan->settlement_method);
+        $this->assertSame($this->petugas->id, $penyewaan->settled_by);
+        $this->assertNotNull($penyewaan->settled_at);
+        Storage::disk('public')->assertExists($penyewaan->settlement_proof);
+
+        // Struk cetak menampilkan kedua bukti & nama petugas pemroses
+        $this->actingAs($this->admin)
+            ->get(route('petugas.verifikasi.struk', $penyewaan))
+            ->assertOk()
+            ->assertSee('Bukti DP Awal')
+            ->assertSee('Bukti Pelunasan DP')
+            ->assertSee('Petugas Toko');
+    }
+
+    public function test_pesanan_offline_walkin_multi_item_mengurangi_stok_tersedia_dan_validasi_stok(): void
+    {
+        $metodeTunai = PaymentMethod::where('type', 'cash')->firstOrFail();
+        $tglSewa = now()->toDateString();
+        $tglKembali = now()->addDays(2)->toDateString();
+
+        $this->actingAs($this->petugas)
+            ->get(route('petugas.offline.create'))
+            ->assertOk()
+            ->assertSee('Input Pesanan Offline');
+
+        // Walk-in pelanggan baru tanpa email + multi item + langsung sedang_disewa
+        $this->actingAs($this->petugas)
+            ->post(route('petugas.offline.store'), [
+                'mode_pelanggan' => 'baru',
+                'nama_lengkap' => 'Andi Pratama',
+                'nik' => '3204998877665544',
+                'no_hp' => '081355556666',
+                'email' => '',
+                'tanggal_sewa' => $tglSewa,
+                'tanggal_kembali' => $tglKembali,
+                'items' => [
+                    ['alat_id' => $this->alatTenda->id, 'jumlah' => 2],
+                    ['alat_id' => $this->alatKompor->id, 'jumlah' => 1],
+                ],
+                'payment_method_id' => $metodeTunai->id,
+                'tipe_pembayaran' => 'dp',
+                'dp_amount' => 100000,
+                'status_awal' => 'sedang_disewa',
+                'ktp_physical_match' => '1',
+            ])
+            ->assertRedirect();
+
+        $penyewaan = Penyewaan::latest('id')->firstOrFail();
+        $this->assertTrue($penyewaan->is_offline);
+        $this->assertSame($this->petugas->id, $penyewaan->created_by);
+        $this->assertSame('sedang_disewa', $penyewaan->status_sewa);
+        $this->assertNotNull($penyewaan->pickup_at);
+        $this->assertTrue($penyewaan->ktp_physical_match);
+        $this->assertSame('verified', $penyewaan->ktp_status);
+        $this->assertSame('ditahan_di_toko', $penyewaan->status_jaminan_ktp);
+        $this->assertSame('walkin_3204998877665544@rimbacamp.local', $penyewaan->pelanggan->email);
+
+        // Total: 2 hari * (2*50.000 + 1*20.000) = 240.000 -> DP 100.000, sisa 140.000
+        $this->assertEquals(240000, (int) $penyewaan->total_harga);
+        $this->assertSame(100000, $penyewaan->dp_amount);
+        $this->assertSame(140000, $penyewaan->remaining_amount);
+
+        // Sisa stok hari ini berkurang langsung (Tenda: 5 - 2 = 3, Kompor: 3 - 1 = 2)
+        $this->assertSame(3, $this->alatTenda->hitungStokTersedia($tglSewa, $tglKembali));
+        $this->assertSame(2, $this->alatKompor->hitungStokTersedia($tglSewa, $tglKembali));
+
+        // Percobaan melebihi stok tersisa (minta 4 tenda padahal sisa 3) ditolak
+        $this->actingAs($this->admin)
+            ->post(route('petugas.offline.store'), [
+                'mode_pelanggan' => 'terdaftar',
+                'user_id' => $this->pelanggan->id,
+                'tanggal_sewa' => $tglSewa,
+                'tanggal_kembali' => $tglKembali,
+                'items' => [
+                    ['alat_id' => $this->alatTenda->id, 'jumlah' => 4],
+                ],
+                'payment_method_id' => $metodeTunai->id,
+                'tipe_pembayaran' => 'lunas',
+                'status_awal' => 'sedang_disewa',
+                'ktp_physical_match' => '1',
+            ])
+            ->assertSessionHasErrors('items');
+    }
+}

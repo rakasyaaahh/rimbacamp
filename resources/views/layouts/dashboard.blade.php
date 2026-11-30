@@ -16,6 +16,7 @@
             ['label' => 'Kategori Alat', 'ikon' => 'tag', 'url' => route('admin.kategori.index'), 'aktif' => request()->routeIs('admin.kategori.*')],
             ['label' => 'Kelola Katalog Alat', 'ikon' => 'tenda', 'url' => route('admin.alat.index'), 'aktif' => request()->routeIs('admin.alat.*')],
             ['label' => 'Paket Sewa', 'ikon' => 'paket', 'url' => route('admin.paket.index'), 'aktif' => request()->routeIs('admin.paket.*')],
+            ['label' => 'Metode Pembayaran', 'ikon' => 'kartu', 'url' => route('admin.metode-pembayaran.index'), 'aktif' => request()->routeIs('admin.metode-pembayaran.*')],
             ['label' => 'Kelola Denda', 'ikon' => 'uang', 'url' => route('admin.denda.index'), 'aktif' => request()->routeIs('admin.denda.*')],
             ['label' => 'Manajemen Pengguna', 'ikon' => 'pengguna', 'url' => route('admin.pengguna.index'), 'aktif' => request()->routeIs('admin.pengguna.*')],
             ['label' => 'Laporan Transaksi', 'ikon' => 'laporan', 'url' => route('admin.laporan.index'), 'aktif' => request()->routeIs('admin.laporan.*')],
@@ -23,7 +24,8 @@
 
         $daftarMenu = $adalahPetugas
             ? [
-                ['label' => 'Antrean Pesanan', 'ikon' => 'kotak-masuk', 'url' => route('petugas.antrean'), 'aktif' => request()->routeIs('petugas.*')],
+                ['label' => 'Antrean Pesanan', 'ikon' => 'kotak-masuk', 'url' => route('petugas.antrean'), 'aktif' => request()->routeIs('petugas.antrean') || request()->routeIs('petugas.verifikasi.*')],
+                ['label' => 'Input Pesanan Offline', 'ikon' => 'tambah', 'url' => route('petugas.offline.create'), 'aktif' => request()->routeIs('petugas.offline.*')],
             ]
             : [
                 ['label' => 'Sewa Saya', 'ikon' => 'daftar', 'url' => route('pelanggan.sewa-saya'), 'aktif' => request()->routeIs('pelanggan.sewa-saya')],

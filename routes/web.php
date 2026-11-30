@@ -7,8 +7,10 @@ use App\Http\Controllers\Admin\KelolaKategoriController;
 use App\Http\Controllers\Admin\KelolaPaketController;
 use App\Http\Controllers\Admin\KelolaPenggunaController;
 use App\Http\Controllers\Admin\LaporanTransaksiController;
+use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\AutentikasiController;
 use App\Http\Controllers\KatalogPublikController;
+use App\Http\Controllers\OfflineRentalController;
 use App\Http\Controllers\PenyewaanPelangganController;
 use App\Http\Controllers\VerifikasiPetugasController;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +59,12 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
     Route::put('/paket/{paketSewa}', [KelolaPaketController::class, 'perbarui'])->name('paket.update');
     Route::delete('/paket/{paketSewa}', [KelolaPaketController::class, 'hapus'])->name('paket.destroy');
 
+    Route::get('/metode-pembayaran', [PaymentMethodController::class, 'indeks'])->name('metode-pembayaran.index');
+    Route::post('/metode-pembayaran', [PaymentMethodController::class, 'simpan'])->name('metode-pembayaran.store');
+    Route::put('/metode-pembayaran/{paymentMethod}', [PaymentMethodController::class, 'perbarui'])->name('metode-pembayaran.update');
+    Route::patch('/metode-pembayaran/{paymentMethod}/toggle', [PaymentMethodController::class, 'toggleStatus'])->name('metode-pembayaran.toggle');
+    Route::delete('/metode-pembayaran/{paymentMethod}', [PaymentMethodController::class, 'hapus'])->name('metode-pembayaran.destroy');
+
     Route::get('/denda', [KelolaDendaController::class, 'indeks'])->name('denda.index');
     Route::post('/denda', [KelolaDendaController::class, 'simpan'])->name('denda.store');
     Route::put('/denda/{denda}', [KelolaDendaController::class, 'perbarui'])->name('denda.update');
@@ -77,8 +85,15 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
 Route::middleware(['auth', 'peran:petugas,admin'])->prefix('petugas')->name('petugas.')->group(function () {
     Route::get('/antrean', [VerifikasiPetugasController::class, 'daftarAntrean'])->name('antrean');
     Route::get('/verifikasi/{penyewaan}', [VerifikasiPetugasController::class, 'detailVerifikasi'])->name('verifikasi.detail');
+    Route::get('/verifikasi/{penyewaan}/struk', [VerifikasiPetugasController::class, 'cetakStruk'])->name('verifikasi.struk');
     Route::patch('/verifikasi/{penyewaan}/setujui', [VerifikasiPetugasController::class, 'setujuiPesanan'])->name('verifikasi.setujui');
     Route::patch('/verifikasi/{penyewaan}/tolak', [VerifikasiPetugasController::class, 'tolakPesanan'])->name('verifikasi.tolak');
     Route::patch('/verifikasi/{penyewaan}/serah-terima', [VerifikasiPetugasController::class, 'serahTerimaToko'])->name('verifikasi.serah-terima');
+    Route::patch('/verifikasi/{penyewaan}/pelunasan-dp', [VerifikasiPetugasController::class, 'pelunasanDp'])->name('verifikasi.pelunasan-dp');
     Route::patch('/verifikasi/{penyewaan}/pengembalian', [VerifikasiPetugasController::class, 'pengembalianToko'])->name('verifikasi.pengembalian');
+
+    // Pesanan Offline (Walk-in)
+    Route::get('/pesanan-offline/buat', [OfflineRentalController::class, 'create'])->name('offline.create');
+    Route::post('/pesanan-offline', [OfflineRentalController::class, 'store'])->name('offline.store');
+    Route::get('/pesanan-offline/stok', [OfflineRentalController::class, 'cekStokTanggal'])->name('offline.cek-stok');
 });

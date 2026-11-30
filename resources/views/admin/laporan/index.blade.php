@@ -4,11 +4,17 @@
 
 @section('konten')
 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <p class="text-sm text-zinc-600">Rekap seluruh transaksi penyewaan dan status pembayaran pelanggan.</p>
-    <button type="button" onclick="window.print()" class="tombol-garis self-start sm:self-auto">
-        <x-ikon nama="laporan" kelas="h-4 w-4" />
-        Cetak Laporan
-    </button>
+    <p class="text-sm text-zinc-600">Rekap seluruh transaksi penyewaan online maupun walk-in dan status pembayaran pelanggan.</p>
+    <div class="flex items-center gap-2">
+        <a href="{{ route('petugas.offline.create') }}" class="tombol-utama self-start sm:self-auto">
+            <x-ikon nama="tambah" kelas="h-4 w-4" />
+            Input Pesanan Offline
+        </a>
+        <button type="button" onclick="window.print()" class="tombol-garis self-start sm:self-auto">
+            <x-ikon nama="laporan" kelas="h-4 w-4" />
+            Cetak Laporan
+        </button>
+    </div>
 </div>
 
 {{-- Filter Laporan --}}
@@ -76,8 +82,16 @@
             </thead>
             <tbody class="divide-y divide-zinc-200">
                 @forelse ($daftarTransaksi as $sewa)
+                    @php
+                        $dpBelumLunas = $sewa->adalahDpBelumLunas();
+                    @endphp
                     <tr class="transition hover:bg-zinc-50/70">
-                        <td class="whitespace-nowrap px-6 py-4 font-mono text-xs font-medium text-zinc-900">{{ $sewa->kode_booking }}</td>
+                        <td class="whitespace-nowrap px-6 py-4 font-mono text-xs font-medium text-zinc-900">
+                            {{ $sewa->kode_booking }}
+                            @if ($sewa->is_offline)
+                                <span class="ml-1 rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-sans text-[10px] font-medium text-zinc-700">Walk-in</span>
+                            @endif
+                        </td>
                         <td class="whitespace-nowrap px-6 py-4 text-zinc-800">{{ $sewa->pelanggan->nama_lengkap ?? '-' }}</td>
                         <td class="px-6 py-4 text-zinc-600">
                             @foreach ($sewa->detailPenyewaan as $detail)
@@ -89,7 +103,11 @@
                         </td>
                         <td class="whitespace-nowrap px-6 py-4 tabular-nums">
                             <p class="font-medium text-zinc-900">@rupiah($sewa->jumlah_dibayar)</p>
-                            <p class="text-xs text-zinc-500">{{ strtoupper($sewa->tipe_pembayaran) }} &middot; Total @rupiah($sewa->total_harga)</p>
+                            @if ($dpBelumLunas)
+                                <p class="text-[11px] font-medium text-amber-700">DP Dibayar (Sisa: @rupiah($sewa->sisaTagihan()))</p>
+                            @else
+                                <p class="text-xs text-zinc-500">{{ strtoupper($sewa->tipe_pembayaran) }} &middot; Total @rupiah($sewa->total_harga)</p>
+                            @endif
                         </td>
                         <td class="whitespace-nowrap px-6 py-4">
                             <form action="{{ route('admin.laporan.status', $sewa) }}" method="POST">
@@ -104,7 +122,9 @@
                         </td>
                         <td class="whitespace-nowrap px-6 py-4 text-right">
                             <div class="inline-flex items-center gap-2">
-                                <a href="{{ route('petugas.verifikasi.detail', $sewa) }}" class="tombol-garis px-3 py-1.5 text-xs">Lihat</a>
+                                <a href="{{ route('petugas.verifikasi.detail', $sewa) }}" class="tombol-garis px-3 py-1.5 text-xs">
+                                    {{ $dpBelumLunas ? 'Pelunasan / Lihat' : 'Lihat' }}
+                                </a>
                                 <form action="{{ route('admin.laporan.destroy', $sewa) }}" method="POST" onsubmit="return confirm('Hapus transaksi ini secara permanen?')">
                                     @csrf
                                     @method('DELETE')

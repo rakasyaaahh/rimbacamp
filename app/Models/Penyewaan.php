@@ -29,27 +29,48 @@ class Penyewaan extends Model
         'kode_booking',
         'user_id',
         'petugas_id',
+        'payment_method_id',
         'tanggal_sewa',
         'tanggal_kembali',
         'tanggal_dikembalikan_aktual',
+        'pickup_at',
         'tipe_pembayaran',
+        'payment_type',
+        'payment_status',
         'total_harga',
         'jumlah_dibayar',
+        'dp_amount',
+        'remaining_amount',
         'bukti_bayar',
+        'settlement_proof',
+        'settlement_method',
+        'settlement_note',
+        'settled_at',
+        'settled_by',
         'foto_ktp_jaminan',
         'status_sewa',
+        'is_offline',
+        'created_by',
         'status_jaminan_ktp',
+        'ktp_physical_match',
+        'ktp_status',
         'catatan_penolakan',
         'catatan_kondisi',
     ];
 
-    // Konversi tipe data tanggal otomatis
+    // Konversi tipe data otomatis
     protected function casts(): array
     {
         return [
             'tanggal_sewa' => 'date',
             'tanggal_kembali' => 'date',
             'tanggal_dikembalikan_aktual' => 'date',
+            'pickup_at' => 'datetime',
+            'settled_at' => 'datetime',
+            'is_offline' => 'boolean',
+            'ktp_physical_match' => 'boolean',
+            'dp_amount' => 'integer',
+            'remaining_amount' => 'integer',
         ];
     }
 
@@ -65,6 +86,24 @@ class Penyewaan extends Model
         return $this->belongsTo(User::class, 'petugas_id');
     }
 
+    // Relasi ke metode pembayaran yang dipilih
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class, 'payment_method_id');
+    }
+
+    // Relasi ke petugas/admin yang memproses pelunasan DP
+    public function settledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'settled_by');
+    }
+
+    // Relasi ke petugas/admin yang menginput pesanan offline
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     // Relasi ke rincian item penyewaan
     public function detailPenyewaan(): HasMany
     {
@@ -76,5 +115,48 @@ class Penyewaan extends Model
     {
         return $this->hasMany(Denda::class, 'penyewaan_id');
     }
-}
 
+    // Hitung sisa tagihan yang harus dilunasi (kompatibel dengan transaksi DP lama & baru)
+    public function sisaTagihan(): int
+    {
+        if ($this->payment_status === 'paid' && $this->settled_at !== null) {
+            return 0;
+        }
+
+        if ((int) $this->remaining_amount > 0) {
+            return (int) $this->remaining_amount;
+        }
+
+        return (int) max(0, round((float) $this->total_harga - (float) $this->jumlah_dibayar));
+    }
+
+    // Cek apakah transaksi berstatus DP dan masih memiliki sisa tagihan
+    public function adalahDpBelumLunas(): bool
+    {
+        if (in_array($this->status_sewa, ['ditolak', 'dibatalkan'], true)) {
+            return false;
+        }
+
+        $isDp = $this->tipe_pembayaran === 'dp' || $this->payment_type === 'dp';
+
+        return $isDp && $this->settled_at === null && $this->sisaTagihan() > 0;
+    }
+
+    // Cek apakah transaksi DP sudah dilunasi penuh
+    public function adalahDpSudahLunas(): bool
+    {
+        $isDp = $this->tipe_pembayaran === 'dp' || $this->payment_type === 'dp';
+
+        return $isDp && ($this->settled_at !== null || $this->sisaTagihan() === 0);
+    }
+
+    // Nominal DP awal untuk tampilan rincian
+    public function nominalDpAwal(): int
+    {
+        if ((int) $this->dp_amount > 0) {
+            return (int) $this->dp_amount;
+        }
+
+        return (int) round((float) $this->jumlah_dibayar);
+    }
+}
