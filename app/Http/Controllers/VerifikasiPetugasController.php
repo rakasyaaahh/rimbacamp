@@ -19,7 +19,8 @@ class VerifikasiPetugasController extends Controller
     // Tampilkan daftar antrean pesanan untuk petugas dan admin
     public function daftarAntrean(Request $request): View
     {
-        $filterStatus = $request->query('status');
+        $statusQuery = $request->query('status');
+        $filterStatus = is_string($statusQuery) && $statusQuery !== '' ? $statusQuery : null;
 
         $daftarAntrean = Penyewaan::with(['pelanggan', 'detailPenyewaan.alat', 'paymentMethod', 'settledBy'])
             ->when(
@@ -193,8 +194,9 @@ class VerifikasiPetugasController extends Controller
                 ]);
             }
 
-            if ($hariIni->gt($penyewaan->tanggal_kembali)) {
-                $hariTerlambat = $penyewaan->tanggal_kembali->diffInDays($hariIni);
+            $tanggalKembali = Carbon::parse($penyewaan->tanggal_kembali);
+            if ($hariIni->gt($tanggalKembali)) {
+                $hariTerlambat = (int) $tanggalKembali->diffInDays($hariIni);
                 $nominalTerlambat = $hariTerlambat * Denda::hitungTarifHarian($penyewaan);
                 Denda::create([
                     'penyewaan_id' => $penyewaan->id,
