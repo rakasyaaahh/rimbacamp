@@ -57,7 +57,11 @@
     </div>
 
     {{-- Simulasi ketersediaan --}}
-    <div class="lg:col-span-5">
+    <div class="lg:col-span-5" x-data="{
+        tglSewa: '{{ request('tanggal_sewa', $tanggalSewaDefault ?? now()->toDateString()) }}',
+        tglKembali: '{{ request('tanggal_kembali', $tanggalKembaliDefault ?? now()->addDay()->toDateString()) }}',
+        qty: {{ max(1, (int) request('jumlah', 1)) }}
+    }">
         <div class="kartu p-6 lg:sticky lg:top-24">
             <h2 class="text-lg font-semibold tracking-tight text-zinc-900">Cek Ketersediaan</h2>
             <p class="mt-1 text-sm text-zinc-500">Pilih tanggal dan jumlah unit untuk melihat stok dan estimasi biaya.</p>
@@ -66,22 +70,39 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="tanggal_sewa" class="label-input">Tgl Ambil</label>
-                        <input type="date" id="tanggal_sewa" name="tanggal_sewa" value="{{ request('tanggal_sewa', now()->toDateString()) }}" min="{{ now()->toDateString() }}" required class="kolom-input tabular-nums">
+                        <input type="date" id="tanggal_sewa" name="tanggal_sewa" x-model="tglSewa" min="{{ now()->toDateString() }}" required class="kolom-input tabular-nums">
                     </div>
                     <div>
                         <label for="tanggal_kembali" class="label-input">Tgl Kembali</label>
-                        <input type="date" id="tanggal_kembali" name="tanggal_kembali" value="{{ request('tanggal_kembali', now()->addDay()->toDateString()) }}" min="{{ now()->addDay()->toDateString() }}" required class="kolom-input tabular-nums">
+                        <input type="date" id="tanggal_kembali" name="tanggal_kembali" x-model="tglKembali" min="{{ now()->addDay()->toDateString() }}" required class="kolom-input tabular-nums">
                     </div>
                 </div>
                 <div>
                     <label for="jumlah" class="label-input">Jumlah unit</label>
-                    <input type="number" id="jumlah" name="jumlah" value="{{ request('jumlah', 1) }}" min="1" max="{{ max(1, $alatCamping->stok_total) }}" required class="kolom-input tabular-nums">
+                    <input type="number" id="jumlah" name="jumlah" x-model.number="qty" min="1" max="{{ max(1, $alatCamping->stok_total) }}" required class="kolom-input tabular-nums">
                 </div>
-                <button type="submit" class="tombol-gelap w-full py-2.5">
-                    <x-ikon nama="kalender" kelas="h-4 w-4" />
-                    Cek Ketersediaan
-                </button>
+                <div class="flex flex-col gap-2 sm:flex-row">
+                    <button type="submit" class="tombol-gelap flex-1 py-2.5">
+                        <x-ikon nama="kalender" kelas="h-4 w-4" />
+                        Cek Ketersediaan
+                    </button>
+                    @if (! auth()->check() || auth()->user()->peran === 'pelanggan')
+                        <button type="submit" form="form-tambah-keranjang-detail" class="tombol-utama flex-1 py-2.5">
+                            <x-ikon nama="keranjang" kelas="h-4 w-4" />
+                            + Keranjang
+                        </button>
+                    @endif
+                </div>
             </form>
+
+            @if (! auth()->check() || auth()->user()->peran === 'pelanggan')
+                <form id="form-tambah-keranjang-detail" action="{{ route('keranjang.tambah', $alatCamping) }}" method="POST" class="hidden">
+                    @csrf
+                    <input type="hidden" name="tanggal_sewa" :value="tglSewa">
+                    <input type="hidden" name="tanggal_kembali" :value="tglKembali">
+                    <input type="hidden" name="jumlah" :value="qty">
+                </form>
+            @endif
 
             {{-- Hasil simulasi --}}
             @if ($hasilSimulasi)
@@ -115,10 +136,26 @@
                     </dl>
 
                     @if ($hasilSimulasi['cukup'])
-                        <a href="{{ route('pelanggan.checkout', ['alatCamping' => $alatCamping, 'tanggal_sewa' => $hasilSimulasi['tanggal_sewa'], 'tanggal_kembali' => $hasilSimulasi['tanggal_kembali'], 'jumlah' => $hasilSimulasi['jumlah_diminta']]) }}" class="tombol-utama mt-5 w-full py-3">
-                            Sewa Sekarang
-                            <x-ikon nama="panah-kanan" kelas="h-4 w-4" />
-                        </a>
+                        <div class="mt-5 flex flex-col gap-2.5">
+                            @if (! auth()->check() || auth()->user()->peran === 'pelanggan')
+                                <form action="{{ route('keranjang.tambah', $alatCamping) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="tanggal_sewa" value="{{ $hasilSimulasi['tanggal_sewa'] }}">
+                                    <input type="hidden" name="tanggal_kembali" value="{{ $hasilSimulasi['tanggal_kembali'] }}">
+                                    <input type="hidden" name="jumlah" value="{{ $hasilSimulasi['jumlah_diminta'] }}">
+                                    <input type="hidden" name="ke_keranjang" value="1">
+                                    <button type="submit" class="tombol-utama w-full py-3">
+                                        <x-ikon nama="keranjang" kelas="h-4 w-4" />
+                                        Tambah &amp; Buka Keranjang
+                                    </button>
+                                </form>
+                            @endif
+
+                            <a href="{{ route('pelanggan.checkout', ['alatCamping' => $alatCamping, 'tanggal_sewa' => $hasilSimulasi['tanggal_sewa'], 'tanggal_kembali' => $hasilSimulasi['tanggal_kembali'], 'jumlah' => $hasilSimulasi['jumlah_diminta']]) }}" class="tombol-garis w-full py-2.5">
+                                Sewa Langsung Item Ini
+                                <x-ikon nama="panah-kanan" kelas="h-4 w-4" />
+                            </a>
+                        </div>
                         @guest
                             <p class="mt-3 text-center text-xs text-zinc-500">Anda akan diminta masuk terlebih dahulu sebelum melanjutkan checkout.</p>
                         @endguest

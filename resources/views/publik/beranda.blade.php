@@ -34,7 +34,7 @@
 @endsection
 
 @section('konten_penuh')
-<div x-data="pencarianKatalog('{{ now()->toDateString() }}', '{{ now()->addDay()->toDateString() }}')">
+<div x-data="pencarianKatalog('{{ $tanggalAmbilDefault ?? now()->toDateString() }}', '{{ $tanggalKembaliDefault ?? now()->addDay()->toDateString() }}')">
     {{-- Section Showcase Kategori + Floating Horizontal Booking Bar --}}
     <section class="bg-[#F7F8F7] pb-14">
         {{-- Floating Horizontal Booking & Search Bar --}}
@@ -241,14 +241,32 @@
                                     </p>
                                 </div>
 
-                                <a
-                                    href="{{ $urlDetail }}"
-                                    :href="'{{ $urlDetail }}?tanggal_sewa=' + tanggalAmbil + '&tanggal_kembali=' + tanggalKembali + '&jumlah=1'"
-                                    class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50/70 px-4 py-2.5 text-sm font-medium text-zinc-800 transition hover:border-[#14532D] hover:bg-[#14532D] hover:text-white"
-                                >
-                                    Lihat Detail &amp; Cek Jadwal
-                                    <x-ikon nama="panah-kanan" kelas="h-3.5 w-3.5" />
-                                </a>
+                                <div class="mt-4 flex items-center gap-2">
+                                    <a
+                                        href="{{ $urlDetail }}"
+                                        :href="'{{ $urlDetail }}?tanggal_sewa=' + tanggalAmbil + '&tanggal_kembali=' + tanggalKembali + '&jumlah=1'"
+                                        class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 text-xs font-medium text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-100"
+                                    >
+                                        Detail &amp; Jadwal
+                                    </a>
+
+                                    @if (! auth()->check() || auth()->user()->peran === 'pelanggan')
+                                        <form action="{{ route('keranjang.tambah', $alat) }}" method="POST" class="shrink-0">
+                                            @csrf
+                                            <input type="hidden" name="tanggal_sewa" :value="tanggalAmbil">
+                                            <input type="hidden" name="tanggal_kembali" :value="tanggalKembali">
+                                            <input type="hidden" name="jumlah" value="1">
+                                            <button
+                                                type="submit"
+                                                @disabled($alat->stok_total <= 0)
+                                                class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#14532D] px-3.5 py-2.5 text-xs font-medium text-white transition hover:bg-[#0F3F22] disabled:cursor-not-allowed disabled:opacity-50"
+                                            >
+                                                <x-ikon nama="keranjang" kelas="h-3.5 w-3.5" />
+                                                + Keranjang
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </article>

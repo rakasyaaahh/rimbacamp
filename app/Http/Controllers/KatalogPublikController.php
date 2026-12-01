@@ -15,6 +15,10 @@ class KatalogPublikController extends Controller
     {
         $hariIni = Carbon::today()->toDateString();
         $kategoriId = $request->query('kategori_id');
+        $keranjang = KeranjangController::ambilKeranjangNormal();
+
+        $tanggalAmbilDefault = $request->query('tanggal_sewa', $keranjang['tanggal_sewa']);
+        $tanggalKembaliDefault = $request->query('tanggal_kembali', $keranjang['tanggal_kembali']);
 
         $daftarKategori = KategoriAlat::orderBy('nama_kategori')->get();
         $daftarAlat = AlatCamping::with('kategori')
@@ -27,7 +31,13 @@ class KatalogPublikController extends Controller
                 return $alat;
             });
 
-        return view('publik.beranda', compact('daftarAlat', 'daftarKategori', 'kategoriId'));
+        return view('publik.beranda', compact(
+            'daftarAlat',
+            'daftarKategori',
+            'kategoriId',
+            'tanggalAmbilDefault',
+            'tanggalKembaliDefault'
+        ));
     }
 
     // Tampilkan detail alat camping dan hasil simulasi ketersediaan rentang tanggal
@@ -36,6 +46,9 @@ class KatalogPublikController extends Controller
         $alatCamping->load('kategori');
         $hariIni = Carbon::today()->toDateString();
         $sisaHariIni = $alatCamping->hitungStokTersedia($hariIni, $hariIni);
+        $keranjang = KeranjangController::ambilKeranjangNormal();
+        $tanggalSewaDefault = $request->query('tanggal_sewa', $keranjang['tanggal_sewa']);
+        $tanggalKembaliDefault = $request->query('tanggal_kembali', $keranjang['tanggal_kembali']);
         $hasilSimulasi = null;
 
         if ($request->filled(['tanggal_sewa', 'tanggal_kembali', 'jumlah'])) {
@@ -64,7 +77,12 @@ class KatalogPublikController extends Controller
             ];
         }
 
-        return view('publik.detail-alat', compact('alatCamping', 'sisaHariIni', 'hasilSimulasi'));
+        return view('publik.detail-alat', compact(
+            'alatCamping',
+            'sisaHariIni',
+            'hasilSimulasi',
+            'tanggalSewaDefault',
+            'tanggalKembaliDefault'
+        ));
     }
 }
-

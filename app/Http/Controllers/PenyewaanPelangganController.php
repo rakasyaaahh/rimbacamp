@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -20,9 +21,10 @@ use Illuminate\View\View;
 
 class PenyewaanPelangganController extends Controller
 {
-    // Tampilkan halaman checkout penyewaan alat beserta pilihan metode pembayaran aktif
+    // Tampilkan halaman checkout langsung untuk 1 jenis alat
     public function formCheckout(Request $request, AlatCamping $alatCamping): View|RedirectResponse
     {
+        $alatCamping->load('kategori');
         $tanggalSewa = $request->query('tanggal_sewa', Carbon::today()->toDateString());
         $tanggalKembali = $request->query('tanggal_kembali', Carbon::tomorrow()->toDateString());
         $jumlah = max(1, (int) $request->query('jumlah', 1));
@@ -40,25 +42,97 @@ class PenyewaanPelangganController extends Controller
         $durasiHari = max(1, Carbon::parse($tanggalSewa)->diffInDays(Carbon::parse($tanggalKembali)));
         $totalHarga = $durasiHari * $jumlah * (float) $alatCamping->harga_per_hari;
 
-        $daftarMetode = PaymentMethod::aktif()
-            ->where('type', '!=', 'cash')
-            ->orderBy('id')
-            ->get();
+        $daftarItemCheckout = collect([
+            (object) [
+                'alat' => $alatCamping,
+                'jumlah' => $jumlah,
+                'stok_tersedia' => $stokTersedia,
+                'subtotal' => $totalHarga,
+            ],
+        ]);
 
-        if ($daftarMetode->isEmpty()) {
-            $daftarMetode = PaymentMethod::aktif()->orderBy('id')->get();
+        return view('pelanggan.checkout', [
+            'alatCamping' => $alatCamping,
+            'daftarItemCheckout' => $daftarItemCheckout,
+            'dariKeranjang' => false,
+            'aksiForm' => route('pelanggan.checkout.simpan', $alatCamping),
+            'urlKembali' => route('alat.detail', $alatCamping),
+            'labelKembali' => 'Kembali ke detail alat',
+            'tanggalSewa' => $tanggalSewa,
+            'tanggalKembali' => $tanggalKembali,
+            'jumlah' => $jumlah,
+            'durasiHari' => $durasiHari,
+            'totalHarga' => $totalHarga,
+            'stokTersedia' => $stokTersedia,
+            'daftarMetode' => $this->ambilMetodePembayaranAktif(),
+        ]);
+    }
+
+    // Tampilkan halaman checkout untuk seluruh item lintas kategori di keranjang
+    public function formCheckoutKeranjang(): View|RedirectResponse
+    {
+        $keranjang = KeranjangController::ambilKeranjangNormal();
+        if (empty($keranjang['items'])) {
+            return redirect()->route('keranjang.index')
+                ->with('galat', 'Keranjang sewa Anda masih kosong. Pilih minimal satu alat terlebih dahulu.');
         }
 
-        return view('pelanggan.checkout', compact(
-            'alatCamping',
-            'tanggalSewa',
-            'tanggalKembali',
-            'jumlah',
-            'durasiHari',
-            'totalHarga',
-            'stokTersedia',
-            'daftarMetode'
-        ));
+        $tanggalSewa = $keranjang['tanggal_sewa'];
+        $tanggalKembali = $keranjang['tanggal_kembali'];
+        $durasiHari = max(1, Carbon::parse($tanggalSewa)->diffInDays(Carbon::parse($tanggalKembali)));
+
+        $koleksiAlat = AlatCamping::with('kategori')
+            ->whereIn('id', array_keys($keranjang['items']))
+            ->get()
+            ->keyBy('id');
+
+        $daftarItemCheckout = collect();
+        foreach ($keranjang['items'] as $alatId => $entry) {
+            /** @var AlatCamping|null $alat */
+            $alat = $koleksiAlat->get($alatId);
+            if (! $alat) {
+                continue;
+            }
+
+            $jumlah = (int) $entry['jumlah'];
+            $stokTersedia = $alat->hitungStokTersedia($tanggalSewa, $tanggalKembali);
+            if ($stokTersedia < $jumlah) {
+                return redirect()->route('keranjang.index')
+                    ->with('galat', "Stok {$alat->nama_alat} tidak mencukupi pada tanggal {$tanggalSewa} s/d {$tanggalKembali} (tersedia {$stokTersedia} unit).");
+            }
+
+            $daftarItemCheckout->push((object) [
+                'alat' => $alat,
+                'jumlah' => $jumlah,
+                'stok_tersedia' => $stokTersedia,
+                'subtotal' => $durasiHari * $jumlah * (float) $alat->harga_per_hari,
+            ]);
+        }
+
+        if ($daftarItemCheckout->isEmpty()) {
+            session()->forget(KeranjangController::SESSION_KEY);
+
+            return redirect()->route('keranjang.index')
+                ->with('galat', 'Keranjang sewa Anda masih kosong.');
+        }
+
+        $totalHarga = (float) $daftarItemCheckout->sum('subtotal');
+
+        return view('pelanggan.checkout', [
+            'alatCamping' => $daftarItemCheckout->first()->alat,
+            'daftarItemCheckout' => $daftarItemCheckout,
+            'dariKeranjang' => true,
+            'aksiForm' => route('pelanggan.checkout-keranjang.simpan'),
+            'urlKembali' => route('keranjang.index'),
+            'labelKembali' => 'Kembali ke keranjang sewa',
+            'tanggalSewa' => $tanggalSewa,
+            'tanggalKembali' => $tanggalKembali,
+            'jumlah' => (int) $daftarItemCheckout->sum('jumlah'),
+            'durasiHari' => $durasiHari,
+            'totalHarga' => $totalHarga,
+            'stokTersedia' => null,
+            'daftarMetode' => $this->ambilMetodePembayaranAktif(),
+        ]);
     }
 
     // Endpoint AJAX untuk pratinjau data wilayah NIK sebelum submit
@@ -75,15 +149,84 @@ class PenyewaanPelangganController extends Controller
         return response()->json($hasil, $hasil['berhasil'] ? 200 : 422);
     }
 
-    // Simpan transaksi penyewaan beserta validasi ulang API NIK dan metode pembayaran
+    // Simpan transaksi penyewaan langsung (1 jenis alat)
     public function simpanCheckout(Request $request, AlatCamping $alatCamping, LayananCekNik $layananCekNik): RedirectResponse
     {
-        $pengguna = Auth::user();
-
-        $dataValid = $request->validate([
+        $dataDasar = $request->validate([
             'tanggal_sewa' => ['required', 'date', 'after_or_equal:today'],
             'tanggal_kembali' => ['required', 'date', 'after:tanggal_sewa'],
             'jumlah' => ['required', 'integer', 'min:1'],
+        ]);
+
+        return $this->prosesSimpanCheckout(
+            $request,
+            [$alatCamping->id => (int) $dataDasar['jumlah']],
+            $dataDasar['tanggal_sewa'],
+            $dataDasar['tanggal_kembali'],
+            $layananCekNik,
+            false
+        );
+    }
+
+    // Simpan transaksi penyewaan multi-item & multi-kategori dari keranjang
+    public function simpanCheckoutKeranjang(Request $request, LayananCekNik $layananCekNik): RedirectResponse
+    {
+        $keranjang = KeranjangController::ambilKeranjangNormal();
+        if (empty($keranjang['items'])) {
+            return redirect()->route('keranjang.index')
+                ->with('galat', 'Keranjang sewa Anda masih kosong.');
+        }
+
+        $itemPermintaan = collect($keranjang['items'])
+            ->mapWithKeys(fn ($item, $alatId) => [(int) $alatId => (int) $item['jumlah']])
+            ->all();
+
+        return $this->prosesSimpanCheckout(
+            $request,
+            $itemPermintaan,
+            $keranjang['tanggal_sewa'],
+            $keranjang['tanggal_kembali'],
+            $layananCekNik,
+            true
+        );
+    }
+
+    // Tampilkan halaman riwayat dan status sewa pelanggan
+    public function daftarSewaSaya(): View
+    {
+        $daftarPenyewaan = Penyewaan::with(['detailPenyewaan.alat.kategori', 'petugas', 'paymentMethod'])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->get();
+
+        return view('pelanggan.sewa-saya', compact('daftarPenyewaan'));
+    }
+
+    private function ambilMetodePembayaranAktif(): Collection
+    {
+        $daftarMetode = PaymentMethod::aktif()
+            ->where('type', '!=', 'cash')
+            ->orderBy('id')
+            ->get();
+
+        if ($daftarMetode->isEmpty()) {
+            $daftarMetode = PaymentMethod::aktif()->orderBy('id')->get();
+        }
+
+        return $daftarMetode;
+    }
+
+    private function prosesSimpanCheckout(
+        Request $request,
+        array $itemPermintaan,
+        string $tanggalSewa,
+        string $tanggalKembali,
+        LayananCekNik $layananCekNik,
+        bool $hapusKeranjang
+    ): RedirectResponse {
+        $pengguna = Auth::user();
+
+        $dataValid = $request->validate([
             'tipe_pembayaran' => ['required', Rule::in(['dp', 'lunas'])],
             'payment_method_id' => [
                 'required',
@@ -106,24 +249,13 @@ class PenyewaanPelangganController extends Controller
             'setuju_ketentuan.required_without' => 'Anda wajib menyetujui ketentuan penyewaan RimbaCamp.',
         ]);
 
-        // Validasi ulang stok ketersediaan pada rentang tanggal
-        $stokTersedia = $alatCamping->hitungStokTersedia($dataValid['tanggal_sewa'], $dataValid['tanggal_kembali']);
-        if ($stokTersedia < (int) $dataValid['jumlah']) {
-            return back()->withInput()->with('galat', 'Stok tidak mencukupi pada tanggal yang dipilih.');
-        }
-
         // Validasi ulang NIK ke layanan API parse1337
         $hasilNik = $layananCekNik->periksaNik($dataValid['nik']);
         if (! $hasilNik['berhasil']) {
             return back()->withInput()->withErrors(['nik' => $hasilNik['pesan']]);
         }
 
-        $durasiHari = max(1, Carbon::parse($dataValid['tanggal_sewa'])->diffInDays(Carbon::parse($dataValid['tanggal_kembali'])));
-        $subtotal = $durasiHari * (int) $dataValid['jumlah'] * (float) $alatCamping->harga_per_hari;
-        $isDp = $dataValid['tipe_pembayaran'] === 'dp';
-        $dpAmount = $isDp ? (int) round($subtotal * 0.5) : 0;
-        $jumlahDibayar = $isDp ? $dpAmount : (int) round($subtotal);
-        $remainingAmount = $isDp ? max(0, (int) round($subtotal) - $dpAmount) : 0;
+        $durasiHari = max(1, Carbon::parse($tanggalSewa)->diffInDays(Carbon::parse($tanggalKembali)));
 
         // Cegah pengiriman ganda dengan atomic lock per pengguna
         $kunciProses = Cache::lock('checkout_pelanggan_'.$pengguna->id, 10);
@@ -133,24 +265,71 @@ class PenyewaanPelangganController extends Controller
         }
 
         try {
-            $statusTransaksi = DB::transaction(function () use ($pengguna, $alatCamping, $dataValid, $hasilNik, $subtotal, $jumlahDibayar, $isDp, $dpAmount, $remainingAmount, $request) {
+            $hasilTransaksi = DB::transaction(function () use (
+                $pengguna,
+                $itemPermintaan,
+                $tanggalSewa,
+                $tanggalKembali,
+                $durasiHari,
+                $dataValid,
+                $hasilNik,
+                $request
+            ) {
+                $alatIds = collect($itemPermintaan)->keys()->sort()->values()->all();
+                $daftarAlatTerkunci = AlatCamping::whereIn('id', $alatIds)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                $totalHarga = 0;
+                $barisDetail = [];
+
+                foreach ($itemPermintaan as $alatId => $qtyDiminta) {
+                    /** @var AlatCamping|null $alat */
+                    $alat = $daftarAlatTerkunci->get($alatId);
+                    if (! $alat) {
+                        return ['status' => 'alat_tidak_ditemukan'];
+                    }
+
+                    $stokTersedia = $alat->hitungStokTersedia($tanggalSewa, $tanggalKembali);
+                    if ($stokTersedia < $qtyDiminta) {
+                        return [
+                            'status' => 'stok_habis',
+                            'nama_alat' => $alat->nama_alat,
+                            'stok_tersedia' => $stokTersedia,
+                        ];
+                    }
+
+                    $subtotalItem = $durasiHari * $qtyDiminta * (float) $alat->harga_per_hari;
+                    $totalHarga += $subtotalItem;
+
+                    $barisDetail[] = [
+                        'alat_id' => $alat->id,
+                        'jumlah' => $qtyDiminta,
+                        'harga_satuan' => $alat->harga_per_hari,
+                        'subtotal' => $subtotalItem,
+                    ];
+                }
+
+                $totalBulat = (int) round($totalHarga);
+
                 // Cegah duplikasi pesanan identik dalam 30 detik terakhir
                 $sudahAda = Penyewaan::where('user_id', $pengguna->id)
                     ->where('created_at', '>=', now()->subSeconds(30))
-                    ->where('tanggal_sewa', $dataValid['tanggal_sewa'])
-                    ->where('tanggal_kembali', $dataValid['tanggal_kembali'])
-                    ->where('total_harga', $subtotal)
+                    ->where('tanggal_sewa', $tanggalSewa)
+                    ->where('tanggal_kembali', $tanggalKembali)
+                    ->where('total_harga', $totalBulat)
                     ->exists();
 
                 if ($sudahAda) {
-                    return 'duplikat';
+                    return ['status' => 'duplikat'];
                 }
 
-                // Kunci baris alat untuk mencegah race condition stok
-                $alatTerkunci = AlatCamping::whereKey($alatCamping->id)->lockForUpdate()->firstOrFail();
-                if ($alatTerkunci->hitungStokTersedia($dataValid['tanggal_sewa'], $dataValid['tanggal_kembali']) < (int) $dataValid['jumlah']) {
-                    return 'stok_habis';
-                }
+                $isDp = $dataValid['tipe_pembayaran'] === 'dp';
+                $dpAmount = $isDp ? (int) round($totalBulat * 0.5) : 0;
+                $jumlahDibayar = $isDp ? $dpAmount : $totalBulat;
+                $remainingAmount = $isDp ? max(0, $totalBulat - $dpAmount) : 0;
 
                 $pathBuktiBayar = $request->file('bukti_bayar')->store('bukti_bayar', 'public');
                 $pathFotoKtp = $request->file('foto_ktp_jaminan')->store('ktp_jaminan', 'public');
@@ -161,12 +340,12 @@ class PenyewaanPelangganController extends Controller
                     'kode_booking' => 'CMP-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
                     'user_id' => $pengguna->id,
                     'payment_method_id' => $dataValid['payment_method_id'],
-                    'tanggal_sewa' => $dataValid['tanggal_sewa'],
-                    'tanggal_kembali' => $dataValid['tanggal_kembali'],
+                    'tanggal_sewa' => $tanggalSewa,
+                    'tanggal_kembali' => $tanggalKembali,
                     'tipe_pembayaran' => $dataValid['tipe_pembayaran'],
                     'payment_type' => $isDp ? 'dp' : 'full',
                     'payment_status' => $isDp ? 'dp_paid' : 'paid',
-                    'total_harga' => $subtotal,
+                    'total_harga' => $totalBulat,
                     'jumlah_dibayar' => $jumlahDibayar,
                     'dp_amount' => $dpAmount,
                     'remaining_amount' => $remainingAmount,
@@ -176,24 +355,34 @@ class PenyewaanPelangganController extends Controller
                     'status_jaminan_ktp' => 'belum_diserahkan',
                 ]);
 
-                DetailPenyewaan::create([
-                    'penyewaan_id' => $penyewaan->id,
-                    'alat_id' => $alatTerkunci->id,
-                    'jumlah' => (int) $dataValid['jumlah'],
-                    'harga_satuan' => $alatTerkunci->harga_per_hari,
-                    'subtotal' => $subtotal,
-                ]);
+                foreach ($barisDetail as $baris) {
+                    DetailPenyewaan::create([
+                        'penyewaan_id' => $penyewaan->id,
+                        'alat_id' => $baris['alat_id'],
+                        'jumlah' => $baris['jumlah'],
+                        'harga_satuan' => $baris['harga_satuan'],
+                        'subtotal' => $baris['subtotal'],
+                    ]);
+                }
 
-                return 'berhasil';
+                return ['status' => 'berhasil'];
             });
 
-            if ($statusTransaksi === 'duplikat') {
+            if ($hasilTransaksi['status'] === 'duplikat') {
                 return redirect()->route('pelanggan.sewa-saya')
                     ->with('sukses', 'Pengajuan sewa sudah tercatat sebelumnya.');
             }
 
-            if ($statusTransaksi === 'stok_habis') {
-                return back()->withInput()->with('galat', 'Stok tidak mencukupi pada tanggal yang dipilih.');
+            if ($hasilTransaksi['status'] === 'alat_tidak_ditemukan') {
+                return back()->withInput()->with('galat', 'Salah satu alat pada pesanan tidak ditemukan.');
+            }
+
+            if ($hasilTransaksi['status'] === 'stok_habis') {
+                return back()->withInput()->with('galat', "Stok {$hasilTransaksi['nama_alat']} tidak mencukupi pada tanggal yang dipilih (tersisa {$hasilTransaksi['stok_tersedia']} unit).");
+            }
+
+            if ($hapusKeranjang) {
+                session()->forget(KeranjangController::SESSION_KEY);
             }
         } finally {
             $kunciProses->release();
@@ -201,16 +390,5 @@ class PenyewaanPelangganController extends Controller
 
         return redirect()->route('pelanggan.sewa-saya')
             ->with('sukses', 'Pengajuan sewa berhasil dikirim dan sedang menunggu verifikasi Petugas.');
-    }
-
-    // Tampilkan halaman riwayat dan status sewa pelanggan
-    public function daftarSewaSaya(): View
-    {
-        $daftarPenyewaan = Penyewaan::with(['detailPenyewaan.alat', 'petugas', 'paymentMethod'])
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->get();
-
-        return view('pelanggan.sewa-saya', compact('daftarPenyewaan'));
     }
 }

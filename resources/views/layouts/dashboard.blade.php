@@ -29,6 +29,7 @@
             ]
             : [
                 ['label' => 'Sewa Saya', 'ikon' => 'daftar', 'url' => route('pelanggan.sewa-saya'), 'aktif' => request()->routeIs('pelanggan.sewa-saya')],
+                ['label' => 'Keranjang Sewa', 'ikon' => 'keranjang', 'url' => route('keranjang.index'), 'aktif' => request()->routeIs('keranjang.*')],
                 ['label' => 'Katalog Alat', 'ikon' => 'katalog', 'url' => route('beranda'), 'aktif' => false],
             ];
 

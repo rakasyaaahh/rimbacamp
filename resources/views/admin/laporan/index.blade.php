@@ -115,15 +115,24 @@
                                 @method('PATCH')
                                 <select name="status_sewa" onchange="this.form.submit()" class="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-800 focus:border-[#14532D] focus:outline-none">
                                     @foreach (['menunggu_acc' => 'Menunggu ACC', 'siap_diambil' => 'Siap Diambil', 'sedang_disewa' => 'Sedang Disewa', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak', 'dibatalkan' => 'Dibatalkan'] as $kode => $label)
-                                        <option value="{{ $kode }}" @selected($sewa->status_sewa === $kode)>{{ $label }}</option>
+                                        <option value="{{ $kode }}" @selected($sewa->status_sewa === $kode) @disabled($kode === 'selesai' && $dpBelumLunas)>
+                                            {{ ($kode === 'selesai' && $dpBelumLunas) ? 'Selesai (Lunasi DP dahulu)' : $label }}
+                                        </option>
                                     @endforeach
                                 </select>
                             </form>
+                            @if ($sewa->status_sewa === 'sedang_disewa' && $dpBelumLunas)
+                                <p class="mt-1 text-[11px] font-medium text-amber-700">Lunasi DP terlebih dahulu</p>
+                            @endif
                         </td>
                         <td class="whitespace-nowrap px-6 py-4 text-right">
                             <div class="inline-flex items-center gap-2">
-                                <a href="{{ route('petugas.verifikasi.detail', $sewa) }}" class="tombol-garis px-3 py-1.5 text-xs">
-                                    {{ $dpBelumLunas ? 'Pelunasan / Lihat' : 'Lihat' }}
+                                <a href="{{ route('petugas.verifikasi.detail', $sewa) }}" @class([
+                                    'px-3 py-1.5 text-xs',
+                                    'tombol-utama' => $dpBelumLunas,
+                                    'tombol-garis' => ! $dpBelumLunas,
+                                ])>
+                                    {{ $dpBelumLunas ? 'Input Pelunasan DP' : 'Lihat' }}
                                 </a>
                                 <form action="{{ route('admin.laporan.destroy', $sewa) }}" method="POST" onsubmit="return confirm('Hapus transaksi ini secara permanen?')">
                                     @csrf

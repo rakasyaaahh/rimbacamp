@@ -21,7 +21,7 @@ class VerifikasiPetugasController extends Controller
     {
         $filterStatus = $request->query('status');
 
-        $daftarAntrean = Penyewaan::with(['pelanggan', 'detailPenyewaan.alat', 'paymentMethod', 'settledBy'])
+        $daftarAntrean = Penyewaan::with(['pelanggan', 'detailPenyewaan.alat.kategori', 'paymentMethod', 'settledBy'])
             ->when(
                 $filterStatus,
                 fn ($q) => $q->where('status_sewa', $filterStatus),
@@ -45,7 +45,7 @@ class VerifikasiPetugasController extends Controller
     // Tampilkan detail verifikasi berdampingan antara foto KTP, bukti bayar, pelunasan DP, dan data API NIK
     public function detailVerifikasi(Penyewaan $penyewaan, LayananCekNik $layananCekNik): View
     {
-        $penyewaan->load(['pelanggan', 'petugas', 'detailPenyewaan.alat', 'denda', 'paymentMethod', 'settledBy', 'createdBy']);
+        $penyewaan->load(['pelanggan', 'petugas', 'detailPenyewaan.alat.kategori', 'denda', 'paymentMethod', 'settledBy', 'createdBy']);
 
         $dataApiNik = null;
         if (! empty($penyewaan->pelanggan->nik)) {
@@ -151,27 +151,38 @@ class VerifikasiPetugasController extends Controller
     // Tampilkan halaman struk cetak transaksi lengkap (termasuk bukti DP & pelunasan)
     public function cetakStruk(Penyewaan $penyewaan): View
     {
-        $penyewaan->load(['pelanggan', 'petugas', 'detailPenyewaan.alat', 'denda', 'paymentMethod', 'settledBy', 'createdBy']);
+        $penyewaan->load(['pelanggan', 'petugas', 'detailPenyewaan.alat.kategori', 'denda', 'paymentMethod', 'settledBy', 'createdBy']);
 
         return view('petugas.struk', compact('penyewaan'));
     }
 
-    // Proses pengembalian alat di toko, catat denda otomatis bila rusak atau terlambat
+    // Proses pengembalian alat di toko, wajib DP lunas dan seluruh denda dilunasi bersamaan
     public function pengembalianToko(Request $request, Penyewaan $penyewaan): RedirectResponse
     {
+        if ($penyewaan->memilikiTagihanDpBelumLunas()) {
+            return back()->with('galat', 'Pesanan tidak dapat diselesaikan sebelum sisa pembayaran DP dilunasi.');
+        }
+
         $dataValid = $request->validate([
             'persen_kerusakan' => ['nullable', 'integer', 'min:0', 'max:100'],
             'status_bayar_denda' => ['nullable', Rule::in(['belum_lunas', 'lunas'])],
             'catatan_kondisi' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $hariIni = Carbon::today();
         $persenKerusakan = (int) ($dataValid['persen_kerusakan'] ?? 0);
-        $statusBayarDenda = $dataValid['status_bayar_denda'] ?? 'belum_lunas';
+        $adaTerlambat = $hariIni->gt($penyewaan->tanggal_kembali);
+        $adaDendaTersimpanBelumLunas = $penyewaan->denda()->where('status_bayar', 'belum_lunas')->exists();
+        $adaDenda = $persenKerusakan > 0 || $adaTerlambat || $adaDendaTersimpanBelumLunas;
+
+        if ($adaDenda && ($dataValid['status_bayar_denda'] ?? null) !== 'lunas') {
+            return back()->withInput()->with('galat', 'Denda keterlambatan atau kerusakan wajib dilunasi bersamaan saat menyelesaikan pesanan.');
+        }
+
         $catatanKondisi = $dataValid['catatan_kondisi'] ?: 'Lengkap dan kondisi baik';
 
-        DB::transaction(function () use ($penyewaan, $persenKerusakan, $statusBayarDenda, $catatanKondisi) {
+        DB::transaction(function () use ($penyewaan, $hariIni, $persenKerusakan, $adaTerlambat, $adaDendaTersimpanBelumLunas, $catatanKondisi) {
             $penyewaan->load('detailPenyewaan');
-            $hariIni = Carbon::today();
 
             $penyewaan->update([
                 'status_sewa' => 'selesai',
@@ -182,6 +193,12 @@ class VerifikasiPetugasController extends Controller
                 'petugas_id' => Auth::id(),
             ]);
 
+            if ($adaDendaTersimpanBelumLunas) {
+                $penyewaan->denda()
+                    ->where('status_bayar', 'belum_lunas')
+                    ->update(['status_bayar' => 'lunas']);
+            }
+
             if ($persenKerusakan > 0) {
                 $nominalKerusakan = Denda::hitungDendaKerusakan($penyewaan, $persenKerusakan);
                 Denda::create([
@@ -189,11 +206,11 @@ class VerifikasiPetugasController extends Controller
                     'jenis_denda' => 'kerusakan',
                     'keterangan' => "Kerusakan {$persenKerusakan}% ({$catatanKondisi})",
                     'nominal_denda' => $nominalKerusakan,
-                    'status_bayar' => $statusBayarDenda,
+                    'status_bayar' => 'lunas',
                 ]);
             }
 
-            if ($hariIni->gt($penyewaan->tanggal_kembali)) {
+            if ($adaTerlambat) {
                 $hariTerlambat = $penyewaan->tanggal_kembali->diffInDays($hariIni);
                 $nominalTerlambat = $hariTerlambat * Denda::hitungTarifHarian($penyewaan);
                 Denda::create([
@@ -201,7 +218,7 @@ class VerifikasiPetugasController extends Controller
                     'jenis_denda' => 'keterlambatan',
                     'keterangan' => "Terlambat {$hariTerlambat} hari (100% tarif harian per hari)",
                     'nominal_denda' => $nominalTerlambat,
-                    'status_bayar' => $statusBayarDenda,
+                    'status_bayar' => 'lunas',
                 ]);
             }
         });
