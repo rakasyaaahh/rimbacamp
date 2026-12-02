@@ -119,7 +119,7 @@ class Penyewaan extends Model
     // Hitung sisa tagihan yang harus dilunasi (kompatibel dengan transaksi DP lama & baru)
     public function sisaTagihan(): int
     {
-        if ($this->payment_status === 'paid' && $this->settled_at !== null) {
+        if ($this->payment_status === 'paid' && (int) $this->remaining_amount === 0) {
             return 0;
         }
 
@@ -130,16 +130,27 @@ class Penyewaan extends Model
         return (int) max(0, round((float) $this->total_harga - (float) $this->jumlah_dibayar));
     }
 
-    // Cek apakah transaksi berstatus DP dan masih memiliki sisa tagihan
+    // Cek apakah transaksi menggunakan skema DP dan pembayaran sisanya belum dilunasi
+    public function memilikiTagihanDpBelumLunas(): bool
+    {
+        $isDp = $this->tipe_pembayaran === 'dp' || $this->payment_type === 'dp';
+        if (! $isDp) {
+            return false;
+        }
+
+        return (int) $this->remaining_amount > 0
+            || $this->payment_status !== 'paid'
+            || ($this->settled_at === null && $this->sisaTagihan() > 0);
+    }
+
+    // Cek apakah transaksi berstatus DP aktif dan masih memiliki sisa tagihan
     public function adalahDpBelumLunas(): bool
     {
         if (in_array($this->status_sewa, ['ditolak', 'dibatalkan'], true)) {
             return false;
         }
 
-        $isDp = $this->tipe_pembayaran === 'dp' || $this->payment_type === 'dp';
-
-        return $isDp && $this->settled_at === null && $this->sisaTagihan() > 0;
+        return $this->memilikiTagihanDpBelumLunas();
     }
 
     // Cek apakah transaksi DP sudah dilunasi penuh
@@ -147,7 +158,7 @@ class Penyewaan extends Model
     {
         $isDp = $this->tipe_pembayaran === 'dp' || $this->payment_type === 'dp';
 
-        return $isDp && ($this->settled_at !== null || $this->sisaTagihan() === 0);
+        return $isDp && ! $this->memilikiTagihanDpBelumLunas();
     }
 
     // Nominal DP awal untuk tampilan rincian

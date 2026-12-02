@@ -42,12 +42,22 @@ class LaporanTransaksiController extends Controller
         ));
     }
 
-    // Perbarui status transaksi dari halaman laporan
+    // Perbarui status transaksi dari halaman laporan dengan validasi pelunasan DP & denda
     public function perbaruiStatus(Request $request, Penyewaan $penyewaan): RedirectResponse
     {
         $dataValid = $request->validate([
             'status_sewa' => ['required', Rule::in(['menunggu_acc', 'ditolak', 'siap_diambil', 'sedang_disewa', 'selesai', 'dibatalkan'])],
         ]);
+
+        if ($dataValid['status_sewa'] === 'selesai') {
+            if ($penyewaan->memilikiTagihanDpBelumLunas()) {
+                return back()->with('galat', 'Pesanan tidak dapat diselesaikan sebelum sisa pembayaran DP dilunasi.');
+            }
+
+            if ($penyewaan->denda()->where('status_bayar', 'belum_lunas')->exists()) {
+                return back()->with('galat', 'Pesanan tidak dapat diselesaikan sebelum seluruh denda dilunasi.');
+            }
+        }
 
         $penyewaan->update(['status_sewa' => $dataValid['status_sewa']]);
 
@@ -62,4 +72,3 @@ class LaporanTransaksiController extends Controller
         return redirect()->route('admin.laporan.index')->with('sukses', 'Transaksi penyewaan berhasil dihapus.');
     }
 }
-

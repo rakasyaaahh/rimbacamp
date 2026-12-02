@@ -7,22 +7,17 @@
     @php
         $kategoriNavbar = $daftarKategori ?? \App\Models\KategoriAlat::orderBy('nama_kategori')->get();
         $penggunaAktif = auth()->user();
-        $jumlahKeranjang = 0;
-        $tujuanKeranjang = route('login');
-        $labelKeranjang = 'Masuk untuk melihat penyewaan';
+        $jumlahUnitKeranjang = \App\Http\Controllers\KeranjangController::totalUnit();
+        $jumlahKeranjang = $jumlahUnitKeranjang;
+        $tujuanKeranjang = route('keranjang.index');
+        $labelKeranjang = 'Keranjang Sewa';
 
         if ($penggunaAktif) {
-            if ($penggunaAktif->peran === 'pelanggan') {
-                $jumlahKeranjang = \App\Models\Penyewaan::where('user_id', $penggunaAktif->id)
-                    ->whereIn('status_sewa', ['menunggu_acc', 'siap_diambil', 'sedang_disewa'])
-                    ->count();
-                $tujuanKeranjang = route('pelanggan.sewa-saya');
-                $labelKeranjang = 'Penyewaan Saya';
-            } elseif ($penggunaAktif->peran === 'petugas') {
+            if ($penggunaAktif->peran === 'petugas') {
                 $jumlahKeranjang = \App\Models\Penyewaan::whereIn('status_sewa', ['menunggu_acc', 'siap_diambil', 'sedang_disewa'])->count();
                 $tujuanKeranjang = route('petugas.antrean');
                 $labelKeranjang = 'Antrean Pesanan';
-            } else {
+            } elseif ($penggunaAktif->peran === 'admin') {
                 $jumlahKeranjang = \App\Models\Penyewaan::whereIn('status_sewa', ['menunggu_acc', 'siap_diambil', 'sedang_disewa'])->count();
                 $tujuanKeranjang = route('admin.dashboard');
                 $labelKeranjang = 'Dashboard Admin';
@@ -132,6 +127,12 @@
                             <a href="{{ $ruteDashboard }}" class="mt-1 block rounded-lg px-3 py-2 text-sm text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900">
                                 {{ $penggunaAktif->peran === 'pelanggan' ? 'Sewa Saya' : 'Panel Dashboard' }}
                             </a>
+                            @if ($penggunaAktif->peran === 'pelanggan')
+                                <a href="{{ route('keranjang.index') }}" class="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900">
+                                    <span>Keranjang Sewa</span>
+                                    <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-semibold text-zinc-700 tabular-nums">{{ $jumlahUnitKeranjang }}</span>
+                                </a>
+                            @endif
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
                                 <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-sm text-red-700 transition hover:bg-red-50">

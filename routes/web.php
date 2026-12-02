@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\LaporanTransaksiController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\AutentikasiController;
 use App\Http\Controllers\KatalogPublikController;
+use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\OfflineRentalController;
 use App\Http\Controllers\PenyewaanPelangganController;
 use App\Http\Controllers\VerifikasiPetugasController;
@@ -18,6 +19,15 @@ use Illuminate\Support\Facades\Route;
 // Route Halaman Publik & Simulasi Ketersediaan
 Route::get('/', [KatalogPublikController::class, 'beranda'])->name('beranda');
 Route::get('/alat/{alatCamping}', [KatalogPublikController::class, 'detailAlat'])->name('alat.detail');
+
+// Route Keranjang Sewa Multi-Kategori
+Route::prefix('keranjang')->name('keranjang.')->group(function () {
+    Route::get('/', [KeranjangController::class, 'indeks'])->name('index');
+    Route::post('/tambah/{alatCamping}', [KeranjangController::class, 'tambah'])->name('tambah');
+    Route::patch('/perbarui', [KeranjangController::class, 'perbarui'])->name('perbarui');
+    Route::delete('/hapus/{alatCamping}', [KeranjangController::class, 'hapus'])->name('hapus');
+    Route::delete('/kosongkan', [KeranjangController::class, 'kosongkan'])->name('kosongkan');
+});
 
 // Route Autentikasi Tamu
 Route::middleware('guest')->group(function () {
@@ -32,6 +42,8 @@ Route::post('/keluar', [AutentikasiController::class, 'prosesKeluar'])->middlewa
 
 // Route Area Pelanggan
 Route::middleware(['auth', 'peran:pelanggan'])->prefix('pelanggan')->name('pelanggan.')->group(function () {
+    Route::get('/checkout-keranjang', [PenyewaanPelangganController::class, 'formCheckoutKeranjang'])->name('checkout-keranjang');
+    Route::post('/checkout-keranjang', [PenyewaanPelangganController::class, 'simpanCheckoutKeranjang'])->name('checkout-keranjang.simpan');
     Route::get('/checkout/{alatCamping}', [PenyewaanPelangganController::class, 'formCheckout'])->name('checkout');
     Route::post('/checkout/{alatCamping}', [PenyewaanPelangganController::class, 'simpanCheckout'])->name('checkout.simpan');
     Route::post('/cek-nik', [PenyewaanPelangganController::class, 'cekNikAjax'])->name('cek-nik');

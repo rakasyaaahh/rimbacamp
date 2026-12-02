@@ -140,20 +140,31 @@
                             </td>
                             <td class="px-6 py-4"><x-lencana-status :status="$item->status_sewa" /></td>
                             <td class="px-6 py-4 text-right">
-                                <div class="inline-flex items-center gap-2">
-                                    @if ($dpBelumLunas)
-                                        <button
-                                            type="button"
-                                            @click="bukaPelunasan('{{ route('petugas.verifikasi.pelunasan-dp', $item) }}', @js(['kode' => $item->kode_booking, 'pelanggan' => $item->pelanggan->nama_lengkap, 'total' => (int) $item->total_harga, 'dp' => $item->nominalDpAwal(), 'sisa' => $sisaTagihan]))"
-                                            class="tombol-utama whitespace-nowrap px-3 py-1.5 text-xs"
-                                        >
-                                            Input Pelunasan DP
-                                        </button>
+                                <div class="inline-flex flex-col items-end gap-1">
+                                    <div class="inline-flex items-center gap-2">
+                                        @if ($dpBelumLunas)
+                                            <button
+                                                type="button"
+                                                @click="bukaPelunasan('{{ route('petugas.verifikasi.pelunasan-dp', $item) }}', @js(['kode' => $item->kode_booking, 'pelanggan' => $item->pelanggan->nama_lengkap, 'total' => (int) $item->total_harga, 'dp' => $item->nominalDpAwal(), 'sisa' => $sisaTagihan]))"
+                                                class="tombol-utama whitespace-nowrap px-3 py-1.5 text-xs"
+                                            >
+                                                Input Pelunasan DP
+                                            </button>
+                                        @endif
+                                        @if ($item->status_sewa === 'sedang_disewa' && $dpBelumLunas)
+                                            <a href="{{ route('petugas.verifikasi.detail', $item) }}" class="tombol-garis whitespace-nowrap px-3 py-1.5 text-xs">
+                                                Lihat Detail
+                                            </a>
+                                        @else
+                                            <a href="{{ route('petugas.verifikasi.detail', $item) }}" class="tombol-garis whitespace-nowrap px-3 py-1.5 text-xs">
+                                                Proses
+                                                <x-ikon nama="panah-kanan" kelas="h-3.5 w-3.5" />
+                                            </a>
+                                        @endif
+                                    </div>
+                                    @if ($item->status_sewa === 'sedang_disewa' && $dpBelumLunas)
+                                        <span class="text-[11px] font-medium text-amber-700">Lunasi DP terlebih dahulu</span>
                                     @endif
-                                    <a href="{{ route('petugas.verifikasi.detail', $item) }}" class="tombol-garis whitespace-nowrap px-3 py-1.5 text-xs">
-                                        Proses
-                                        <x-ikon nama="panah-kanan" kelas="h-3.5 w-3.5" />
-                                    </a>
                                 </div>
                             </td>
                         </tr>

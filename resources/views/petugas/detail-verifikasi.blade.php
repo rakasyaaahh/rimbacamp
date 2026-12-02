@@ -233,10 +233,15 @@
             <h3 class="text-sm font-semibold text-zinc-900">Rincian Pesanan</h3>
             <div class="mt-4 space-y-4">
                 @foreach ($penyewaan->detailPenyewaan as $detail)
-                    <div>
-                        <p class="text-sm font-medium text-zinc-900">{{ $detail->alat->nama_alat ?? '-' }}</p>
-                        <p class="text-xs text-zinc-500 tabular-nums">{{ $detail->jumlah }} unit &times; @rupiah($detail->harga_satuan)</p>
-                        <p class="mt-2 text-xs leading-relaxed text-zinc-500">{{ $detail->alat->kelengkapan_standar ?? '' }}</p>
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-medium text-zinc-900">{{ $detail->alat->nama_alat ?? '-' }}</p>
+                            <p class="text-xs text-zinc-500 tabular-nums">
+                                {{ $detail->alat->kategori->nama_kategori ?? 'Perlengkapan' }} &middot; {{ $detail->jumlah }} unit &times; @rupiah($detail->harga_satuan)
+                            </p>
+                            <p class="mt-1 text-xs leading-relaxed text-zinc-500">{{ $detail->alat->kelengkapan_standar ?? '' }}</p>
+                        </div>
+                        <span class="shrink-0 text-xs font-semibold text-zinc-900 tabular-nums">@rupiah($detail->subtotal)</span>
                     </div>
                 @endforeach
             </div>
@@ -335,13 +340,17 @@
                     </div>
                 </form>
             @elseif ($penyewaan->status_sewa === 'sedang_disewa')
+                @php
+                    $dendaBelumLunasTersimpan = (int) $penyewaan->denda->where('status_bayar', 'belum_lunas')->sum('nominal_denda');
+                @endphp
+
                 @if ($dpBelumLunas)
-                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-sm">
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50/80 p-4 text-sm">
                         <div>
-                            <p class="font-semibold text-amber-900">Tagihan DP Belum Dilunasi (Sisa: <span class="tabular-nums">@rupiah($sisaBayar)</span>)</p>
-                            <p class="text-xs text-amber-800">Catat pelunasan sisa DP beserta bukti bayar sebelum atau saat pengembalian alat.</p>
+                            <p class="font-semibold text-amber-950">Lunasi DP terlebih dahulu (Sisa: <span class="tabular-nums">@rupiah($sisaBayar)</span>)</p>
+                            <p class="mt-0.5 text-xs text-amber-800">Pesanan tidak dapat diselesaikan atau diproses pengembaliannya sebelum sisa pembayaran DP dilunasi.</p>
                         </div>
-                        <button type="button" @click="modalPelunasan = true" class="tombol-utama px-3.5 py-2 text-xs">
+                        <button type="button" @click="modalPelunasan = true" class="tombol-utama px-4 py-2 text-xs">
                             Input Pelunasan DP
                         </button>
                     </div>
@@ -349,73 +358,110 @@
 
                 <form action="{{ route('petugas.verifikasi.pengembalian', $penyewaan) }}" method="POST"
                     x-data="{
+                        dpBelumLunas: {{ $dpBelumLunas ? 'true' : 'false' }},
                         persen: {{ old('persen_kerusakan', 0) }},
                         nilaiUnit: {{ $nilaiTaksiranUnit }},
                         dendaTelat: {{ $dendaTerlambatOtomatis }},
+                        dendaTersimpan: {{ $dendaBelumLunasTersimpan }},
+                        dendaDilunasi: {{ old('status_bayar_denda') === 'lunas' ? 'true' : 'false' }},
                         get dendaKerusakan() { return Math.round(this.nilaiUnit * (Math.min(100, Math.max(0, Number(this.persen) || 0)) / 100)) },
-                        get totalDenda() { return this.dendaKerusakan + this.dendaTelat },
+                        get totalDenda() { return this.dendaKerusakan + this.dendaTelat + this.dendaTersimpan },
                         formatRp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID') }
                     }"
-                    class="mt-4 rounded-xl border border-zinc-200 bg-[#F7F8F7] p-5">
+                    @class([
+                        'mt-4 rounded-xl border p-5',
+                        'border-zinc-200 bg-[#F7F8F7]' => ! $dpBelumLunas,
+                        'border-zinc-200/80 bg-zinc-50/70 opacity-75' => $dpBelumLunas,
+                    ])>
                     @csrf
                     @method('PATCH')
+                    <input type="hidden" name="status_bayar_denda" :value="totalDenda > 0 ? (dendaDilunasi ? 'lunas' : 'belum_lunas') : 'lunas'">
+
                     <div class="flex items-start gap-4">
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white">
                             <x-ikon nama="kembali" kelas="h-4 w-4" />
                         </span>
                         <div class="flex-1">
-                            <p class="font-semibold text-zinc-900">Pengembalian di Toko & Pemeriksaan Kerusakan</p>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="font-semibold text-zinc-900">Pengembalian di Toko &amp; Selesaikan Pesanan</p>
+                                @if ($dpBelumLunas)
+                                    <span class="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                                        Lunasi DP terlebih dahulu
+                                    </span>
+                                @endif
+                            </div>
                             <p class="mt-1 text-xs text-zinc-500">
                                 Nilai taksiran ganti unit (10x tarif sewa harian): <strong class="text-zinc-900 tabular-nums">@rupiah($nilaiTaksiranUnit)</strong>
                             </p>
 
-                            <div class="mt-4">
-                                <label class="label-input">Tingkat Kerusakan Alat (%)</label>
-                                <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                                    @foreach ([0 => '0% Baik', 10 => '10% Ringan', 25 => '25% Sedang', 50 => '50% Berat', 75 => '75% Parah', 100 => '100% Total'] as $nilaiPersen => $labelPersen)
-                                        <button type="button" @click="persen = {{ $nilaiPersen }}"
-                                            :class="Number(persen) === {{ $nilaiPersen }} ? 'border-[#14532D] bg-[#14532D] text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400'"
-                                            class="rounded-lg border px-2.5 py-2 text-xs font-medium transition">
-                                            {{ $labelPersen }}
-                                        </button>
-                                    @endforeach
-                                </div>
-                                <div class="mt-3 flex items-center gap-3">
-                                    <label for="persen_kerusakan" class="text-xs font-medium text-zinc-600">Persentase kustom (0 - 100%):</label>
-                                    <input type="number" id="persen_kerusakan" name="persen_kerusakan" x-model.number="persen" min="0" max="100" class="kolom-input w-24 py-1.5 text-center font-mono">
-                                </div>
-                            </div>
-
-                            <div class="mt-4 space-y-2 rounded-lg border border-zinc-200 bg-white p-4 text-xs">
-                                <div class="flex justify-between">
-                                    <span class="text-zinc-500">Denda Kerusakan (<span x-text="persen"></span>% x @rupiah($nilaiTaksiranUnit))</span>
-                                    <span class="font-semibold text-zinc-900 tabular-nums" x-text="formatRp(dendaKerusakan)"></span>
-                                </div>
-                                @if ($hariTerlambat > 0)
-                                    <div class="flex justify-between text-red-700">
-                                        <span>Denda Keterlambatan ({{ $hariTerlambat }} hari x @rupiah($tarifHarianTransaksi))</span>
-                                        <span class="font-semibold tabular-nums">@rupiah($dendaTerlambatOtomatis)</span>
+                            <fieldset @disabled($dpBelumLunas) class="mt-4 space-y-4">
+                                <div>
+                                    <label class="label-input">Tingkat Kerusakan Alat (%)</label>
+                                    <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                                        @foreach ([0 => '0% Baik', 10 => '10% Ringan', 25 => '25% Sedang', 50 => '50% Berat', 75 => '75% Parah', 100 => '100% Total'] as $nilaiPersen => $labelPersen)
+                                            <button type="button" @click="persen = {{ $nilaiPersen }}"
+                                                :class="Number(persen) === {{ $nilaiPersen }} ? 'border-[#14532D] bg-[#14532D] text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400'"
+                                                class="rounded-lg border px-2.5 py-2 text-xs font-medium transition disabled:cursor-not-allowed">
+                                                {{ $labelPersen }}
+                                            </button>
+                                        @endforeach
                                     </div>
-                                @endif
-                                <div class="flex justify-between border-t border-zinc-100 pt-2 text-sm">
-                                    <span class="font-semibold text-zinc-900">Total Denda Pengembalian</span>
-                                    <span class="font-semibold text-[#14532D] tabular-nums" x-text="formatRp(totalDenda)"></span>
+                                    <div class="mt-3 flex items-center gap-3">
+                                        <label for="persen_kerusakan" class="text-xs font-medium text-zinc-600">Persentase kustom (0 - 100%):</label>
+                                        <input type="number" id="persen_kerusakan" name="persen_kerusakan" x-model.number="persen" min="0" max="100" class="kolom-input w-24 py-1.5 text-center font-mono">
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div x-show="totalDenda > 0" class="mt-3">
-                                <label for="status_bayar_denda" class="label-input">Status Pembayaran Denda</label>
-                                <select id="status_bayar_denda" name="status_bayar_denda" class="kolom-input bg-white">
-                                    <option value="lunas">Dibayar Lunas di Toko Sekarang</option>
-                                    <option value="belum_lunas">Belum Lunas (Ditagihkan)</option>
-                                </select>
-                            </div>
+                                <div class="space-y-2 rounded-lg border border-zinc-200 bg-white p-4 text-xs">
+                                    <div class="flex justify-between">
+                                        <span class="text-zinc-500">Denda Kerusakan (<span x-text="persen"></span>% x @rupiah($nilaiTaksiranUnit))</span>
+                                        <span class="font-semibold text-zinc-900 tabular-nums" x-text="formatRp(dendaKerusakan)"></span>
+                                    </div>
+                                    @if ($hariTerlambat > 0)
+                                        <div class="flex justify-between text-red-700">
+                                            <span>Denda Keterlambatan ({{ $hariTerlambat }} hari x @rupiah($tarifHarianTransaksi))</span>
+                                            <span class="font-semibold tabular-nums">@rupiah($dendaTerlambatOtomatis)</span>
+                                        </div>
+                                    @endif
+                                    @if ($dendaBelumLunasTersimpan > 0)
+                                        <div class="flex justify-between text-amber-800">
+                                            <span>Denda Belum Lunas Tercatat</span>
+                                            <span class="font-semibold tabular-nums">@rupiah($dendaBelumLunasTersimpan)</span>
+                                        </div>
+                                    @endif
+                                    <div class="flex justify-between border-t border-zinc-100 pt-2 text-sm">
+                                        <span class="font-semibold text-zinc-900">Total Denda Pengembalian</span>
+                                        <span class="font-semibold text-[#14532D] tabular-nums" x-text="formatRp(totalDenda)"></span>
+                                    </div>
+                                </div>
 
-                            <label for="catatan_kondisi" class="label-input mt-4">Catatan kondisi alat</label>
-                            <input type="text" id="catatan_kondisi" name="catatan_kondisi" value="{{ old('catatan_kondisi', 'Lengkap dan kondisi baik') }}" class="kolom-input bg-white">
+                                <div x-show="totalDenda > 0" x-cloak class="rounded-lg border border-amber-200/80 bg-amber-50/70 p-3.5">
+                                    <label class="flex cursor-pointer items-start gap-2.5 text-xs text-amber-950">
+                                        <input type="checkbox" x-model="dendaDilunasi" :required="totalDenda > 0 && !dpBelumLunas" class="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-[#14532D]">
+                                        <span>
+                                            <strong class="block">Wajib Pelunasan Denda di Toko</strong>
+                                            Konfirmasi bahwa total denda sebesar <strong class="tabular-nums" x-text="formatRp(totalDenda)"></strong> telah dibayar lunas bersamaan saat pengembalian alat.
+                                        </span>
+                                    </label>
+                                </div>
+
+                                <div>
+                                    <label for="catatan_kondisi" class="label-input">Catatan kondisi alat</label>
+                                    <input type="text" id="catatan_kondisi" name="catatan_kondisi" value="{{ old('catatan_kondisi', 'Lengkap dan kondisi baik') }}" class="kolom-input bg-white">
+                                </div>
+                            </fieldset>
                         </div>
                     </div>
-                    <button type="submit" class="tombol-gelap mt-5 w-full sm:w-auto">Konfirmasi Pengembalian</button>
+
+                    @if ($dpBelumLunas)
+                        <button type="button" disabled class="tombol-gelap mt-5 w-full sm:w-auto">
+                            Selesaikan Pesanan (Lunasi DP terlebih dahulu)
+                        </button>
+                    @else
+                        <button type="submit" class="tombol-gelap mt-5 w-full sm:w-auto">
+                            Konfirmasi Pengembalian &amp; Selesaikan Pesanan
+                        </button>
+                    @endif
                 </form>
             @else
                 <div class="mt-4 rounded-xl border border-zinc-200 bg-[#F7F8F7] p-5 text-sm text-zinc-600">

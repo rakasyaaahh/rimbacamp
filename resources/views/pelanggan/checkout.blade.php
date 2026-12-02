@@ -21,9 +21,9 @@
 
 <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-        <a href="{{ route('alat.detail', $alatCamping) }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900">
+        <a href="{{ $urlKembali ?? route('alat.detail', $alatCamping) }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900">
             <x-ikon nama="panah-kiri" kelas="h-3.5 w-3.5" />
-            Kembali ke detail alat
+            {{ $labelKembali ?? 'Kembali ke detail alat' }}
         </a>
         <p class="mt-2 text-sm text-zinc-600">Lengkapi metode pembayaran, verifikasi NIK, dan dokumen identitas untuk mengajukan penyewaan.</p>
     </div>
@@ -31,7 +31,7 @@
 
 <form
     id="form-checkout"
-    action="{{ route('pelanggan.checkout.simpan', $alatCamping) }}"
+    action="{{ $aksiForm ?? route('pelanggan.checkout.simpan', $alatCamping) }}"
     method="POST"
     enctype="multipart/form-data"
     class="grid gap-8 lg:grid-cols-12"
@@ -52,9 +52,11 @@
     }"
 >
     @csrf
-    <input type="hidden" name="tanggal_sewa" value="{{ $tanggalSewa }}">
-    <input type="hidden" name="tanggal_kembali" value="{{ $tanggalKembali }}">
-    <input type="hidden" name="jumlah" value="{{ $jumlah }}">
+    @if (! ($dariKeranjang ?? false))
+        <input type="hidden" name="tanggal_sewa" value="{{ $tanggalSewa }}">
+        <input type="hidden" name="tanggal_kembali" value="{{ $tanggalKembali }}">
+        <input type="hidden" name="jumlah" value="{{ $jumlah }}">
+    @endif
 
     <div class="space-y-6 lg:col-span-7">
         {{-- Langkah 1: Pembayaran & Metode Pembayaran --}}
@@ -248,10 +250,31 @@
     {{-- Ringkasan pesanan --}}
     <aside class="lg:col-span-5">
         <div class="kartu overflow-hidden lg:sticky lg:top-20">
-            <x-gambar-alat :alat="$alatCamping" kelas="aspect-[16/9]" />
+            @if (($daftarItemCheckout ?? collect())->count() === 1)
+                <x-gambar-alat :alat="$alatCamping" kelas="aspect-[16/9]" />
+            @endif
             <div class="p-6">
-                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">{{ $alatCamping->kategori->nama_kategori }}</p>
-                <h2 class="mt-1 font-semibold text-zinc-900">{{ $alatCamping->nama_alat }}</h2>
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-zinc-900">Ringkasan Perlengkapan ({{ ($daftarItemCheckout ?? collect())->count() }} item)</h2>
+                    <span class="text-xs text-zinc-500 tabular-nums">{{ $durasiHari }} hari</span>
+                </div>
+
+                <div class="mt-4 divide-y divide-zinc-200/80 border-y border-zinc-200/80">
+                    @foreach (($daftarItemCheckout ?? collect([(object) ['alat' => $alatCamping, 'jumlah' => $jumlah, 'subtotal' => $totalHarga]])) as $itemCheckout)
+                        <div class="flex items-start justify-between gap-3 py-3">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                                    {{ $itemCheckout->alat->kategori->nama_kategori ?? '-' }}
+                                </p>
+                                <p class="truncate text-sm font-semibold text-zinc-900">{{ $itemCheckout->alat->nama_alat }}</p>
+                                <p class="mt-0.5 text-xs text-zinc-500 tabular-nums">
+                                    {{ $itemCheckout->jumlah }} unit &times; @rupiah($itemCheckout->alat->harga_per_hari)/hari &times; {{ $durasiHari }} hari
+                                </p>
+                            </div>
+                            <p class="shrink-0 text-sm font-semibold text-zinc-900 tabular-nums">@rupiah($itemCheckout->subtotal)</p>
+                        </div>
+                    @endforeach
+                </div>
 
                 <div class="mt-5 grid grid-cols-2 gap-3">
                     <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-3">
@@ -266,12 +289,8 @@
 
                 <dl class="mt-5 space-y-2.5 text-sm">
                     <div class="flex justify-between">
-                        <dt class="text-zinc-500">Tarif harian</dt>
-                        <dd class="text-zinc-900 tabular-nums">@rupiah($alatCamping->harga_per_hari)</dd>
-                    </div>
-                    <div class="flex justify-between">
-                        <dt class="text-zinc-500">Durasi &times; jumlah</dt>
-                        <dd class="text-zinc-900 tabular-nums">{{ $durasiHari }} hari &times; {{ $jumlah }} unit</dd>
+                        <dt class="text-zinc-500">Total unit &amp; durasi</dt>
+                        <dd class="text-zinc-900 tabular-nums">{{ ($daftarItemCheckout ?? collect())->sum('jumlah') ?: $jumlah }} unit &middot; {{ $durasiHari }} hari</dd>
                     </div>
                     <div class="flex justify-between" x-show="metodeAktif">
                         <dt class="text-zinc-500">Metode bayar</dt>

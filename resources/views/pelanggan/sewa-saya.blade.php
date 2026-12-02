@@ -62,7 +62,9 @@
                             </span>
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-semibold text-zinc-900">{{ $detail->alat->nama_alat ?? 'Alat dihapus' }}</p>
-                                <p class="text-xs text-zinc-500 tabular-nums">{{ $detail->jumlah }} unit &middot; @rupiah($detail->harga_satuan)/hari</p>
+                                <p class="text-xs text-zinc-500 tabular-nums">
+                                    {{ $detail->alat->kategori->nama_kategori ?? 'Perlengkapan' }} &middot; {{ $detail->jumlah }} unit &middot; @rupiah($detail->harga_satuan)/hari
+                                </p>
                             </div>
                         </div>
                     @endforeach
