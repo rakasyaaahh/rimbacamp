@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('nama_paket', 150);
             $table->text('deskripsi');
             $table->decimal('harga_paket', 12, 2);
-            $table->string('gambar')->nullable();
+            $table->longText('gambar')->nullable();
             $table->timestamps();
         });
     }

@@ -138,18 +138,18 @@
             @endif
 
             {{-- Lampiran Bukti DP Awal & Bukti Pelunasan DP --}}
-            @if ($penyewaan->bukti_bayar || $penyewaan->settlement_proof)
+            @if ($penyewaan->bukti_bayar_url || $penyewaan->settlement_proof_url)
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                    @if ($penyewaan->bukti_bayar)
+                    @if ($penyewaan->bukti_bayar_url)
                         <div class="rounded-lg border border-zinc-200 p-3">
                             <p class="mb-2 text-[11px] font-medium text-zinc-500">{{ $adalahDp ? 'Bukti DP Awal' : 'Bukti Pembayaran' }}</p>
-                            <img src="{{ asset('storage/'.$penyewaan->bukti_bayar) }}" alt="Bukti Awal" class="h-28 w-full rounded bg-zinc-50 object-contain">
+                            <img src="{{ $penyewaan->bukti_bayar_url }}" alt="Bukti Awal" class="h-28 w-full rounded bg-zinc-50 object-contain">
                         </div>
                     @endif
-                    @if ($penyewaan->settlement_proof)
+                    @if ($penyewaan->settlement_proof_url)
                         <div class="rounded-lg border border-zinc-200 p-3">
                             <p class="mb-2 text-[11px] font-medium text-zinc-500">Bukti Pelunasan DP</p>
-                            <img src="{{ asset('storage/'.$penyewaan->settlement_proof) }}" alt="Bukti Pelunasan" class="h-28 w-full rounded bg-zinc-50 object-contain">
+                            <img src="{{ $penyewaan->settlement_proof_url }}" alt="Bukti Pelunasan" class="h-28 w-full rounded bg-zinc-50 object-contain">
                         </div>
                     @endif
                 </div>

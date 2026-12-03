@@ -114,9 +114,8 @@ class EkspansiFiturTransaksiTest extends TestCase
         $metodeBaru = PaymentMethod::where('name', 'QRIS Event Gunung')->firstOrFail();
         $this->assertTrue($metodeBaru->is_active);
         $this->assertNotNull($metodeBaru->qris_image);
-        Storage::disk('public')->assertExists($metodeBaru->qris_image);
-
-        $pathQrisLama = $metodeBaru->qris_image;
+        $this->assertStringStartsWith('data:image/', $metodeBaru->qris_image);
+        $this->assertSame($metodeBaru->qris_image, $metodeBaru->qris_url);
 
         $this->actingAs($this->admin)
             ->patch(route('admin.metode-pembayaran.toggle', $metodeBaru))
@@ -129,7 +128,6 @@ class EkspansiFiturTransaksiTest extends TestCase
             ->assertRedirect(route('admin.metode-pembayaran.index'));
 
         $this->assertDatabaseMissing('payment_methods', ['id' => $metodeBaru->id]);
-        Storage::disk('public')->assertMissing($pathQrisLama);
     }
 
     public function test_checkout_pelanggan_menyimpan_metode_pembayaran_dan_pelunasan_dp_oleh_petugas(): void
@@ -211,7 +209,9 @@ class EkspansiFiturTransaksiTest extends TestCase
         $this->assertSame('Tunai di Toko', $penyewaan->settlement_method);
         $this->assertSame($this->petugas->id, $penyewaan->settled_by);
         $this->assertNotNull($penyewaan->settled_at);
-        Storage::disk('public')->assertExists($penyewaan->settlement_proof);
+        $this->assertStringStartsWith('data:image/', $penyewaan->bukti_bayar);
+        $this->assertStringStartsWith('data:image/', $penyewaan->foto_ktp_jaminan);
+        $this->assertStringStartsWith('data:image/', $penyewaan->settlement_proof);
 
         // Struk cetak menampilkan kedua bukti & nama petugas pemroses
         $this->actingAs($this->admin)

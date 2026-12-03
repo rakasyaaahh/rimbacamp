@@ -70,7 +70,7 @@
                 <tbody class="divide-y divide-zinc-200">
                     @forelse ($daftarMetode as $metode)
                         @php
-                            $urlQris = $metode->qris_image ? asset('storage/'.$metode->qris_image) : '';
+                            $urlQris = $metode->qris_url ?? '';
                         @endphp
                         <tr class="transition hover:bg-zinc-50/70">
                             <td class="px-6 py-4">
@@ -244,7 +244,7 @@
                 <img :src="urlPreviewQris" :alt="judulPreviewQris" class="mx-auto max-h-72 object-contain">
             </div>
             <div class="mt-4 flex justify-end gap-2">
-                <a :href="urlPreviewQris" download class="tombol-utama w-full text-xs">Unduh Gambar QRIS</a>
+                <a :href="urlPreviewQris" download="qris-rimbacamp.png" class="tombol-utama w-full text-xs">Unduh Gambar QRIS</a>
             </div>
         </div>
     </div>

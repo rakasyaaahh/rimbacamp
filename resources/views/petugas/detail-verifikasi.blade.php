@@ -20,7 +20,17 @@
         ?? 'Tunai di Toko';
 @endphp
 
-<div x-data="{ modalPelunasan: false }">
+<div x-data="{
+    modalPelunasan: false,
+    modalGambar: false,
+    gambarPreviewUrl: '',
+    gambarPreviewJudul: '',
+    bukaGambar(url, judul) {
+        this.gambarPreviewUrl = url;
+        this.gambarPreviewJudul = judul;
+        this.modalGambar = true;
+    }
+}">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <a href="{{ route('petugas.antrean') }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900">
             <x-ikon nama="panah-kiri" kelas="h-3.5 w-3.5" />
@@ -87,16 +97,16 @@
                     <x-ikon nama="kartu" kelas="h-4 w-4 text-zinc-400" />
                     {{ ($penyewaan->tipe_pembayaran === 'dp' || $penyewaan->payment_type === 'dp') ? 'Bukti DP Awal' : 'Bukti Pembayaran' }}
                 </h3>
-                @if ($penyewaan->bukti_bayar)
-                    <a href="{{ asset('storage/'.$penyewaan->bukti_bayar) }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-medium text-[#14532D] hover:underline">
+                @if ($penyewaan->bukti_bayar_url)
+                    <button type="button" @click="bukaGambar(@js($penyewaan->bukti_bayar_url), 'Bukti Pembayaran Awal')" class="inline-flex items-center gap-1 text-xs font-medium text-[#14532D] hover:underline">
                         <x-ikon nama="mata" kelas="h-3.5 w-3.5" />
                         Perbesar
-                    </a>
+                    </button>
                 @endif
             </div>
             <div class="flex aspect-[4/3] items-center justify-center bg-[#F4F4F5] p-3">
-                @if ($penyewaan->bukti_bayar)
-                    <img src="{{ asset('storage/'.$penyewaan->bukti_bayar) }}" alt="Bukti Pembayaran Awal" class="max-h-full rounded-lg object-contain">
+                @if ($penyewaan->bukti_bayar_url)
+                    <img src="{{ $penyewaan->bukti_bayar_url }}" alt="Bukti Pembayaran Awal" class="max-h-full rounded-lg object-contain">
                 @else
                     <p class="text-center text-xs text-zinc-500">
                         {{ $penyewaan->paymentMethod?->type === 'cash' ? 'Pembayaran Tunai di Toko (tanpa lampiran transfer)' : 'Berkas tidak tersedia' }}
@@ -115,16 +125,16 @@
                     <x-ikon nama="identitas" kelas="h-4 w-4 text-zinc-400" />
                     Foto KTP Jaminan
                 </h3>
-                @if ($penyewaan->foto_ktp_jaminan)
-                    <a href="{{ asset('storage/'.$penyewaan->foto_ktp_jaminan) }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-medium text-[#14532D] hover:underline">
+                @if ($penyewaan->foto_ktp_url)
+                    <button type="button" @click="bukaGambar(@js($penyewaan->foto_ktp_url), 'Foto KTP Jaminan')" class="inline-flex items-center gap-1 text-xs font-medium text-[#14532D] hover:underline">
                         <x-ikon nama="mata" kelas="h-3.5 w-3.5" />
                         Perbesar
-                    </a>
+                    </button>
                 @endif
             </div>
             <div class="flex aspect-[4/3] items-center justify-center bg-[#F4F4F5] p-3">
-                @if ($penyewaan->foto_ktp_jaminan)
-                    <img src="{{ asset('storage/'.$penyewaan->foto_ktp_jaminan) }}" alt="Foto KTP Jaminan" class="max-h-full rounded-lg object-contain">
+                @if ($penyewaan->foto_ktp_url)
+                    <img src="{{ $penyewaan->foto_ktp_url }}" alt="Foto KTP Jaminan" class="max-h-full rounded-lg object-contain">
                 @else
                     <p class="text-center text-xs text-zinc-500">
                         {{ $penyewaan->ktp_physical_match ? 'KTP fisik asli diverifikasi langsung oleh petugas di toko' : 'Berkas tidak tersedia' }}
@@ -182,18 +192,18 @@
                     <x-ikon nama="cek-lingkaran" kelas="h-4 w-4 text-[#14532D]" />
                     <h3 class="text-sm font-semibold text-zinc-900">Bukti Pelunasan DP</h3>
                 </div>
-                @if ($penyewaan->settlement_proof)
-                    <a href="{{ asset('storage/'.$penyewaan->settlement_proof) }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-medium text-[#14532D] hover:underline">
+                @if ($penyewaan->settlement_proof_url)
+                    <button type="button" @click="bukaGambar(@js($penyewaan->settlement_proof_url), 'Bukti Pelunasan DP')" class="inline-flex items-center gap-1 text-xs font-medium text-[#14532D] hover:underline">
                         <x-ikon nama="mata" kelas="h-3.5 w-3.5" />
                         Perbesar Bukti
-                    </a>
+                    </button>
                 @endif
             </div>
             <div class="grid gap-6 p-6 md:grid-cols-12">
                 <div class="md:col-span-4">
                     <div class="flex aspect-[4/3] items-center justify-center rounded-lg border border-zinc-200 bg-[#F4F4F5] p-3">
-                        @if ($penyewaan->settlement_proof)
-                            <img src="{{ asset('storage/'.$penyewaan->settlement_proof) }}" alt="Bukti Pelunasan DP" class="max-h-full rounded object-contain">
+                        @if ($penyewaan->settlement_proof_url)
+                            <img src="{{ $penyewaan->settlement_proof_url }}" alt="Bukti Pelunasan DP" class="max-h-full rounded object-contain">
                         @else
                             <span class="text-xs text-zinc-400">Tidak ada gambar</span>
                         @endif
@@ -557,5 +567,24 @@
             </div>
         </div>
     @endif
+
+    {{-- Modal Pratinjau Gambar Dokumen (mendukung Base64 Data URI tanpa terblokir browser) --}}
+    <div x-show="modalGambar" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/65 p-4 backdrop-blur-xs">
+        <div @click.outside="modalGambar = false" class="kartu flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden shadow-xl">
+            <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5">
+                <h3 class="text-sm font-semibold text-zinc-900" x-text="gambarPreviewJudul"></h3>
+                <button type="button" @click="modalGambar = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
+                    <x-ikon nama="silang" kelas="h-4 w-4" />
+                </button>
+            </div>
+            <div class="flex flex-1 items-center justify-center overflow-auto bg-[#F4F4F5] p-4">
+                <img :src="gambarPreviewUrl" :alt="gambarPreviewJudul" class="max-h-[70vh] rounded-lg object-contain">
+            </div>
+            <div class="flex justify-end gap-2 border-t border-zinc-200 bg-white px-5 py-3">
+                <a :href="gambarPreviewUrl" download="dokumen-rimbacamp.png" class="tombol-utama text-xs">Unduh Gambar</a>
+                <button type="button" @click="modalGambar = false" class="tombol-garis text-xs">Tutup</button>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection

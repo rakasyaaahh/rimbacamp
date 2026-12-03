@@ -15,7 +15,7 @@ return new class extends Migration
                 $table->string('type', 30); // qris, ewallet, bank_transfer, cash
                 $table->string('account_number', 100)->nullable();
                 $table->string('account_name', 150)->nullable();
-                $table->string('qris_image')->nullable();
+                $table->longText('qris_image')->nullable();
                 $table->text('instructions')->nullable();
                 $table->boolean('is_active')->default(true);
                 $table->timestamps();

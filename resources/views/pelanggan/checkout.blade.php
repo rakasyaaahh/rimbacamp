@@ -12,7 +12,7 @@
             'label_type' => $m->labelTipe(),
             'account_number' => $m->account_number,
             'account_name' => $m->account_name,
-            'qris_url' => $m->qris_image ? asset('storage/'.$m->qris_image) : null,
+            'qris_url' => $m->qris_url,
             'instructions' => $m->instructions,
         ],
     ]);
@@ -141,7 +141,7 @@
                                                 <x-ikon nama="mata" kelas="h-3.5 w-3.5" />
                                                 Perbesar QRIS
                                             </button>
-                                            <a :href="metodeAktif.qris_url" download class="tombol-garis px-3 py-1.5 text-xs">
+                                            <a :href="metodeAktif.qris_url" download="qris-rimbacamp.png" class="tombol-garis px-3 py-1.5 text-xs">
                                                 <x-ikon nama="unggah" kelas="h-3.5 w-3.5 rotate-180" />
                                                 Unduh QRIS
                                             </a>
@@ -328,7 +328,7 @@
                 <img :src="metodeAktif?.qris_url" :alt="metodeAktif?.name" class="mx-auto max-h-80 object-contain">
             </div>
             <div class="mt-4 flex gap-2">
-                <a :href="metodeAktif?.qris_url" download class="tombol-utama flex-1 text-xs">Unduh QRIS</a>
+                <a :href="metodeAktif?.qris_url" download="qris-rimbacamp.png" class="tombol-utama flex-1 text-xs">Unduh QRIS</a>
                 <button type="button" @click="modalQris = false" class="tombol-garis text-xs">Tutup</button>
             </div>
         </div>

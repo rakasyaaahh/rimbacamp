@@ -19,8 +19,8 @@ return new class extends Migration
             $table->enum('tipe_pembayaran', ['dp', 'lunas']);
             $table->decimal('total_harga', 12, 2);
             $table->decimal('jumlah_dibayar', 12, 2);
-            $table->string('bukti_bayar')->nullable();
-            $table->string('foto_ktp_jaminan')->nullable();
+            $table->longText('bukti_bayar')->nullable();
+            $table->longText('foto_ktp_jaminan')->nullable();
             $table->enum('status_sewa', ['menunggu_acc', 'ditolak', 'siap_diambil', 'sedang_disewa', 'selesai', 'dibatalkan'])->default('menunggu_acc');
             $table->enum('status_jaminan_ktp', ['belum_diserahkan', 'ditahan_di_toko', 'dikembalikan'])->default('belum_diserahkan');
             $table->text('catatan_penolakan')->nullable();

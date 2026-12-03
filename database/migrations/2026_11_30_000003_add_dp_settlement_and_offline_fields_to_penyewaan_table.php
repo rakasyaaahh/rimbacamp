@@ -26,7 +26,7 @@ return new class extends Migration
             }
 
             if (! Schema::hasColumn('penyewaan', 'settlement_proof')) {
-                $table->string('settlement_proof')->nullable()->after('bukti_bayar');
+                $table->longText('settlement_proof')->nullable()->after('bukti_bayar');
             }
 
             if (! Schema::hasColumn('penyewaan', 'settlement_method')) {

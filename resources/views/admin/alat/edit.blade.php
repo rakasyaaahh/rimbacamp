@@ -50,10 +50,10 @@
             <textarea id="kelengkapan_standar" name="kelengkapan_standar" rows="2" required class="kolom-input">{{ old('kelengkapan_standar', $alatCamping->kelengkapan_standar) }}</textarea>
         </div>
 
-        @if ($alatCamping->gambar)
+        @if ($alatCamping->gambar_url)
             <div>
                 <span class="label-input">Foto Saat Ini</span>
-                <img src="{{ asset('storage/'.$alatCamping->gambar) }}" alt="{{ $alatCamping->nama_alat }}" class="h-36 rounded-lg border border-zinc-200 object-cover">
+                <img src="{{ $alatCamping->gambar_url }}" alt="{{ $alatCamping->nama_alat }}" class="h-36 rounded-lg border border-zinc-200 object-cover">
             </div>
         @endif
 

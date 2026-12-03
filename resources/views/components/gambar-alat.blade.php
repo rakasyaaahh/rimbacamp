@@ -14,7 +14,7 @@
         default => 'https://images.unsplash.com/photo-1630545097402-e4e79fc9b9a5?auto=format&fit=crop&w=900&q=80',
     };
 
-    $sumberGambar = $alat->gambar ? asset('storage/'.$alat->gambar) : $fotoFallback;
+    $sumberGambar = $alat->gambar_url ?? $fotoFallback;
 @endphp
 
 <div {{ $attributes->class(['relative overflow-hidden bg-[#F4F4F5]', $kelas]) }}>

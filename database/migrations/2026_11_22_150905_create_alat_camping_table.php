@@ -16,7 +16,7 @@ return new class extends Migration
             $table->text('kelengkapan_standar');
             $table->decimal('harga_per_hari', 12, 2);
             $table->integer('stok_total');
-            $table->string('gambar')->nullable();
+            $table->longText('gambar')->nullable();
             $table->timestamps();
         });
     }
