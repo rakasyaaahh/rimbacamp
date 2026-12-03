@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PaymentMethod;
+use App\Support\MediaHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -58,9 +58,7 @@ class PaymentMethodController extends Controller
     // Hapus metode pembayaran beserta file gambar QRIS bila ada
     public function hapus(PaymentMethod $paymentMethod): RedirectResponse
     {
-        if ($paymentMethod->qris_image) {
-            Storage::disk('public')->delete($paymentMethod->qris_image);
-        }
+        MediaHelper::deleteIfLocal($paymentMethod->qris_image);
 
         $paymentMethod->delete();
 
@@ -94,13 +92,11 @@ class PaymentMethodController extends Controller
 
         if ($tipe === 'qris') {
             if ($request->hasFile('qris_image')) {
-                if ($pathQris) {
-                    Storage::disk('public')->delete($pathQris);
-                }
-                $pathQris = $request->file('qris_image')->store('qris', 'public');
+                MediaHelper::deleteIfLocal($pathQris);
+                $pathQris = MediaHelper::toDataUri($request->file('qris_image'));
             }
         } elseif ($pathQris) {
-            Storage::disk('public')->delete($pathQris);
+            MediaHelper::deleteIfLocal($pathQris);
             $pathQris = null;
         }
 

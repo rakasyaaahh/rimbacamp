@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\AlatCamping;
 use App\Models\DetailPaketSewa;
 use App\Models\PaketSewa;
+use App\Support\MediaHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class KelolaPaketController extends Controller
@@ -29,7 +29,7 @@ class KelolaPaketController extends Controller
         $dataValid = $this->validasiPaket($request);
 
         DB::transaction(function () use ($request, $dataValid) {
-            $gambar = $request->hasFile('gambar') ? $request->file('gambar')->store('paket_sewa', 'public') : null;
+            $gambar = $request->hasFile('gambar') ? MediaHelper::toDataUri($request->file('gambar')) : null;
 
             $paket = PaketSewa::create([
                 'nama_paket' => $dataValid['nama_paket'],
@@ -52,10 +52,8 @@ class KelolaPaketController extends Controller
         DB::transaction(function () use ($request, $paketSewa, $dataValid) {
             $gambar = $paketSewa->gambar;
             if ($request->hasFile('gambar')) {
-                if ($gambar) {
-                    Storage::disk('public')->delete($gambar);
-                }
-                $gambar = $request->file('gambar')->store('paket_sewa', 'public');
+                MediaHelper::deleteIfLocal($gambar);
+                $gambar = MediaHelper::toDataUri($request->file('gambar'));
             }
 
             $paketSewa->update([
@@ -75,9 +73,7 @@ class KelolaPaketController extends Controller
     // Hapus paket sewa beserta gambarnya
     public function hapus(PaketSewa $paketSewa): RedirectResponse
     {
-        if ($paketSewa->gambar) {
-            Storage::disk('public')->delete($paketSewa->gambar);
-        }
+        MediaHelper::deleteIfLocal($paketSewa->gambar);
 
         $paketSewa->delete();
 

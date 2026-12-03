@@ -16,7 +16,13 @@ class LayananCekNik
             return $this->gagal('Format NIK harus berupa 16 digit angka.');
         }
 
-        $dataTersimpan = Cache::get("cek_nik.{$nik}");
+        $dataTersimpan = null;
+        try {
+            $dataTersimpan = Cache::get("cek_nik.{$nik}");
+        } catch (\Throwable) {
+            // Abaikan error baca cache pada serverless
+        }
+
         if ($dataTersimpan) {
             return $this->berhasil($dataTersimpan);
         }
@@ -37,19 +43,58 @@ class LayananCekNik
         }
 
         $data = $respon->json('data');
+        if (! is_array($data)) {
+            return $this->gagal('Format respon layanan verifikasi NIK tidak sesuai.');
+        }
+
         $dataTerstruktur = [
-            'nik' => $data['nik'] ?? $nik,
-            'jenis_kelamin' => $data['kelamin'] ?? null,
-            'tanggal_lahir' => empty($data['lahir']) ? null : Carbon::createFromFormat('d/m/Y', $data['lahir'])->format('Y-m-d'),
-            'provinsi' => $data['provinsi'] ?? null,
-            'kota_kabupaten' => $data['kotakab'] ?? null,
-            'kecamatan' => $data['kecamatan'] ?? null,
-            'kode_pos' => $data['tambahan']['kodepos'] ?? null,
+            'nik' => $this->potongString($data['nik'] ?? $nik, 16) ?: $nik,
+            'jenis_kelamin' => $this->potongString($data['kelamin'] ?? null, 20),
+            'tanggal_lahir' => $this->uraiTanggalLahir($data['lahir'] ?? null),
+            'provinsi' => $this->potongString($data['provinsi'] ?? null, 100),
+            'kota_kabupaten' => $this->potongString($data['kotakab'] ?? null, 100),
+            'kecamatan' => $this->potongString($data['kecamatan'] ?? null, 100),
+            'kode_pos' => $this->potongString($data['tambahan']['kodepos'] ?? null, 10),
         ];
 
-        Cache::put("cek_nik.{$nik}", $dataTerstruktur, now()->addDay());
+        try {
+            Cache::put("cek_nik.{$nik}", $dataTerstruktur, now()->addDay());
+        } catch (\Throwable) {
+            // Abaikan error tulis cache pada serverless
+        }
 
         return $this->berhasil($dataTerstruktur);
+    }
+
+    // Urai format tanggal lahir dari API secara aman tanpa melempar exception
+    private function uraiTanggalLahir(mixed $nilai): ?string
+    {
+        if (! is_string($nilai) || trim($nilai) === '') {
+            return null;
+        }
+
+        $nilai = trim($nilai);
+        foreach (['d/m/Y', 'Y-m-d', 'd-m-Y'] as $format) {
+            try {
+                return Carbon::createFromFormat($format, $nilai)->format('Y-m-d');
+            } catch (\Throwable) {
+                // Coba format berikutnya
+            }
+        }
+
+        return null;
+    }
+
+    // Batasi panjang teks sesuai kolom PostgreSQL agar tidak memicu String data right truncated
+    private function potongString(mixed $nilai, int $maks): ?string
+    {
+        if (! is_string($nilai) && ! is_numeric($nilai)) {
+            return null;
+        }
+
+        $bersih = trim((string) $nilai);
+
+        return $bersih === '' ? null : mb_substr($bersih, 0, $maks);
     }
 
     // Pakai CA bundle lokal jika tersedia agar SSL valid di Windows

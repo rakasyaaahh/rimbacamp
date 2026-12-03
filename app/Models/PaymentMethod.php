@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaHelper;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -47,5 +48,11 @@ class PaymentMethod extends Model
     public function labelTipe(): string
     {
         return self::LABEL_TIPE[$this->type] ?? $this->type;
+    }
+
+    // URL gambar QRIS yang kompatibel dengan Base64 Data URI dan fallback storage lokal
+    public function getQrisUrlAttribute(): ?string
+    {
+        return MediaHelper::url($this->qris_image);
     }
 }

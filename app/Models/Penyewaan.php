@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -169,5 +170,23 @@ class Penyewaan extends Model
         }
 
         return (int) round((float) $this->jumlah_dibayar);
+    }
+
+    // URL bukti bayar awal (mendukung Base64 Data URI & fallback storage lokal)
+    public function getBuktiBayarUrlAttribute(): ?string
+    {
+        return MediaHelper::url($this->bukti_bayar);
+    }
+
+    // URL foto KTP jaminan (mendukung Base64 Data URI & fallback storage lokal)
+    public function getFotoKtpUrlAttribute(): ?string
+    {
+        return MediaHelper::url($this->foto_ktp_jaminan);
+    }
+
+    // URL bukti pelunasan DP (mendukung Base64 Data URI & fallback storage lokal)
+    public function getSettlementProofUrlAttribute(): ?string
+    {
+        return MediaHelper::url($this->settlement_proof);
     }
 }

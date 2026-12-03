@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AlatCamping;
 use App\Models\KategoriAlat;
+use App\Support\MediaHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class KelolaAlatController extends Controller
@@ -47,7 +47,7 @@ class KelolaAlatController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            $dataValid['gambar'] = $request->file('gambar')->store('alat_camping', 'public');
+            $dataValid['gambar'] = MediaHelper::toDataUri($request->file('gambar'));
         }
 
         AlatCamping::create($dataValid);
@@ -77,10 +77,8 @@ class KelolaAlatController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($alatCamping->gambar) {
-                Storage::disk('public')->delete($alatCamping->gambar);
-            }
-            $dataValid['gambar'] = $request->file('gambar')->store('alat_camping', 'public');
+            MediaHelper::deleteIfLocal($alatCamping->gambar);
+            $dataValid['gambar'] = MediaHelper::toDataUri($request->file('gambar'));
         }
 
         $alatCamping->update($dataValid);
@@ -91,9 +89,7 @@ class KelolaAlatController extends Controller
     // Hapus data alat camping beserta gambarnya
     public function hapus(AlatCamping $alatCamping): RedirectResponse
     {
-        if ($alatCamping->gambar) {
-            Storage::disk('public')->delete($alatCamping->gambar);
-        }
+        MediaHelper::deleteIfLocal($alatCamping->gambar);
 
         $alatCamping->delete();
 

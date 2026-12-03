@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -52,6 +53,12 @@ class AlatCamping extends Model
             ->sum('jumlah');
 
         return max(0, $this->stok_total - (int) $terpakai);
+    }
+
+    // URL gambar alat yang kompatibel dengan Base64 Data URI dan fallback storage lokal
+    public function getGambarUrlAttribute(): ?string
+    {
+        return MediaHelper::url($this->gambar);
     }
 }
 

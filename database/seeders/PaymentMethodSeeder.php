@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\PaymentMethod;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
 
 class PaymentMethodSeeder extends Seeder
 {
@@ -68,14 +67,9 @@ class PaymentMethodSeeder extends Seeder
         }
     }
 
-    // Buat gambar QRIS contoh agar tampilan checkout langsung berfungsi sebelum admin mengunggah QRIS asli
+    // Buat gambar QRIS contoh dalam format Base64 Data URI agar aman di serverless read-only (Vercel)
     private function siapkanGambarQrisContoh(): ?string
     {
-        $path = 'qris/qris-rimbacamp-default.png';
-        if (Storage::disk('public')->exists($path)) {
-            return $path;
-        }
-
         if (! extension_loaded('gd')) {
             return null;
         }
@@ -127,9 +121,7 @@ class PaymentMethodSeeder extends Seeder
         imagedestroy($img);
 
         if ($konten !== false) {
-            Storage::disk('public')->put($path, $konten);
-
-            return $path;
+            return 'data:image/png;base64,'.base64_encode($konten);
         }
 
         return null;

@@ -6,6 +6,7 @@ use App\Models\Denda;
 use App\Models\PaymentMethod;
 use App\Models\Penyewaan;
 use App\Services\LayananCekNik;
+use App\Support\MediaHelper;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -128,7 +129,7 @@ class VerifikasiPetugasController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $penyewaan, $dataValid) {
-            $pathBukti = $request->file('settlement_proof')->store('settlements', 'public');
+            $pathBukti = MediaHelper::toDataUri($request->file('settlement_proof'));
             $dpAwal = $penyewaan->nominalDpAwal();
 
             $penyewaan->update([

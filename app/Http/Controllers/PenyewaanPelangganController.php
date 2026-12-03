@@ -7,6 +7,7 @@ use App\Models\DetailPenyewaan;
 use App\Models\PaymentMethod;
 use App\Models\Penyewaan;
 use App\Services\LayananCekNik;
+use App\Support\MediaHelper;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -230,7 +231,7 @@ class PenyewaanPelangganController extends Controller
             'tipe_pembayaran' => ['required', Rule::in(['dp', 'lunas'])],
             'payment_method_id' => [
                 'required',
-                Rule::exists('payment_methods', 'id')->where('is_active', true),
+                Rule::exists('payment_methods', 'id')->where(fn ($query) => $query->where('is_active', true)),
             ],
             'nik' => [
                 'required',
@@ -257,11 +258,16 @@ class PenyewaanPelangganController extends Controller
 
         $durasiHari = max(1, Carbon::parse($tanggalSewa)->diffInDays(Carbon::parse($tanggalKembali)));
 
-        // Cegah pengiriman ganda dengan atomic lock per pengguna
-        $kunciProses = Cache::lock('checkout_pelanggan_'.$pengguna->id, 10);
-        if (! $kunciProses->get()) {
-            return redirect()->route('pelanggan.sewa-saya')
-                ->with('sukses', 'Pesanan Anda sedang diproses, mohon tunggu sebentar.');
+        // Cegah pengiriman ganda dengan atomic lock per pengguna (aman bila cache driver tidak mendukung lock)
+        $kunciProses = null;
+        try {
+            $kunciProses = Cache::lock('checkout_pelanggan_'.$pengguna->id, 10);
+            if (! $kunciProses->get()) {
+                return redirect()->route('pelanggan.sewa-saya')
+                    ->with('sukses', 'Pesanan Anda sedang diproses, mohon tunggu sebentar.');
+            }
+        } catch (\Throwable) {
+            $kunciProses = null;
         }
 
         try {
@@ -331,15 +337,15 @@ class PenyewaanPelangganController extends Controller
                 $jumlahDibayar = $isDp ? $dpAmount : $totalBulat;
                 $remainingAmount = $isDp ? max(0, $totalBulat - $dpAmount) : 0;
 
-                $pathBuktiBayar = $request->file('bukti_bayar')->store('bukti_bayar', 'public');
-                $pathFotoKtp = $request->file('foto_ktp_jaminan')->store('ktp_jaminan', 'public');
+                $pathBuktiBayar = MediaHelper::toDataUri($request->file('bukti_bayar'));
+                $pathFotoKtp = MediaHelper::toDataUri($request->file('foto_ktp_jaminan'));
 
                 $pengguna->update($hasilNik['data']);
 
                 $penyewaan = Penyewaan::create([
                     'kode_booking' => 'CMP-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
                     'user_id' => $pengguna->id,
-                    'payment_method_id' => $dataValid['payment_method_id'],
+                    'payment_method_id' => (int) $dataValid['payment_method_id'],
                     'tanggal_sewa' => $tanggalSewa,
                     'tanggal_kembali' => $tanggalKembali,
                     'tipe_pembayaran' => $dataValid['tipe_pembayaran'],
@@ -352,7 +358,9 @@ class PenyewaanPelangganController extends Controller
                     'bukti_bayar' => $pathBuktiBayar,
                     'foto_ktp_jaminan' => $pathFotoKtp,
                     'status_sewa' => 'menunggu_acc',
+                    'is_offline' => false,
                     'status_jaminan_ktp' => 'belum_diserahkan',
+                    'ktp_physical_match' => false,
                 ]);
 
                 foreach ($barisDetail as $baris) {
@@ -385,7 +393,11 @@ class PenyewaanPelangganController extends Controller
                 session()->forget(KeranjangController::SESSION_KEY);
             }
         } finally {
-            $kunciProses->release();
+            try {
+                $kunciProses?->release();
+            } catch (\Throwable) {
+                // Abaikan error pelepasan lock
+            }
         }
 
         return redirect()->route('pelanggan.sewa-saya')

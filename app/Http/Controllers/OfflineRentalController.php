@@ -7,6 +7,7 @@ use App\Models\DetailPenyewaan;
 use App\Models\PaymentMethod;
 use App\Models\Penyewaan;
 use App\Models\User;
+use App\Support\MediaHelper;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -88,7 +89,7 @@ class OfflineRentalController extends Controller
             'items.*.jumlah' => ['required', 'integer', 'min:1'],
             'payment_method_id' => [
                 'required',
-                Rule::exists('payment_methods', 'id')->where('is_active', true),
+                Rule::exists('payment_methods', 'id')->where(fn ($query) => $query->where('is_active', true)),
             ],
             'tipe_pembayaran' => ['required', Rule::in(['lunas', 'dp'])],
             'dp_amount' => ['nullable', 'integer', 'min:1'],
@@ -183,10 +184,10 @@ class OfflineRentalController extends Controller
             $pelanggan = $this->selesaikanAkunPelanggan($dataValid);
 
             $pathBukti = $request->hasFile('bukti_bayar')
-                ? $request->file('bukti_bayar')->store('bukti_bayar', 'public')
+                ? MediaHelper::toDataUri($request->file('bukti_bayar'))
                 : null;
             $pathFotoKtp = $request->hasFile('foto_ktp_jaminan')
-                ? $request->file('foto_ktp_jaminan')->store('ktp_jaminan', 'public')
+                ? MediaHelper::toDataUri($request->file('foto_ktp_jaminan'))
                 : null;
 
             $sedangDisewa = $dataValid['status_awal'] === 'sedang_disewa';
