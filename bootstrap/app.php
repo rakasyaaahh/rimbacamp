@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Percayai header proxy seperti ngrok agar skema HTTPS terdeteksi
+        $middleware->trustProxies(at: '*');
+
         // Daftarkan alias middleware peran
         $middleware->alias([
             'peran' => CekPeran::class,
