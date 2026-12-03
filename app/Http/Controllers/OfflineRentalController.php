@@ -58,8 +58,11 @@ class OfflineRentalController extends Controller
     public function cekStokTanggal(Request $request): JsonResponse
     {
         $dataValid = $request->validate([
-            'tanggal_sewa' => ['required', 'date'],
+            'tanggal_sewa' => ['required', 'date', 'after_or_equal:today'],
             'tanggal_kembali' => ['required', 'date', 'after:tanggal_sewa'],
+        ], [
+            'tanggal_sewa.after_or_equal' => 'Tanggal ambil tidak boleh sebelum hari ini.',
+            'tanggal_kembali.after' => 'Tanggal kembali harus setelah tanggal ambil.',
         ]);
 
         $stokPerAlat = AlatCamping::where('stok_total', '>', 0)
@@ -81,7 +84,7 @@ class OfflineRentalController extends Controller
             'nik' => ['nullable', 'required_if:mode_pelanggan,baru', 'digits:16'],
             'no_hp' => ['nullable', 'required_if:mode_pelanggan,baru', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:150'],
-            'tanggal_sewa' => ['required', 'date'],
+            'tanggal_sewa' => ['required', 'date', 'after_or_equal:today'],
             'tanggal_kembali' => ['required', 'date', 'after:tanggal_sewa'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.alat_id' => ['required', 'integer', 'exists:alat_camping,id'],
@@ -102,7 +105,8 @@ class OfflineRentalController extends Controller
             'nik.required_if' => 'NIK 16 digit wajib diisi.',
             'nik.digits' => 'NIK wajib terdiri dari tepat 16 digit angka.',
             'no_hp.required_if' => 'Nomor HP / WhatsApp penyewa wajib diisi.',
-            'tanggal_kembali.after' => 'Tanggal kembali harus setelah tanggal sewa.',
+            'tanggal_sewa.after_or_equal' => 'Tanggal ambil tidak boleh sebelum hari ini.',
+            'tanggal_kembali.after' => 'Tanggal kembali harus setelah tanggal ambil (minimal H+1, tidak boleh di tanggal yang sama).',
             'items.required' => 'Pilih minimal satu alat camping yang akan disewa.',
             'payment_method_id.required' => 'Metode pembayaran wajib dipilih.',
             'foto_ktp_jaminan.image' => 'Foto KTP harus berupa gambar (JPG, PNG, atau WEBP).',

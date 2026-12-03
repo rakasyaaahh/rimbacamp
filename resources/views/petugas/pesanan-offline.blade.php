@@ -59,6 +59,7 @@
         daftarMetode: @js($dataMetodeJson),
         tanggalSewa: '{{ old('tanggal_sewa', $hariIni) }}',
         tanggalKembali: '{{ old('tanggal_kembali', $besok) }}',
+        hariIni: '{{ $hariIni }}',
         items: @js(old('items', [['alat_id' => $daftarAlat->first()?->id ? (string) $daftarAlat->first()->id : '', 'jumlah' => 1]])),
         paymentMethodId: '{{ old('payment_method_id', $metodeTunaiDefault) }}',
         tipePembayaran: '{{ old('tipe_pembayaran', 'lunas') }}',
@@ -132,6 +133,27 @@
             if (this.items.length > 1) {
                 this.items.splice(idx, 1);
             }
+        },
+
+        tambahSatuHari(tanggalStr) {
+            const dasar = (!tanggalStr || tanggalStr < this.hariIni) ? this.hariIni : tanggalStr;
+            const [tahun, bulan, hari] = dasar.split('-').map(Number);
+            const tanggal = new Date(Date.UTC(tahun, bulan - 1, hari + 1));
+            return tanggal.toISOString().slice(0, 10);
+        },
+
+        minKembali() {
+            return this.tambahSatuHari(this.tanggalSewa);
+        },
+
+        async sesuaikanTanggalDanStok() {
+            if (!this.tanggalSewa || this.tanggalSewa < this.hariIni) {
+                this.tanggalSewa = this.hariIni;
+            }
+            if (!this.tanggalKembali || this.tanggalKembali <= this.tanggalSewa) {
+                this.tanggalKembali = this.minKembali();
+            }
+            await this.perbaruiStokTanggal();
         },
 
         async perbaruiStokTanggal() {
@@ -274,11 +296,11 @@
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="tanggal_sewa" class="label-input">Tanggal Ambil</label>
-                    <input type="date" id="tanggal_sewa" name="tanggal_sewa" x-model="tanggalSewa" @change="perbaruiStokTanggal()" required class="kolom-input tabular-nums">
+                    <input type="date" id="tanggal_sewa" name="tanggal_sewa" x-model="tanggalSewa" min="{{ $hariIni }}" @change="sesuaikanTanggalDanStok()" required class="kolom-input tabular-nums">
                 </div>
                 <div>
                     <label for="tanggal_kembali" class="label-input">Tanggal Kembali</label>
-                    <input type="date" id="tanggal_kembali" name="tanggal_kembali" x-model="tanggalKembali" :min="tanggalSewa" @change="perbaruiStokTanggal()" required class="kolom-input tabular-nums">
+                    <input type="date" id="tanggal_kembali" name="tanggal_kembali" x-model="tanggalKembali" :min="minKembali()" @change="sesuaikanTanggalDanStok()" required class="kolom-input tabular-nums">
                 </div>
             </div>
 

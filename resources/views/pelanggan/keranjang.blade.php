@@ -40,7 +40,31 @@
                 @csrf
                 @method('PATCH')
 
-                <div class="border-b border-zinc-200/80 bg-[#F7F8F7] p-4 sm:p-5">
+                <div
+                    class="border-b border-zinc-200/80 bg-[#F7F8F7] p-4 sm:p-5"
+                    x-data="{
+                        hariIni: '{{ now()->toDateString() }}',
+                        tglSewa: '{{ old('tanggal_sewa', $tanggalSewa) }}',
+                        tglKembali: '{{ old('tanggal_kembali', $tanggalKembali) }}',
+                        tambahSatuHari(tanggalStr) {
+                            const dasar = (!tanggalStr || tanggalStr < this.hariIni) ? this.hariIni : tanggalStr;
+                            const [tahun, bulan, hari] = dasar.split('-').map(Number);
+                            const tanggal = new Date(Date.UTC(tahun, bulan - 1, hari + 1));
+                            return tanggal.toISOString().slice(0, 10);
+                        },
+                        minKembali() {
+                            return this.tambahSatuHari(this.tglSewa);
+                        },
+                        sesuaikanTanggal() {
+                            if (!this.tglSewa || this.tglSewa < this.hariIni) {
+                                this.tglSewa = this.hariIni;
+                            }
+                            if (!this.tglKembali || this.tglKembali <= this.tglSewa) {
+                                this.tglKembali = this.minKembali();
+                            }
+                        }
+                    }"
+                >
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
                         <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
@@ -49,8 +73,9 @@
                                     type="date"
                                     id="keranjang_tanggal_sewa"
                                     name="tanggal_sewa"
-                                    value="{{ old('tanggal_sewa', $tanggalSewa) }}"
+                                    x-model="tglSewa"
                                     min="{{ now()->toDateString() }}"
+                                    @change="sesuaikanTanggal()"
                                     required
                                     class="kolom-input bg-white tabular-nums"
                                 >
@@ -61,8 +86,9 @@
                                     type="date"
                                     id="keranjang_tanggal_kembali"
                                     name="tanggal_kembali"
-                                    value="{{ old('tanggal_kembali', $tanggalKembali) }}"
-                                    min="{{ now()->addDay()->toDateString() }}"
+                                    x-model="tglKembali"
+                                    :min="minKembali()"
+                                    @change="sesuaikanTanggal()"
                                     required
                                     class="kolom-input bg-white tabular-nums"
                                 >

@@ -11,7 +11,7 @@
 
 @section('hero')
     {{-- Full-bleed photographic hero --}}
-    <section class="relative -mt-16 flex min-h-[340px] items-center overflow-hidden bg-zinc-950 pt-20 pb-14 sm:min-h-[440px] md:min-h-[500px] md:pt-16 md:pb-16">
+    <section class="relative -mt-16 flex min-h-[380px] items-center overflow-hidden bg-zinc-950 pt-24 pb-16 sm:min-h-[440px] md:min-h-[500px] md:pt-20 md:pb-16">
         <img
             src="https://images.unsplash.com/photo-1760715650044-4e588c2dd2e2?auto=format&fit=crop&w=1800&q=80"
             alt="Tenda camping di alam pegunungan saat matahari terbit"
@@ -36,33 +36,33 @@
 @section('konten_penuh')
 <div x-data="pencarianKatalog('{{ $tanggalAmbilDefault ?? now()->toDateString() }}', '{{ $tanggalKembaliDefault ?? now()->addDay()->toDateString() }}')">
     {{-- Section Showcase Kategori + Floating Horizontal Booking Bar --}}
-    <section class="bg-[#F7F8F7] pb-14">
+    <section class="bg-[#F7F8F7] pb-12 sm:pb-14">
         {{-- Floating Horizontal Booking & Search Bar --}}
         <div class="relative z-20 mx-auto -mt-8 max-w-6xl px-4 sm:-mt-10 sm:px-6 lg:px-8">
-            <div class="rounded-xl border border-zinc-200/90 bg-white p-3 shadow-[0_8px_30px_rgba(0,0,0,0.06)] md:p-4">
+            <div class="rounded-xl border border-zinc-200/90 bg-white p-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] md:p-4">
                 <div class="flex flex-col gap-3 md:flex-row md:items-center md:gap-0">
-                    <div class="grid flex-1 grid-cols-2 gap-x-2 gap-y-2 md:grid-cols-4 md:gap-0 md:divide-x md:divide-zinc-200">
+                    <div class="grid flex-1 grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-0 md:divide-x md:divide-zinc-200">
                         {{-- Kolom 1: Tgl Ambil --}}
-                        <div class="rounded-lg border border-zinc-200/80 px-3 py-2 md:rounded-none md:border-0 md:py-1">
-                            <label for="tgl-ambil" class="block text-[11px] text-zinc-500 sm:text-xs">Tgl Ambil</label>
+                        <div class="min-w-0 rounded-lg border border-zinc-200/80 px-3 py-2 md:rounded-none md:border-0 md:py-1">
+                            <label for="tgl-ambil" class="block text-[11px] font-medium text-zinc-500 sm:text-xs">Tgl Ambil</label>
                             <input
                                 type="date"
                                 id="tgl-ambil"
                                 x-model="tanggalAmbil"
                                 min="{{ now()->toDateString() }}"
                                 @change="hitungKembali()"
-                                class="mt-1 w-full border-0 bg-transparent p-0 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-0 sm:text-sm"
+                                class="mt-1 w-full min-w-0 border-0 bg-transparent p-0 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-0 sm:text-sm"
                             >
                         </div>
 
                         {{-- Kolom 2: Durasi --}}
-                        <div class="rounded-lg border border-zinc-200/80 px-3 py-2 md:rounded-none md:border-0 md:py-1">
-                            <label for="durasi-sewa" class="block text-[11px] text-zinc-500 sm:text-xs">Durasi</label>
+                        <div class="min-w-0 rounded-lg border border-zinc-200/80 px-3 py-2 md:rounded-none md:border-0 md:py-1">
+                            <label for="durasi-sewa" class="block text-[11px] font-medium text-zinc-500 sm:text-xs">Durasi</label>
                             <select
                                 id="durasi-sewa"
                                 x-model="durasi"
                                 @change="hitungKembali()"
-                                class="mt-1 w-full cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-0 sm:text-sm"
+                                class="mt-1 w-full min-w-0 cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-0 sm:text-sm"
                             >
                                 <option value="1">1 Hari</option>
                                 <option value="2">2 Hari</option>
@@ -72,21 +72,21 @@
                         </div>
 
                         {{-- Kolom 3: Maks. Pengembalian --}}
-                        <div class="col-span-2 rounded-lg border border-zinc-200/80 px-3 py-2 sm:col-span-1 md:rounded-none md:border-0 md:py-1">
-                            <label for="tgl-kembali" class="block text-[11px] text-zinc-500 sm:text-xs">Maks. Pengembalian</label>
+                        <div class="col-span-2 min-w-0 rounded-lg border border-zinc-200/80 px-3 py-2 sm:col-span-1 md:rounded-none md:border-0 md:py-1">
+                            <label for="tgl-kembali" class="block text-[11px] font-medium text-zinc-500 sm:text-xs">Maks. Pengembalian</label>
                             <input
                                 type="date"
                                 id="tgl-kembali"
                                 x-model="tanggalKembali"
                                 :min="minKembali()"
-                                @change="if (!tanggalKembali || tanggalKembali <= tanggalAmbil) tanggalKembali = minKembali()"
-                                class="mt-1 w-full border-0 bg-transparent p-0 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-0 sm:text-sm"
+                                @change="if (!tanggalKembali || tanggalKembali < minKembali()) tanggalKembali = minKembali()"
+                                class="mt-1 w-full min-w-0 border-0 bg-transparent p-0 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-0 sm:text-sm"
                             >
                         </div>
 
                         {{-- Kolom 4: Cari --}}
-                        <div class="col-span-2 rounded-lg border border-zinc-200/80 px-3 py-2 sm:col-span-1 md:rounded-none md:border-0 md:py-1">
-                            <label for="cari-alat" class="block text-[11px] text-zinc-500 sm:text-xs">Cari</label>
+                        <div class="col-span-2 min-w-0 rounded-lg border border-zinc-200/80 px-3 py-2 sm:col-span-1 md:rounded-none md:border-0 md:py-1">
+                            <label for="cari-alat" class="block text-[11px] font-medium text-zinc-500 sm:text-xs">Cari</label>
                             <input
                                 type="search"
                                 id="cari-alat"
@@ -94,7 +94,7 @@
                                 @input="filterKatalog()"
                                 @keydown.enter.prevent="cariDanGulir()"
                                 placeholder="Cari tenda, carrier, kompor..."
-                                class="mt-1 w-full border-0 bg-transparent p-0 text-sm font-medium text-zinc-900 placeholder:font-normal placeholder:text-zinc-400 focus:outline-none focus:ring-0"
+                                class="mt-1 w-full min-w-0 border-0 bg-transparent p-0 text-sm font-medium text-zinc-900 placeholder:font-normal placeholder:text-zinc-400 focus:outline-none focus:ring-0"
                             >
                         </div>
                     </div>
@@ -121,23 +121,31 @@
                 <p class="mt-1 text-sm text-zinc-600">Pilih kategori perlengkapan sesuai rencana perjalanan Anda.</p>
             </div>
 
-            <div class="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-4 lg:grid-cols-4">
+            <div class="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-4">
                 <a
                     href="{{ route('beranda') }}#katalog"
                     @class([
-                        'group rounded-xl border bg-white p-3.5 transition sm:p-5',
-                        'border-[#14532D] ring-1 ring-[#14532D]' => ! $kategoriId,
-                        'border-zinc-200/80 hover:border-zinc-400' => $kategoriId,
+                        'group flex h-full flex-col rounded-xl border p-4 transition duration-150 sm:p-5',
+                        'border-[#14532D] bg-emerald-50/35 ring-1 ring-[#14532D]' => ! $kategoriId,
+                        'border-zinc-200/80 bg-white hover:border-zinc-300 hover:shadow-sm' => $kategoriId,
                     ])
                 >
-                    <div class="flex items-center justify-between">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50 text-zinc-700 sm:h-9 sm:w-9">
+                    <div class="flex items-center justify-between gap-2">
+                        <span @class([
+                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition',
+                            'border-[#14532D] bg-[#14532D] text-white' => ! $kategoriId,
+                            'border-zinc-200/80 bg-zinc-50 text-zinc-700 group-hover:border-zinc-300 group-hover:bg-zinc-100' => $kategoriId,
+                        ])>
                             <x-ikon nama="katalog" kelas="h-4 w-4" />
                         </span>
-                        <x-ikon nama="panah-kanan" kelas="h-4 w-4 text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-zinc-600" />
+                        <x-ikon nama="panah-kanan" @class([
+                            'h-4 w-4 shrink-0 transition group-hover:translate-x-0.5',
+                            'text-[#14532D]' => ! $kategoriId,
+                            'text-zinc-300 group-hover:text-zinc-600' => $kategoriId,
+                        ]) />
                     </div>
-                    <p class="mt-3 text-xs font-semibold text-zinc-900 sm:mt-4 sm:text-sm">Semua Kategori</p>
-                    <p class="mt-0.5 text-[11px] text-zinc-500 tabular-nums sm:mt-1 sm:text-xs">{{ $totalSemuaAlat }} perlengkapan</p>
+                    <p class="mt-3.5 text-[13px] font-semibold leading-snug text-zinc-900 sm:mt-4 sm:text-sm">Semua Kategori</p>
+                    <p class="mt-auto pt-1.5 text-xs text-zinc-500 tabular-nums">{{ $totalSemuaAlat }} perlengkapan</p>
                 </a>
 
                 @foreach ($daftarKategori as $kategori)
@@ -154,19 +162,27 @@
                     <a
                         href="{{ route('beranda', ['kategori_id' => $kategori->id]) }}#katalog"
                         @class([
-                            'group rounded-xl border bg-white p-3.5 transition sm:p-5',
-                            'border-[#14532D] ring-1 ring-[#14532D]' => $aktifKategori,
-                            'border-zinc-200/80 hover:border-zinc-400' => ! $aktifKategori,
+                            'group flex h-full flex-col rounded-xl border p-4 transition duration-150 sm:p-5',
+                            'border-[#14532D] bg-emerald-50/35 ring-1 ring-[#14532D]' => $aktifKategori,
+                            'border-zinc-200/80 bg-white hover:border-zinc-300 hover:shadow-sm' => ! $aktifKategori,
                         ])
                     >
-                        <div class="flex items-center justify-between">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50 text-zinc-700 sm:h-9 sm:w-9">
+                        <div class="flex items-center justify-between gap-2">
+                            <span @class([
+                                'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition',
+                                'border-[#14532D] bg-[#14532D] text-white' => $aktifKategori,
+                                'border-zinc-200/80 bg-zinc-50 text-zinc-700 group-hover:border-zinc-300 group-hover:bg-zinc-100' => ! $aktifKategori,
+                            ])>
                                 <x-ikon :nama="$ikonKategori" kelas="h-4 w-4" />
                             </span>
-                            <x-ikon nama="panah-kanan" kelas="h-4 w-4 text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-zinc-600" />
+                            <x-ikon nama="panah-kanan" @class([
+                                'h-4 w-4 shrink-0 transition group-hover:translate-x-0.5',
+                                'text-[#14532D]' => $aktifKategori,
+                                'text-zinc-300 group-hover:text-zinc-600' => ! $aktifKategori,
+                            ]) />
                         </div>
-                        <p class="mt-3 text-xs font-semibold text-zinc-900 sm:mt-4 sm:text-sm">{{ $kategori->nama_kategori }}</p>
-                        <p class="mt-0.5 text-[11px] text-zinc-500 tabular-nums sm:mt-1 sm:text-xs">{{ $jumlahPerKategori[$kategori->id] ?? 0 }} perlengkapan</p>
+                        <p class="mt-3.5 text-[13px] font-semibold leading-snug text-zinc-900 sm:mt-4 sm:text-sm">{{ $kategori->nama_kategori }}</p>
+                        <p class="mt-auto pt-1.5 text-xs text-zinc-500 tabular-nums">{{ $jumlahPerKategori[$kategori->id] ?? 0 }} perlengkapan</p>
                     </a>
                 @endforeach
             </div>
@@ -174,7 +190,7 @@
     </section>
 
     {{-- Section Katalog Utama --}}
-    <section id="katalog" class="bg-white py-16">
+    <section id="katalog" class="bg-white py-12 sm:py-16">
         <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
@@ -340,10 +356,14 @@
             },
 
             minKembali() {
-                return this.tambahHari(this.tanggalAmbil, 1);
+                const dasar = (!this.tanggalAmbil || this.tanggalAmbil < hariIni) ? hariIni : this.tanggalAmbil;
+                return this.tambahHari(dasar, 1);
             },
 
             hitungKembali() {
+                if (!this.tanggalAmbil || this.tanggalAmbil < hariIni) {
+                    this.tanggalAmbil = hariIni;
+                }
                 const hari = Math.max(1, parseInt(this.durasi, 10) || 1);
                 this.tanggalKembali = this.tambahHari(this.tanggalAmbil, hari);
             },

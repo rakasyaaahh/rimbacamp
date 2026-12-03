@@ -14,6 +14,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class EkspansiFiturTransaksiTest extends TestCase
@@ -290,5 +291,115 @@ class EkspansiFiturTransaksiTest extends TestCase
                 'ktp_physical_match' => '1',
             ])
             ->assertSessionHasErrors('items');
+    }
+
+    public function test_pesanan_offline_menolak_tanggal_sebelum_hari_ini_dan_tanggal_kembali_yang_sama(): void
+    {
+        $metodeTunai = PaymentMethod::where('type', 'cash')->firstOrFail();
+        $kemarin = now()->subDay()->toDateString();
+        $hariIni = now()->toDateString();
+
+        // Tanggal sewa sebelum hari ini ditolak
+        $this->actingAs($this->petugas)
+            ->post(route('petugas.offline.store'), [
+                'mode_pelanggan' => 'terdaftar',
+                'user_id' => $this->pelanggan->id,
+                'tanggal_sewa' => $kemarin,
+                'tanggal_kembali' => $hariIni,
+                'items' => [
+                    ['alat_id' => $this->alatTenda->id, 'jumlah' => 1],
+                ],
+                'payment_method_id' => $metodeTunai->id,
+                'tipe_pembayaran' => 'lunas',
+                'status_awal' => 'sedang_disewa',
+                'ktp_physical_match' => '1',
+            ])
+            ->assertSessionHasErrors('tanggal_sewa');
+
+        // Tanggal sewa dan tanggal kembali di tanggal yang sama ditolak
+        $this->actingAs($this->petugas)
+            ->post(route('petugas.offline.store'), [
+                'mode_pelanggan' => 'terdaftar',
+                'user_id' => $this->pelanggan->id,
+                'tanggal_sewa' => $hariIni,
+                'tanggal_kembali' => $hariIni,
+                'items' => [
+                    ['alat_id' => $this->alatTenda->id, 'jumlah' => 1],
+                ],
+                'payment_method_id' => $metodeTunai->id,
+                'tipe_pembayaran' => 'lunas',
+                'status_awal' => 'sedang_disewa',
+                'ktp_physical_match' => '1',
+            ])
+            ->assertSessionHasErrors('tanggal_kembali');
+    }
+
+    public function test_admin_dapat_ekspor_laporan_transaksi_ke_excel_terformat_rapi(): void
+    {
+        $metodeTunai = PaymentMethod::where('type', 'cash')->firstOrFail();
+        $tglSewa = now()->toDateString();
+        $tglKembali = now()->addDays(2)->toDateString();
+
+        $this->actingAs($this->petugas)
+            ->post(route('petugas.offline.store'), [
+                'mode_pelanggan' => 'terdaftar',
+                'user_id' => $this->pelanggan->id,
+                'tanggal_sewa' => $tglSewa,
+                'tanggal_kembali' => $tglKembali,
+                'items' => [
+                    ['alat_id' => $this->alatTenda->id, 'jumlah' => 2],
+                    ['alat_id' => $this->alatKompor->id, 'jumlah' => 1],
+                ],
+                'payment_method_id' => $metodeTunai->id,
+                'tipe_pembayaran' => 'lunas',
+                'status_awal' => 'sedang_disewa',
+                'ktp_physical_match' => '1',
+            ])
+            ->assertRedirect();
+
+        $penyewaan = Penyewaan::latest('id')->firstOrFail();
+
+        // Petugas tidak boleh mengakses ekspor laporan admin
+        $this->actingAs($this->petugas)
+            ->get(route('admin.laporan.export'))
+            ->assertForbidden();
+
+        // Halaman laporan admin menampilkan tombol Export Excel (.xlsx)
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index'))
+            ->assertOk()
+            ->assertSee('Export Excel (.xlsx)');
+
+        // Ekspor Excel menghasilkan file .xlsx valid dengan dua sheet rapi
+        $response = $this->actingAs($this->admin)
+            ->get(route('admin.laporan.export', ['status_sewa' => 'sedang_disewa']))
+            ->assertOk();
+
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $response->headers->get('content-type')
+        );
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'laporan_test_').'.xlsx';
+        file_put_contents($tempFile, $response->streamedContent());
+
+        try {
+            $spreadsheet = IOFactory::load($tempFile);
+            $this->assertSame(['Rekap Transaksi', 'Rincian Item'], $spreadsheet->getSheetNames());
+
+            $sheetRekap = $spreadsheet->getSheetByName('Rekap Transaksi');
+            $this->assertSame('RIMBACAMP OUTDOOR — LAPORAN TRANSAKSI PENYEWAAN', $sheetRekap->getCell('A1')->getValue());
+            $this->assertSame($penyewaan->kode_booking, $sheetRekap->getCell('B8')->getValue());
+            $this->assertSame('Walk-in', $sheetRekap->getCell('C8')->getValue());
+            $this->assertEquals(240000, $sheetRekap->getCell('K8')->getValue());
+            $this->assertSame('=SUM(K8:K8)', $sheetRekap->getCell('K9')->getValue());
+
+            $sheetRincian = $spreadsheet->getSheetByName('Rincian Item');
+            $this->assertSame('Tenda Dome 4P', $sheetRincian->getCell('E5')->getValue());
+            $this->assertSame('Kompor Portable', $sheetRincian->getCell('E6')->getValue());
+            $this->assertSame('=SUM(J5:J6)', $sheetRincian->getCell('J7')->getValue());
+        } finally {
+            @unlink($tempFile);
+        }
     }
 }

@@ -5,15 +5,15 @@
 @section('konten')
 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <p class="text-sm text-zinc-600">Rekap seluruh transaksi penyewaan online maupun walk-in dan status pembayaran pelanggan.</p>
-    <div class="flex items-center gap-2">
-        <a href="{{ route('petugas.offline.create') }}" class="tombol-utama self-start sm:self-auto">
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('petugas.offline.create') }}" class="tombol-utama">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
             Input Pesanan Offline
         </a>
-        <button type="button" onclick="window.print()" class="tombol-garis self-start sm:self-auto">
-            <x-ikon nama="laporan" kelas="h-4 w-4" />
-            Cetak Laporan
-        </button>
+        <a href="{{ route('admin.laporan.export', request()->only(['tanggal_mulai', 'tanggal_akhir', 'status_sewa'])) }}" class="tombol-garis">
+            <x-ikon nama="unduh" kelas="h-4 w-4 text-[#14532D]" />
+            Export Excel (.xlsx)
+        </a>
     </div>
 </div>
 
