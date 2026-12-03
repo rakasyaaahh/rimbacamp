@@ -3,7 +3,7 @@
 <head>
     @include('partials.kepala')
 </head>
-<body class="h-full bg-white font-sans text-zinc-900 antialiased">
+<body class="h-full overflow-x-hidden bg-white font-sans text-zinc-900 antialiased">
     @php
         $pengguna = auth()->user();
         $adalahAdmin = $pengguna->peran === 'admin';
@@ -142,11 +142,48 @@
             </div>
         </header>
 
-        <main class="mx-auto max-w-6xl px-4 py-8 sm:px-8">
+        <main @class([
+            'mx-auto max-w-6xl px-3.5 py-5 sm:px-8 sm:py-8',
+            'pb-24 lg:pb-8' => ! $adalahPetugas,
+        ])>
             <x-notifikasi />
             @yield('konten')
         </main>
     </div>
+
+    @if (! $adalahPetugas)
+        @php
+            $jumlahUnitKeranjangDashboard = \App\Http\Controllers\KeranjangController::totalUnit();
+        @endphp
+        {{-- Navigasi cepat pelanggan untuk mobile Android --}}
+        <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 backdrop-blur-md lg:hidden" aria-label="Navigasi Pelanggan Mobile">
+            <div class="grid grid-cols-3">
+                <a href="{{ route('beranda') }}#katalog" class="flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium text-zinc-500 transition hover:text-[#14532D]">
+                    <x-ikon nama="katalog" kelas="h-5 w-5" />
+                    <span>Katalog</span>
+                </a>
+                <a href="{{ route('keranjang.index') }}" class="relative flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium text-zinc-500 transition hover:text-[#14532D]">
+                    <span class="relative">
+                        <x-ikon nama="keranjang" kelas="h-5 w-5" />
+                        @if ($jumlahUnitKeranjangDashboard > 0)
+                            <span class="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#14532D] px-1 text-[10px] font-semibold text-white tabular-nums">
+                                {{ $jumlahUnitKeranjangDashboard }}
+                            </span>
+                        @endif
+                    </span>
+                    <span>Keranjang</span>
+                </a>
+                <a href="{{ route('pelanggan.sewa-saya') }}" @class([
+                    'flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition',
+                    'text-[#14532D]' => request()->routeIs('pelanggan.sewa-saya'),
+                    'text-zinc-500' => ! request()->routeIs('pelanggan.sewa-saya'),
+                ])>
+                    <x-ikon nama="daftar" kelas="h-5 w-5" />
+                    <span>Sewa Saya</span>
+                </a>
+            </div>
+        </nav>
+    @endif
 
     <script>
         function alihkanSidebar() {

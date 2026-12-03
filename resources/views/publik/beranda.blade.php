@@ -11,7 +11,7 @@
 
 @section('hero')
     {{-- Full-bleed photographic hero --}}
-    <section class="relative -mt-16 flex min-h-[460px] items-center overflow-hidden bg-zinc-950 pt-16 pb-16 md:min-h-[500px]">
+    <section class="relative -mt-16 flex min-h-[340px] items-center overflow-hidden bg-zinc-950 pt-20 pb-14 sm:min-h-[440px] md:min-h-[500px] md:pt-16 md:pb-16">
         <img
             src="https://images.unsplash.com/photo-1760715650044-4e588c2dd2e2?auto=format&fit=crop&w=1800&q=80"
             alt="Tenda camping di alam pegunungan saat matahari terbit"
@@ -19,14 +19,14 @@
         >
         <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-zinc-950/40 to-zinc-950/50"></div>
 
-        <div class="relative z-10 mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="relative z-10 mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
             <p class="text-xs font-medium tracking-wide text-zinc-200 sm:text-sm">
                 Sewa Perlengkapan Outdoor Terpercaya
             </p>
-            <h1 class="mt-3 max-w-2xl text-4xl font-semibold tracking-tight text-white md:text-5xl md:leading-[1.12]">
+            <h1 class="mt-2.5 max-w-2xl text-2xl font-semibold leading-tight tracking-tight text-white sm:mt-3 sm:text-4xl md:text-5xl md:leading-[1.12]">
                 Perlengkapan Siap Pakai untuk Perjalanan Anda.
             </h1>
-            <p class="mt-4 max-w-xl text-sm leading-relaxed text-zinc-200/90 sm:text-base">
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-zinc-200/90 sm:mt-4 sm:text-base">
                 Cek ketersediaan stok harian secara langsung, pesan online dalam hitungan menit, dan ambil di toko.
             </p>
         </div>
@@ -38,31 +38,31 @@
     {{-- Section Showcase Kategori + Floating Horizontal Booking Bar --}}
     <section class="bg-[#F7F8F7] pb-14">
         {{-- Floating Horizontal Booking & Search Bar --}}
-        <div class="relative z-20 mx-auto -mt-10 max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="relative z-20 mx-auto -mt-8 max-w-6xl px-4 sm:-mt-10 sm:px-6 lg:px-8">
             <div class="rounded-xl border border-zinc-200/90 bg-white p-3 shadow-[0_8px_30px_rgba(0,0,0,0.06)] md:p-4">
                 <div class="flex flex-col gap-3 md:flex-row md:items-center md:gap-0">
-                    <div class="grid flex-1 grid-cols-1 divide-y divide-zinc-200 sm:grid-cols-2 sm:divide-y-0 md:grid-cols-4 md:divide-x md:divide-zinc-200">
+                    <div class="grid flex-1 grid-cols-2 gap-x-2 gap-y-2 md:grid-cols-4 md:gap-0 md:divide-x md:divide-zinc-200">
                         {{-- Kolom 1: Tgl Ambil --}}
-                        <div class="px-3 py-2 md:py-1">
-                            <label for="tgl-ambil" class="block text-xs text-zinc-500">Tgl Ambil</label>
+                        <div class="rounded-lg border border-zinc-200/80 px-3 py-2 md:rounded-none md:border-0 md:py-1">
+                            <label for="tgl-ambil" class="block text-[11px] text-zinc-500 sm:text-xs">Tgl Ambil</label>
                             <input
                                 type="date"
                                 id="tgl-ambil"
                                 x-model="tanggalAmbil"
                                 min="{{ now()->toDateString() }}"
                                 @change="hitungKembali()"
-                                class="mt-1 w-full border-0 bg-transparent p-0 text-sm font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-0"
+                                class="mt-1 w-full border-0 bg-transparent p-0 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-0 sm:text-sm"
                             >
                         </div>
 
                         {{-- Kolom 2: Durasi --}}
-                        <div class="px-3 py-2 md:py-1">
-                            <label for="durasi-sewa" class="block text-xs text-zinc-500">Durasi</label>
+                        <div class="rounded-lg border border-zinc-200/80 px-3 py-2 md:rounded-none md:border-0 md:py-1">
+                            <label for="durasi-sewa" class="block text-[11px] text-zinc-500 sm:text-xs">Durasi</label>
                             <select
                                 id="durasi-sewa"
                                 x-model="durasi"
                                 @change="hitungKembali()"
-                                class="mt-1 w-full cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-zinc-900 focus:outline-none focus:ring-0"
+                                class="mt-1 w-full cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-zinc-900 focus:outline-none focus:ring-0 sm:text-sm"
                             >
                                 <option value="1">1 Hari</option>
                                 <option value="2">2 Hari</option>
@@ -72,21 +72,21 @@
                         </div>
 
                         {{-- Kolom 3: Maks. Pengembalian --}}
-                        <div class="px-3 py-2 md:py-1">
-                            <label for="tgl-kembali" class="block text-xs text-zinc-500">Maks. Pengembalian</label>
+                        <div class="col-span-2 rounded-lg border border-zinc-200/80 px-3 py-2 sm:col-span-1 md:rounded-none md:border-0 md:py-1">
+                            <label for="tgl-kembali" class="block text-[11px] text-zinc-500 sm:text-xs">Maks. Pengembalian</label>
                             <input
                                 type="date"
                                 id="tgl-kembali"
                                 x-model="tanggalKembali"
                                 :min="minKembali()"
                                 @change="if (!tanggalKembali || tanggalKembali <= tanggalAmbil) tanggalKembali = minKembali()"
-                                class="mt-1 w-full border-0 bg-transparent p-0 text-sm font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-0"
+                                class="mt-1 w-full border-0 bg-transparent p-0 text-xs font-semibold text-zinc-900 tabular-nums focus:outline-none focus:ring-0 sm:text-sm"
                             >
                         </div>
 
                         {{-- Kolom 4: Cari --}}
-                        <div class="px-3 py-2 md:py-1">
-                            <label for="cari-alat" class="block text-xs text-zinc-500">Cari</label>
+                        <div class="col-span-2 rounded-lg border border-zinc-200/80 px-3 py-2 sm:col-span-1 md:rounded-none md:border-0 md:py-1">
+                            <label for="cari-alat" class="block text-[11px] text-zinc-500 sm:text-xs">Cari</label>
                             <input
                                 type="search"
                                 id="cari-alat"
@@ -115,29 +115,29 @@
         </div>
 
         {{-- Showcase Pilihan Kategori --}}
-        <div class="mx-auto mt-12 max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto mt-10 max-w-6xl px-4 sm:mt-12 sm:px-6 lg:px-8">
             <div>
-                <h2 class="text-xl font-semibold tracking-tight text-zinc-900">Pilihan Kategori</h2>
+                <h2 class="text-lg font-semibold tracking-tight text-zinc-900 sm:text-xl">Pilihan Kategori</h2>
                 <p class="mt-1 text-sm text-zinc-600">Pilih kategori perlengkapan sesuai rencana perjalanan Anda.</p>
             </div>
 
-            <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div class="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-4 lg:grid-cols-4">
                 <a
                     href="{{ route('beranda') }}#katalog"
                     @class([
-                        'group rounded-xl border bg-white p-5 transition',
+                        'group rounded-xl border bg-white p-3.5 transition sm:p-5',
                         'border-[#14532D] ring-1 ring-[#14532D]' => ! $kategoriId,
                         'border-zinc-200/80 hover:border-zinc-400' => $kategoriId,
                     ])
                 >
                     <div class="flex items-center justify-between">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50 text-zinc-700">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50 text-zinc-700 sm:h-9 sm:w-9">
                             <x-ikon nama="katalog" kelas="h-4 w-4" />
                         </span>
                         <x-ikon nama="panah-kanan" kelas="h-4 w-4 text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-zinc-600" />
                     </div>
-                    <p class="mt-4 text-sm font-semibold text-zinc-900">Semua Kategori</p>
-                    <p class="mt-1 text-xs text-zinc-500 tabular-nums">{{ $totalSemuaAlat }} perlengkapan</p>
+                    <p class="mt-3 text-xs font-semibold text-zinc-900 sm:mt-4 sm:text-sm">Semua Kategori</p>
+                    <p class="mt-0.5 text-[11px] text-zinc-500 tabular-nums sm:mt-1 sm:text-xs">{{ $totalSemuaAlat }} perlengkapan</p>
                 </a>
 
                 @foreach ($daftarKategori as $kategori)
@@ -154,19 +154,19 @@
                     <a
                         href="{{ route('beranda', ['kategori_id' => $kategori->id]) }}#katalog"
                         @class([
-                            'group rounded-xl border bg-white p-5 transition',
+                            'group rounded-xl border bg-white p-3.5 transition sm:p-5',
                             'border-[#14532D] ring-1 ring-[#14532D]' => $aktifKategori,
                             'border-zinc-200/80 hover:border-zinc-400' => ! $aktifKategori,
                         ])
                     >
                         <div class="flex items-center justify-between">
-                            <span class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50 text-zinc-700">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50 text-zinc-700 sm:h-9 sm:w-9">
                                 <x-ikon :nama="$ikonKategori" kelas="h-4 w-4" />
                             </span>
                             <x-ikon nama="panah-kanan" kelas="h-4 w-4 text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-zinc-600" />
                         </div>
-                        <p class="mt-4 text-sm font-semibold text-zinc-900">{{ $kategori->nama_kategori }}</p>
-                        <p class="mt-1 text-xs text-zinc-500 tabular-nums">{{ $jumlahPerKategori[$kategori->id] ?? 0 }} perlengkapan</p>
+                        <p class="mt-3 text-xs font-semibold text-zinc-900 sm:mt-4 sm:text-sm">{{ $kategori->nama_kategori }}</p>
+                        <p class="mt-0.5 text-[11px] text-zinc-500 tabular-nums sm:mt-1 sm:text-xs">{{ $jumlahPerKategori[$kategori->id] ?? 0 }} perlengkapan</p>
                     </a>
                 @endforeach
             </div>
@@ -195,7 +195,7 @@
             </div>
 
             {{-- Grid Kartu Produk --}}
-            <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6 lg:grid-cols-3">
                 @forelse ($daftarAlat as $alat)
                     @php
                         $urlDetail = route('alat.detail', $alat);
@@ -210,17 +210,17 @@
                             class="block"
                         >
                             <x-gambar-alat :alat="$alat">
-                                <div class="absolute left-3 top-3">
+                                <div class="absolute left-2 top-2 origin-top-left scale-90 sm:left-3 sm:top-3 sm:scale-100">
                                     <x-ketersediaan :sisa="$alat->sisa_hari_ini" />
                                 </div>
                             </x-gambar-alat>
                         </a>
 
-                        <div class="flex flex-1 flex-col p-5">
-                            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                        <div class="flex flex-1 flex-col p-3 sm:p-5">
+                            <p class="truncate text-[10px] font-medium uppercase tracking-wider text-zinc-500 sm:text-[11px]">
                                 {{ $alat->kategori->nama_kategori }}
                             </p>
-                            <h3 class="mt-1.5 text-base font-semibold leading-snug text-zinc-900">
+                            <h3 class="mt-1 line-clamp-2 text-xs font-semibold leading-snug text-zinc-900 sm:mt-1.5 sm:text-base">
                                 <a
                                     href="{{ $urlDetail }}"
                                     :href="'{{ $urlDetail }}?tanggal_sewa=' + tanggalAmbil + '&tanggal_kembali=' + tanggalKembali + '&jumlah=1'"
@@ -229,29 +229,32 @@
                                     {{ $alat->nama_alat }}
                                 </a>
                             </h3>
-                            <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-zinc-500">
+                            <p class="hidden text-sm leading-relaxed text-zinc-500 sm:mt-2 sm:line-clamp-2 sm:block">
                                 {{ $alat->deskripsi }}
                             </p>
 
-                            <div class="mt-auto pt-5">
-                                <div class="flex items-baseline justify-between border-t border-zinc-100 pt-4">
-                                    <span class="text-xs text-zinc-500">Tarif sewa</span>
-                                    <p class="text-base font-semibold text-zinc-900 tabular-nums">
-                                        @rupiah($alat->harga_per_hari)<span class="text-xs font-normal text-zinc-500"> / hari</span>
+                            <div class="mt-auto pt-3 sm:pt-5">
+                                <div class="flex flex-col gap-0.5 border-t border-zinc-100 pt-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:pt-4">
+                                    <span class="text-[11px] text-zinc-500 sm:text-xs">Tarif sewa</span>
+                                    <p class="text-sm font-semibold text-zinc-900 tabular-nums sm:text-base">
+                                        @rupiah($alat->harga_per_hari)<span class="text-[11px] font-normal text-zinc-500 sm:text-xs"> / hari</span>
                                     </p>
                                 </div>
 
-                                <div class="mt-4 flex items-center gap-2">
+                                <div class="mt-2.5 grid grid-cols-1 gap-1.5 sm:mt-4 sm:grid-cols-2 sm:gap-2">
                                     <a
                                         href="{{ $urlDetail }}"
                                         :href="'{{ $urlDetail }}?tanggal_sewa=' + tanggalAmbil + '&tanggal_kembali=' + tanggalKembali + '&jumlah=1'"
-                                        class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 text-xs font-medium text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-100"
+                                        @class([
+                                            'inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 px-2.5 py-2 text-[11px] font-medium text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-100 sm:px-3 sm:py-2.5 sm:text-xs',
+                                            'sm:col-span-2' => auth()->check() && auth()->user()->peran !== 'pelanggan',
+                                        ])
                                     >
                                         Detail &amp; Jadwal
                                     </a>
 
                                     @if (! auth()->check() || auth()->user()->peran === 'pelanggan')
-                                        <form action="{{ route('keranjang.tambah', $alat) }}" method="POST" class="shrink-0">
+                                        <form action="{{ route('keranjang.tambah', $alat) }}" method="POST">
                                             @csrf
                                             <input type="hidden" name="tanggal_sewa" :value="tanggalAmbil">
                                             <input type="hidden" name="tanggal_kembali" :value="tanggalKembali">
@@ -259,10 +262,10 @@
                                             <button
                                                 type="submit"
                                                 @disabled($alat->stok_total <= 0)
-                                                class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#14532D] px-3.5 py-2.5 text-xs font-medium text-white transition hover:bg-[#0F3F22] disabled:cursor-not-allowed disabled:opacity-50"
+                                                class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#14532D] px-2.5 py-2 text-[11px] font-medium text-white transition hover:bg-[#0F3F22] disabled:cursor-not-allowed disabled:opacity-50 sm:px-3 sm:py-2.5 sm:text-xs"
                                             >
-                                                <x-ikon nama="keranjang" kelas="h-3.5 w-3.5" />
-                                                + Keranjang
+                                                <x-ikon nama="keranjang" kelas="h-3.5 w-3.5 shrink-0" />
+                                                <span>+ Keranjang</span>
                                             </button>
                                         </form>
                                     @endif

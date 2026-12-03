@@ -12,12 +12,12 @@
         Pesanan {{ strtolower(\App\Models\Penyewaan::LABEL_STATUS[$status] ?? $status) }}
     </div>
 @else
-    <ol class="flex items-center">
+    <ol class="flex w-full items-start justify-between">
         @foreach (array_values($daftarTahap) as $urutan => $labelTahap)
-            <li @class(['flex items-center', 'flex-1' => ! $loop->last])>
-                <div class="flex flex-col items-center gap-1.5">
+            <li @class(['flex min-w-0 items-center', 'flex-1' => ! $loop->last])>
+                <div class="flex min-w-0 flex-col items-center gap-1.5">
                     <span @class([
-                        'flex h-7 w-7 items-center justify-center rounded-lg text-xs font-semibold tabular-nums',
+                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold tabular-nums sm:h-7 sm:w-7 sm:text-xs',
                         'bg-[#14532D] text-white' => $urutan < $urutanAktif || $status === 'selesai',
                         'border-2 border-[#14532D] bg-white text-[#14532D]' => $urutan === $urutanAktif && $status !== 'selesai',
                         'border border-zinc-200 bg-zinc-50 text-zinc-400' => $urutan > $urutanAktif,
@@ -28,10 +28,10 @@
                             {{ $urutan + 1 }}
                         @endif
                     </span>
-                    <span @class(['whitespace-nowrap text-[11px] font-medium', 'text-zinc-900' => $urutan <= $urutanAktif, 'text-zinc-400' => $urutan > $urutanAktif])>{{ $labelTahap }}</span>
+                    <span @class(['max-w-[68px] text-center text-[10px] leading-tight font-medium sm:max-w-none sm:text-[11px]', 'text-zinc-900' => $urutan <= $urutanAktif, 'text-zinc-400' => $urutan > $urutanAktif])>{{ $labelTahap }}</span>
                 </div>
                 @unless ($loop->last)
-                    <span @class(['mx-2 mb-5 h-px flex-1', 'bg-[#14532D]' => $urutan < $urutanAktif, 'bg-zinc-200' => $urutan >= $urutanAktif])></span>
+                    <span @class(['mx-1 mb-5 h-px flex-1 sm:mx-2', 'bg-[#14532D]' => $urutan < $urutanAktif, 'bg-zinc-200' => $urutan >= $urutanAktif])></span>
                 @endunless
             </li>
         @endforeach

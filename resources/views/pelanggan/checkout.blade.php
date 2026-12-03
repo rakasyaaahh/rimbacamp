@@ -58,9 +58,9 @@
         <input type="hidden" name="jumlah" value="{{ $jumlah }}">
     @endif
 
-    <div class="space-y-6 lg:col-span-7">
+    <div class="space-y-5 lg:col-span-7 sm:space-y-6">
         {{-- Langkah 1: Pembayaran & Metode Pembayaran --}}
-        <section class="kartu p-6">
+        <section class="kartu p-4 sm:p-6">
             <div class="flex items-center gap-3">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14532D] text-xs font-semibold text-white tabular-nums">1</span>
                 <div>
@@ -93,7 +93,7 @@
                         Belum ada metode pembayaran aktif yang tersedia. Silakan hubungi admin toko.
                     </p>
                 @else
-                    <div class="grid gap-2.5 sm:grid-cols-3">
+                    <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                         @foreach ($daftarMetode as $metode)
                             <label class="cursor-pointer">
                                 <input
@@ -158,12 +158,12 @@
                                             <p class="text-xs text-zinc-500" x-text="metodeAktif.label_type"></p>
                                             <p class="font-semibold text-zinc-900" x-text="metodeAktif.name"></p>
                                         </div>
-                                        <div class="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-1.5">
-                                            <span class="font-mono text-sm font-semibold text-zinc-900 tabular-nums" x-text="metodeAktif.account_number"></span>
+                                        <div class="flex w-full items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 sm:w-auto">
+                                            <span class="truncate font-mono text-sm font-semibold text-zinc-900 tabular-nums" x-text="metodeAktif.account_number"></span>
                                             <button
                                                 type="button"
                                                 @click="salinNomor(metodeAktif.account_number)"
-                                                class="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 transition hover:border-[#14532D] hover:text-[#14532D]"
+                                                class="shrink-0 rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 transition hover:border-[#14532D] hover:text-[#14532D]"
                                                 x-text="tersalin ? 'Tersalin!' : 'Salin Nomor'"
                                             ></button>
                                         </div>
@@ -193,7 +193,7 @@
         </section>
 
         {{-- Langkah 2: Identitas KTP --}}
-        <section class="kartu p-6">
+        <section class="kartu p-4 sm:p-6">
             <div class="flex items-center gap-3">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14532D] text-xs font-semibold text-white tabular-nums">2</span>
                 <div>
@@ -207,9 +207,9 @@
                     <label for="nik" class="label-input">NIK (16 digit)</label>
                     <span id="hitung-nik" class="mb-1.5 font-mono text-xs text-zinc-400 tabular-nums">0/16</span>
                 </div>
-                <div class="flex gap-2">
-                    <input type="text" id="nik" name="nik" inputmode="numeric" maxlength="16" autocomplete="off" value="{{ old('nik', auth()->user()->nik) }}" required placeholder="3204xxxxxxxxxxxx" class="kolom-input font-mono tracking-widest">
-                    <button type="button" id="tombol-cek-nik" disabled class="tombol-gelap shrink-0">
+                <div class="flex flex-col gap-2 sm:flex-row">
+                    <input type="text" id="nik" name="nik" inputmode="numeric" maxlength="16" autocomplete="off" value="{{ old('nik', auth()->user()->nik) }}" required placeholder="3204xxxxxxxxxxxx" class="kolom-input font-mono tracking-wider sm:tracking-widest">
+                    <button type="button" id="tombol-cek-nik" disabled class="tombol-gelap w-full shrink-0 sm:w-auto">
                         <svg id="putar-nik" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
                         <span id="teks-cek-nik">Cek NIK</span>
                     </button>
@@ -228,7 +228,7 @@
         </section>
 
         {{-- Langkah 3: Persetujuan --}}
-        <section class="kartu p-6">
+        <section class="kartu p-4 sm:p-6">
             <div class="flex items-center gap-3">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14532D] text-xs font-semibold text-white tabular-nums">3</span>
                 <h2 class="text-sm font-semibold text-zinc-900">Persetujuan</h2>
@@ -253,7 +253,7 @@
             @if (($daftarItemCheckout ?? collect())->count() === 1)
                 <x-gambar-alat :alat="$alatCamping" kelas="aspect-[16/9]" />
             @endif
-            <div class="p-6">
+            <div class="p-4 sm:p-6">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-semibold text-zinc-900">Ringkasan Perlengkapan ({{ ($daftarItemCheckout ?? collect())->count() }} item)</h2>
                     <span class="text-xs text-zinc-500 tabular-nums">{{ $durasiHari }} hari</span>
@@ -336,19 +336,19 @@
 </form>
 
 {{-- Modal Pernyataan dan Ketentuan Pelanggan --}}
-<div id="modal-pernyataan" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="judul-modal-pernyataan">
-    <div class="kartu flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden shadow-xl">
-        <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
+<div id="modal-pernyataan" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 p-3 backdrop-blur-xs sm:p-4" role="dialog" aria-modal="true" aria-labelledby="judul-modal-pernyataan">
+    <div class="kartu flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden shadow-xl">
+        <div class="flex items-center justify-between border-b border-zinc-200 px-4 py-3.5 sm:px-6 sm:py-4">
             <div class="flex items-center gap-2.5">
                 <x-ikon nama="tameng" kelas="h-5 w-5 text-[#14532D]" />
-                <h3 id="judul-modal-pernyataan" class="text-base font-semibold text-zinc-900">Pernyataan & Ketentuan Pelanggan</h3>
+                <h3 id="judul-modal-pernyataan" class="text-sm font-semibold text-zinc-900 sm:text-base">Pernyataan & Ketentuan Pelanggan</h3>
             </div>
             <button type="button" id="tombol-tutup-modal" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-900" aria-label="Tutup">
                 <x-ikon nama="silang" kelas="h-4 w-4" />
             </button>
         </div>
 
-        <div class="space-y-4 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-zinc-600">
+        <div class="space-y-4 overflow-y-auto px-4 py-4 text-sm leading-relaxed text-zinc-600 sm:px-6 sm:py-5">
             <p class="font-medium text-zinc-900">Dengan mengajukan penyewaan alat camping di RimbaCamp, saya sebagai pelanggan menyatakan dan menyetujui seluruh ketentuan berikut ini:</p>
 
             <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">

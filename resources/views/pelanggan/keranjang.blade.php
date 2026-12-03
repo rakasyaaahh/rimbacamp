@@ -14,7 +14,7 @@
         <p class="mt-1 text-sm text-zinc-600">Anda dapat memilih beberapa perlengkapan dari berbagai kategori sekaligus dalam satu transaksi.</p>
     </div>
 
-    <a href="{{ route('beranda') }}#katalog" class="tombol-garis self-start sm:self-auto">
+    <a href="{{ route('beranda') }}#katalog" class="tombol-garis w-full sm:w-auto">
         <x-ikon nama="tambah" kelas="h-4 w-4" />
         Tambah Alat Lain
     </a>
@@ -40,8 +40,8 @@
                 @csrf
                 @method('PATCH')
 
-                <div class="border-b border-zinc-200/80 bg-[#F7F8F7] p-5">
-                    <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
+                <div class="border-b border-zinc-200/80 bg-[#F7F8F7] p-4 sm:p-5">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
                         <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
                                 <label for="keranjang_tanggal_sewa" class="label-input">Tanggal Ambil</label>
@@ -68,7 +68,7 @@
                                 >
                             </div>
                         </div>
-                        <button type="submit" class="tombol-gelap shrink-0 px-4 py-2.5 text-xs">
+                        <button type="submit" class="tombol-gelap w-full shrink-0 px-4 py-2.5 text-xs sm:w-auto">
                             Perbarui Jadwal &amp; Jumlah
                         </button>
                     </div>
@@ -82,16 +82,16 @@
                         @php
                             $alat = $item->alat;
                         @endphp
-                        <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="flex min-w-0 items-start gap-4">
-                                <a href="{{ route('alat.detail', $alat) }}" class="w-24 shrink-0 overflow-hidden rounded-lg border border-zinc-200/80">
+                        <div class="flex flex-col gap-3.5 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5">
+                            <div class="flex min-w-0 items-start gap-3.5 sm:gap-4">
+                                <a href="{{ route('alat.detail', $alat) }}" class="w-20 shrink-0 overflow-hidden rounded-lg border border-zinc-200/80 sm:w-24">
                                     <x-gambar-alat :alat="$alat" kelas="aspect-[4/3]" />
                                 </a>
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                                         {{ $alat->kategori->nama_kategori ?? 'Perlengkapan' }}
                                     </p>
-                                    <a href="{{ route('alat.detail', $alat) }}" class="mt-0.5 block truncate text-sm font-semibold text-zinc-900 hover:text-[#14532D]">
+                                    <a href="{{ route('alat.detail', $alat) }}" class="mt-0.5 line-clamp-2 text-sm font-semibold text-zinc-900 hover:text-[#14532D]">
                                         {{ $alat->nama_alat }}
                                     </a>
                                     <p class="mt-1 text-xs text-zinc-500 tabular-nums">
@@ -105,7 +105,7 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-between gap-4 sm:justify-end">
+                            <div class="flex items-center justify-between gap-3 border-t border-zinc-100 pt-3 sm:justify-end sm:gap-4 sm:border-0 sm:pt-0">
                                 <div class="flex items-center gap-2">
                                     <label for="jumlah-{{ $alat->id }}" class="text-xs text-zinc-500">Qty</label>
                                     <input
@@ -116,11 +116,11 @@
                                         min="1"
                                         max="{{ max(1, $alat->stok_total) }}"
                                         required
-                                        class="kolom-input w-20 py-1.5 text-center text-sm font-semibold tabular-nums"
+                                        class="kolom-input w-16 py-1.5 text-center text-sm font-semibold tabular-nums sm:w-20"
                                     >
                                 </div>
 
-                                <div class="min-w-[105px] text-right">
+                                <div class="min-w-[95px] text-right sm:min-w-[105px]">
                                     <p class="text-sm font-semibold text-zinc-900 tabular-nums">@rupiah($item->subtotal)</p>
                                     <p class="text-[11px] text-zinc-500 tabular-nums">{{ $durasiHari }} hr &times; {{ $item->jumlah }} unit</p>
                                 </div>
@@ -130,7 +130,7 @@
                                     form="hapus-item-{{ $alat->id }}"
                                     title="Hapus dari keranjang"
                                     aria-label="Hapus {{ $alat->nama_alat }}"
-                                    class="rounded-lg border border-zinc-200 p-2 text-zinc-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                                    class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
                                 >
                                     <x-ikon nama="hapus" kelas="h-4 w-4" />
                                 </button>
@@ -162,7 +162,7 @@
 
         {{-- Ringkasan Total --}}
         <aside class="lg:col-span-4">
-            <div class="kartu p-6 lg:sticky lg:top-24">
+            <div class="kartu p-4 sm:p-6 lg:sticky lg:top-24">
                 <h2 class="text-sm font-semibold text-zinc-900">Ringkasan Keranjang</h2>
 
                 <dl class="mt-4 space-y-2.5 border-b border-zinc-200/80 pb-4 text-sm">
