@@ -5,7 +5,7 @@
 @section('konten')
 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <p class="text-sm text-zinc-600">Tambah, perbarui, dan atur stok alat camping yang tampil di katalog publik.</p>
-    <a href="{{ route('admin.alat.create') }}" class="tombol-utama self-start sm:self-auto">
+    <a href="{{ route('admin.alat.create') }}" class="tombol-utama w-full sm:w-auto">
         <x-ikon nama="tambah" kelas="h-4 w-4" />
         Tambah Alat
     </a>
@@ -40,7 +40,7 @@
 
 {{-- Tabel daftar katalog alat --}}
 <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-    <div class="overflow-x-auto">
+    <div class="w-full overflow-x-auto">
         <table class="w-full text-left text-sm">
             <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 <tr>

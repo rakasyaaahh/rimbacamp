@@ -3,7 +3,7 @@
 <head>
     @include('partials.kepala')
 </head>
-<body class="min-h-screen bg-white font-sans text-zinc-900 antialiased">
+<body class="min-h-screen overflow-x-hidden bg-white font-sans text-zinc-900 antialiased">
     @php
         $kategoriNavbar = $daftarKategori ?? \App\Models\KategoriAlat::orderBy('nama_kategori')->get();
         $penggunaAktif = auth()->user();
@@ -190,20 +190,29 @@
                 <a href="{{ $ruteBeranda ? '#cara-sewa' : route('beranda').'#cara-sewa' }}" @click="menuMobile = false" class="block rounded-lg px-2 py-2 text-sm text-zinc-200 hover:bg-white/5">Cara Sewa</a>
                 <a href="#kontak" @click="menuMobile = false" class="block rounded-lg px-2 py-2 text-sm text-zinc-200 hover:bg-white/5">Kontak</a>
             </div>
-            <div class="mt-3 flex items-center gap-3 border-t border-white/10 pt-3">
+            <div class="mt-3 flex flex-col gap-2.5 border-t border-white/10 pt-3">
                 @auth
-                    <a href="{{ $ruteDashboard }}" class="flex-1 rounded-lg bg-[#14532D] px-3 py-2 text-center text-sm font-medium text-white">
-                        Dashboard
-                    </a>
-                    <form action="{{ route('logout') }}" method="POST" class="flex-1">
+                    <div class="flex items-center gap-2.5">
+                        <a href="{{ $ruteDashboard }}" class="flex-1 rounded-lg bg-[#14532D] px-3 py-2.5 text-center text-sm font-medium text-white">
+                            {{ $penggunaAktif->peran === 'pelanggan' ? 'Sewa Saya' : 'Dashboard' }}
+                        </a>
+                        @if ($penggunaAktif->peran === 'pelanggan')
+                            <a href="{{ route('keranjang.index') }}" class="flex-1 rounded-lg border border-white/15 px-3 py-2.5 text-center text-sm font-medium text-zinc-100">
+                                Keranjang ({{ $jumlahUnitKeranjang }})
+                            </a>
+                        @endif
+                    </div>
+                    <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="w-full rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-zinc-200">
+                        <button type="submit" class="w-full rounded-lg border border-white/15 px-3 py-2.5 text-sm font-medium text-zinc-200">
                             Keluar
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="flex-1 rounded-lg border border-white/15 px-3 py-2 text-center text-sm font-medium text-white">Masuk</a>
-                    <a href="{{ route('register') }}" class="flex-1 rounded-lg bg-[#14532D] px-3 py-2 text-center text-sm font-medium text-white">Daftar</a>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('login') }}" class="flex-1 rounded-lg border border-white/15 px-3 py-2.5 text-center text-sm font-medium text-white">Masuk</a>
+                        <a href="{{ route('register') }}" class="flex-1 rounded-lg bg-[#14532D] px-3 py-2.5 text-center text-sm font-medium text-white">Daftar</a>
+                    </div>
                 @endauth
             </div>
         </div>

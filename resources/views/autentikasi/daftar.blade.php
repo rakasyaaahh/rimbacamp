@@ -15,7 +15,7 @@
         <input type="text" id="nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap') }}" required autofocus class="kolom-input" placeholder="Sesuai KTP">
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
             <label for="email" class="label-input">Email</label>
             <input type="email" id="email" name="email" value="{{ old('email') }}" required class="kolom-input" placeholder="nama@gmail.com">
@@ -26,7 +26,7 @@
         </div>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
             <label for="password" class="label-input">Kata sandi</label>
             <input type="password" id="password" name="password" required autocomplete="new-password" class="kolom-input" placeholder="Min. 6 karakter">

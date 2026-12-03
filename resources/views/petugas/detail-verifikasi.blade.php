@@ -339,10 +339,10 @@
                             </ul>
                         </div>
                     </div>
-                    <div class="mt-5 flex flex-wrap gap-3">
-                        <button type="submit" class="tombol-utama">Konfirmasi Serah Terima</button>
+                    <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                        <button type="submit" class="tombol-utama w-full sm:w-auto">Konfirmasi Serah Terima</button>
                         @if ($dpBelumLunas)
-                            <button type="button" @click="modalPelunasan = true" class="tombol-garis">
+                            <button type="button" @click="modalPelunasan = true" class="tombol-garis w-full sm:w-auto">
                                 Input Pelunasan DP Sekarang
                             </button>
                         @endif
@@ -406,7 +406,7 @@
                             <fieldset @disabled($dpBelumLunas) class="mt-4 space-y-4">
                                 <div>
                                     <label class="label-input">Tingkat Kerusakan Alat (%)</label>
-                                    <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
                                         @foreach ([0 => '0% Baik', 10 => '10% Ringan', 25 => '25% Sedang', 50 => '50% Berat', 75 => '75% Parah', 100 => '100% Total'] as $nilaiPersen => $labelPersen)
                                             <button type="button" @click="persen = {{ $nilaiPersen }}"
                                                 :class="Number(persen) === {{ $nilaiPersen }} ? 'border-[#14532D] bg-[#14532D] text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400'"
@@ -559,9 +559,9 @@
                         <textarea id="detail_settlement_note" name="settlement_note" rows="2" class="kolom-input" placeholder="Contoh: Dilunasi tunai saat pengambilan alat">{{ old('settlement_note') }}</textarea>
                     </div>
 
-                    <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4">
-                        <button type="button" @click="modalPelunasan = false" class="tombol-garis">Batal</button>
-                        <button type="submit" class="tombol-utama">Simpan Pelunasan DP</button>
+                    <div class="flex flex-col-reverse gap-2 border-t border-zinc-200 pt-4 sm:flex-row sm:justify-end">
+                        <button type="button" @click="modalPelunasan = false" class="tombol-garis w-full sm:w-auto">Batal</button>
+                        <button type="submit" class="tombol-utama w-full sm:w-auto">Simpan Pelunasan DP</button>
                     </div>
                 </form>
             </div>
@@ -580,9 +580,9 @@
             <div class="flex flex-1 items-center justify-center overflow-auto bg-[#F4F4F5] p-4">
                 <img :src="gambarPreviewUrl" :alt="gambarPreviewJudul" class="max-h-[70vh] rounded-lg object-contain">
             </div>
-            <div class="flex justify-end gap-2 border-t border-zinc-200 bg-white px-5 py-3">
-                <a :href="gambarPreviewUrl" download="dokumen-rimbacamp.png" class="tombol-utama text-xs">Unduh Gambar</a>
-                <button type="button" @click="modalGambar = false" class="tombol-garis text-xs">Tutup</button>
+            <div class="flex flex-col-reverse gap-2 border-t border-zinc-200 bg-white px-5 py-3 sm:flex-row sm:justify-end">
+                <button type="button" @click="modalGambar = false" class="tombol-garis w-full text-xs sm:w-auto">Tutup</button>
+                <a :href="gambarPreviewUrl" download="dokumen-rimbacamp.png" class="tombol-utama w-full text-xs sm:w-auto">Unduh Gambar</a>
             </div>
         </div>
     </div>

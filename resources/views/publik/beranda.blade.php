@@ -121,11 +121,11 @@
                 <p class="mt-1 text-sm text-zinc-600">Pilih kategori perlengkapan sesuai rencana perjalanan Anda.</p>
             </div>
 
-            <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                 <a
                     href="{{ route('beranda') }}#katalog"
                     @class([
-                        'group rounded-xl border bg-white p-5 transition',
+                        'group min-w-0 rounded-xl border bg-white p-4 transition sm:p-5',
                         'border-[#14532D] ring-1 ring-[#14532D]' => ! $kategoriId,
                         'border-zinc-200/80 hover:border-zinc-400' => $kategoriId,
                     ])
@@ -154,7 +154,7 @@
                     <a
                         href="{{ route('beranda', ['kategori_id' => $kategori->id]) }}#katalog"
                         @class([
-                            'group rounded-xl border bg-white p-5 transition',
+                            'group min-w-0 rounded-xl border bg-white p-4 transition sm:p-5',
                             'border-[#14532D] ring-1 ring-[#14532D]' => $aktifKategori,
                             'border-zinc-200/80 hover:border-zinc-400' => ! $aktifKategori,
                         ])
@@ -195,14 +195,14 @@
             </div>
 
             {{-- Grid Kartu Produk --}}
-            <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 @forelse ($daftarAlat as $alat)
                     @php
                         $urlDetail = route('alat.detail', $alat);
                     @endphp
                     <article
                         data-nama="{{ strtolower($alat->nama_alat.' '.$alat->kategori->nama_kategori) }}"
-                        class="kartu-alat group flex flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white transition hover:border-zinc-300"
+                        class="kartu-alat group flex min-w-0 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white transition hover:border-zinc-300"
                     >
                         <a
                             href="{{ $urlDetail }}"
@@ -241,17 +241,17 @@
                                     </p>
                                 </div>
 
-                                <div class="mt-4 flex items-center gap-2">
+                                <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
                                     <a
                                         href="{{ $urlDetail }}"
                                         :href="'{{ $urlDetail }}?tanggal_sewa=' + tanggalAmbil + '&tanggal_kembali=' + tanggalKembali + '&jumlah=1'"
-                                        class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 text-xs font-medium text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-100"
+                                        class="inline-flex w-full flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 text-xs font-medium text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-100"
                                     >
                                         Detail &amp; Jadwal
                                     </a>
 
                                     @if (! auth()->check() || auth()->user()->peran === 'pelanggan')
-                                        <form action="{{ route('keranjang.tambah', $alat) }}" method="POST" class="shrink-0">
+                                        <form action="{{ route('keranjang.tambah', $alat) }}" method="POST" class="w-full shrink-0 sm:w-auto">
                                             @csrf
                                             <input type="hidden" name="tanggal_sewa" :value="tanggalAmbil">
                                             <input type="hidden" name="tanggal_kembali" :value="tanggalKembali">
@@ -259,7 +259,7 @@
                                             <button
                                                 type="submit"
                                                 @disabled($alat->stok_total <= 0)
-                                                class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#14532D] px-3.5 py-2.5 text-xs font-medium text-white transition hover:bg-[#0F3F22] disabled:cursor-not-allowed disabled:opacity-50"
+                                                class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#14532D] px-3.5 py-2.5 text-xs font-medium text-white transition hover:bg-[#0F3F22] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                                             >
                                                 <x-ikon nama="keranjang" kelas="h-3.5 w-3.5" />
                                                 + Keranjang

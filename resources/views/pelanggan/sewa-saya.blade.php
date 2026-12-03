@@ -15,21 +15,21 @@
     <p class="text-sm text-zinc-600">
         Halo, <span class="font-medium text-zinc-900">{{ strtok(auth()->user()->nama_lengkap, ' ') }}</span>. Pantau status pesanan dan jaminan KTP Anda di sini.
     </p>
-    <a href="{{ route('beranda') }}" class="tombol-utama self-start sm:self-auto">
+    <a href="{{ route('beranda') }}" class="tombol-utama w-full sm:w-auto">
         <x-ikon nama="katalog" kelas="h-4 w-4" />
         Sewa Alat Baru
     </a>
 </div>
 
 {{-- Kartu statistik bersih --}}
-<div class="mt-6 grid gap-4 sm:grid-cols-3">
+<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
     @foreach ($ringkasan as [$labelRingkas, $nilaiRingkas, $ikonRingkas])
-        <div class="rounded-xl border border-zinc-200 bg-white p-5">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-zinc-500">{{ $labelRingkas }}</span>
-                <x-ikon :nama="$ikonRingkas" kelas="h-4 w-4 text-zinc-400" />
+        <div class="min-w-0 rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2">
+                <span class="truncate text-xs font-medium text-zinc-500">{{ $labelRingkas }}</span>
+                <x-ikon :nama="$ikonRingkas" kelas="h-4 w-4 shrink-0 text-zinc-400" />
             </div>
-            <p class="mt-3 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">{{ $nilaiRingkas }}</p>
+            <p class="mt-3 text-xl font-semibold tracking-tight text-zinc-900 tabular-nums sm:text-2xl">{{ $nilaiRingkas }}</p>
         </div>
     @endforeach
 </div>
@@ -53,8 +53,8 @@
                 </div>
             </div>
 
-            <div class="grid gap-6 p-6 lg:grid-cols-12">
-                <div class="space-y-4 lg:col-span-5">
+            <div class="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-12">
+                <div class="min-w-0 space-y-4 lg:col-span-5">
                     @foreach ($sewa->detailPenyewaan as $detail)
                         <div class="flex items-center gap-3">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600">
@@ -74,11 +74,11 @@
                     </div>
                 </div>
 
-                <div class="lg:col-span-4">
+                <div class="min-w-0 lg:col-span-4">
                     <x-alur-sewa :status="$sewa->status_sewa" />
                 </div>
 
-                <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4 lg:col-span-3">
+                <div class="min-w-0 rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4 lg:col-span-3">
                     <p class="text-xs text-zinc-500">
                         Total ({{ $sewa->tipe_pembayaran === 'dp' ? 'DP' : 'Lunas' }})
                         @if ($sewa->paymentMethod)

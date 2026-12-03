@@ -37,12 +37,12 @@
     {{-- Header dan Tombol Aksi Terpisah --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-zinc-600">Pemisahan akun pengelola toko (Admin & Petugas) dengan daftar pelanggan yang mendaftar.</p>
-        <div class="flex flex-wrap items-center gap-2">
-            <button type="button" @click="bukaTambah('petugas')" class="tombol-utama">
+        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <button type="button" @click="bukaTambah('petugas')" class="tombol-utama w-full sm:w-auto">
                 <x-ikon nama="tambah" kelas="h-4 w-4" />
                 Tambah Admin / Petugas
             </button>
-            <button type="button" @click="bukaTambah('pelanggan')" class="tombol-garis">
+            <button type="button" @click="bukaTambah('pelanggan')" class="tombol-garis w-full sm:w-auto">
                 <x-ikon nama="tambah" kelas="h-4 w-4" />
                 Tambah Pelanggan
             </button>
@@ -50,16 +50,16 @@
     </div>
 
     {{-- Tab Pemisah Internal Toko vs Pelanggan --}}
-    <div class="mt-6 flex items-center gap-2 border-b border-zinc-200">
+    <div class="mt-6 flex w-full items-center gap-2 overflow-x-auto border-b border-zinc-200">
         <button type="button" @click="tabAktif = 'staf'"
             :class="tabAktif === 'staf' ? 'border-[#14532D] text-[#14532D]' : 'border-transparent text-zinc-500 hover:text-zinc-900'"
-            class="inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition">
+            class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition">
             <span>Akun Internal (Admin & Petugas)</span>
             <span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 tabular-nums">{{ $daftarStaf->count() }}</span>
         </button>
         <button type="button" @click="tabAktif = 'pelanggan'"
             :class="tabAktif === 'pelanggan' ? 'border-[#14532D] text-[#14532D]' : 'border-transparent text-zinc-500 hover:text-zinc-900'"
-            class="inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition">
+            class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition">
             <span>Pelanggan Terdaftar</span>
             <span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 tabular-nums">{{ $daftarPelanggan->count() }}</span>
         </button>
@@ -67,7 +67,7 @@
 
     {{-- Tab 1: Akun Internal Admin & Petugas --}}
     <div x-show="tabAktif === 'staf'" class="mt-5 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-        <div class="overflow-x-auto">
+        <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     <tr>
@@ -127,7 +127,7 @@
 
     {{-- Tab 2: Daftar Pelanggan --}}
     <div x-show="tabAktif === 'pelanggan'" x-cloak class="mt-5 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-        <div class="overflow-x-auto">
+        <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     <tr>
@@ -184,19 +184,19 @@
 
     {{-- Modal Tambah/Edit Pengguna --}}
     <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu w-full max-w-lg overflow-hidden shadow-xl">
+        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden shadow-xl">
             <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
                 <h3 class="text-sm font-semibold text-zinc-900" x-text="modeEdit ? 'Edit Akun Pengguna' : (peran === 'pelanggan' ? 'Tambah Akun Pelanggan' : 'Tambah Akun Admin / Petugas')"></h3>
                 <button type="button" @click="modalTerbuka = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>
-            <form :action="aksiUrl" method="POST" class="space-y-4 p-6">
+            <form :action="aksiUrl" method="POST" class="space-y-4 overflow-y-auto p-6">
                 @csrf
                 <template x-if="modeEdit">
                     <input type="hidden" name="_method" value="PUT">
                 </template>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="label-input">Nama Lengkap</label>
                         <input type="text" name="nama_lengkap" x-model="namaLengkap" required class="kolom-input">
@@ -210,7 +210,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="label-input">Email</label>
                         <input type="email" name="email" x-model="email" required class="kolom-input">
@@ -220,19 +220,19 @@
                         <input type="text" name="no_hp" x-model="noHp" class="kolom-input">
                     </div>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div x-show="peran === 'pelanggan'">
                         <label class="label-input">NIK (Opsional, 16 digit)</label>
                         <input type="text" name="nik" x-model="nik" maxlength="16" class="kolom-input font-mono">
                     </div>
-                    <div :class="peran !== 'pelanggan' ? 'sm:col-span-2' : ''">
+                    <div :class="peran !== 'pelanggan' ? 'md:col-span-2' : ''">
                         <label class="label-input" x-text="modeEdit ? 'Password Baru (Opsional)' : 'Password'"></label>
                         <input type="password" name="password" :required="!modeEdit" minlength="6" class="kolom-input" placeholder="Minimal 6 karakter">
                     </div>
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" @click="modalTerbuka = false" class="tombol-garis">Batal</button>
-                    <button type="submit" class="tombol-utama" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Akun'"></button>
+                <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                    <button type="button" @click="modalTerbuka = false" class="tombol-garis w-full sm:w-auto">Batal</button>
+                    <button type="submit" class="tombol-utama w-full sm:w-auto" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Akun'"></button>
                 </div>
             </form>
         </div>

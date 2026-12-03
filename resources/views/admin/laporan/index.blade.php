@@ -5,12 +5,12 @@
 @section('konten')
 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <p class="text-sm text-zinc-600">Rekap seluruh transaksi penyewaan online maupun walk-in dan status pembayaran pelanggan.</p>
-    <div class="flex items-center gap-2">
-        <a href="{{ route('petugas.offline.create') }}" class="tombol-utama self-start sm:self-auto">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <a href="{{ route('petugas.offline.create') }}" class="tombol-utama w-full sm:w-auto">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
             Input Pesanan Offline
         </a>
-        <button type="button" onclick="window.print()" class="tombol-garis self-start sm:self-auto">
+        <button type="button" onclick="window.print()" class="tombol-garis w-full sm:w-auto">
             <x-ikon nama="laporan" kelas="h-4 w-4" />
             Cetak Laporan
         </button>
@@ -18,7 +18,7 @@
 </div>
 
 {{-- Filter Laporan --}}
-<form action="{{ route('admin.laporan.index') }}" method="GET" class="mt-5 grid gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-4">
+<form action="{{ route('admin.laporan.index') }}" method="GET" class="mt-5 grid grid-cols-1 gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
     <div>
         <label class="label-input">Dari Tanggal</label>
         <input type="date" name="tanggal_mulai" value="{{ $tanggalMulai }}" class="kolom-input">
@@ -42,32 +42,32 @@
     </div>
 </form>
 
-<div class="mt-6 grid gap-4 sm:grid-cols-3">
-    <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-zinc-500">Total Transaksi</span>
-            <x-ikon nama="laporan" kelas="h-4 w-4 text-zinc-400" />
+<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="min-w-0 rounded-xl border border-[#E4E4E7] bg-white p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2">
+            <span class="truncate text-xs font-medium text-zinc-500">Total Transaksi</span>
+            <x-ikon nama="laporan" kelas="h-4 w-4 shrink-0 text-zinc-400" />
         </div>
-        <p class="mt-3 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">{{ $totalTransaksi }}</p>
+        <p class="mt-3 text-xl font-semibold tracking-tight text-zinc-900 tabular-nums sm:text-2xl">{{ $totalTransaksi }}</p>
     </div>
-    <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-zinc-500">Transaksi Selesai</span>
-            <x-ikon nama="cek-lingkaran" kelas="h-4 w-4 text-zinc-400" />
+    <div class="min-w-0 rounded-xl border border-[#E4E4E7] bg-white p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2">
+            <span class="truncate text-xs font-medium text-zinc-500">Transaksi Selesai</span>
+            <x-ikon nama="cek-lingkaran" kelas="h-4 w-4 shrink-0 text-zinc-400" />
         </div>
-        <p class="mt-3 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">{{ $transaksiSelesai }}</p>
+        <p class="mt-3 text-xl font-semibold tracking-tight text-zinc-900 tabular-nums sm:text-2xl">{{ $transaksiSelesai }}</p>
     </div>
-    <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-zinc-500">Total Pembayaran Masuk</span>
-            <x-ikon nama="uang" kelas="h-4 w-4 text-zinc-400" />
+    <div class="min-w-0 rounded-xl border border-[#E4E4E7] bg-white p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2">
+            <span class="truncate text-xs font-medium text-zinc-500">Total Pembayaran Masuk</span>
+            <x-ikon nama="uang" kelas="h-4 w-4 shrink-0 text-zinc-400" />
         </div>
-        <p class="mt-3 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">@rupiah($totalPemasukan)</p>
+        <p class="mt-3 break-words text-xl font-semibold tracking-tight text-zinc-900 tabular-nums sm:text-2xl">@rupiah($totalPemasukan)</p>
     </div>
 </div>
 
 <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-    <div class="overflow-x-auto">
+    <div class="w-full overflow-x-auto">
         <table class="w-full text-left text-sm">
             <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 <tr>

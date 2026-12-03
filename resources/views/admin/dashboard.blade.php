@@ -14,11 +14,11 @@
 
 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <p class="text-sm text-zinc-600">Ringkasan data katalog, grafik penyewaan, dan pendapatan masuk.</p>
-    <div class="flex items-center gap-2.5">
-        <a href="{{ route('petugas.antrean') }}" class="tombol-garis">
+    <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <a href="{{ route('petugas.antrean') }}" class="tombol-garis w-full sm:w-auto">
             Antrean Verifikasi
         </a>
-        <a href="{{ route('admin.alat.create') }}" class="tombol-utama">
+        <a href="{{ route('admin.alat.create') }}" class="tombol-utama w-full sm:w-auto">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
             Tambah Alat Katalog
         </a>
@@ -26,14 +26,14 @@
 </div>
 
 {{-- Kartu KPI --}}
-<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
     @foreach ($daftarKpi as $kpi)
-        <div class="rounded-xl border border-[#E4E4E7] bg-white p-5">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-zinc-500">{{ $kpi[0] }}</span>
-                <x-ikon :nama="$kpi[2]" kelas="h-4 w-4 text-zinc-400" />
+        <div class="min-w-0 rounded-xl border border-[#E4E4E7] bg-white p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2">
+                <span class="truncate text-xs font-medium text-zinc-500">{{ $kpi[0] }}</span>
+                <x-ikon :nama="$kpi[2]" kelas="h-4 w-4 shrink-0 text-zinc-400" />
             </div>
-            <p class="mt-3 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+            <p class="mt-3 break-words text-xl font-semibold tracking-tight text-zinc-900 tabular-nums sm:text-2xl">
                 @if (isset($kpi[3]))
                     @rupiah($kpi[3])
                 @else
@@ -45,26 +45,26 @@
 </div>
 
 {{-- Grafik Pendapatan dan Status Penyewaan --}}
-<div class="mt-6 grid gap-6 lg:grid-cols-12">
-    <section class="rounded-xl border border-zinc-200 bg-white p-6 lg:col-span-8">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-sm font-semibold text-zinc-900">Pendapatan & Jumlah Penyewaan</h2>
+<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <section class="min-w-0 rounded-xl border border-zinc-200 bg-white p-4 sm:p-6 lg:col-span-8">
+        <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <h2 class="text-sm font-semibold text-zinc-900">Pendapatan &amp; Jumlah Penyewaan</h2>
                 <p class="mt-0.5 text-xs text-zinc-500">Rekap 6 bulan terakhir</p>
             </div>
-            <span class="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-600">6 Bulan</span>
+            <span class="shrink-0 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-600">6 Bulan</span>
         </div>
-        <div class="mt-5 h-64">
+        <div class="relative mt-5 h-64 w-full overflow-hidden">
             <canvas id="grafik-pendapatan"></canvas>
         </div>
     </section>
 
-    <section class="rounded-xl border border-zinc-200 bg-white p-6 lg:col-span-4">
+    <section class="min-w-0 rounded-xl border border-zinc-200 bg-white p-4 sm:p-6 lg:col-span-4">
         <div>
             <h2 class="text-sm font-semibold text-zinc-900">Distribusi Status Sewa</h2>
             <p class="mt-0.5 text-xs text-zinc-500">Proporsi status seluruh transaksi</p>
         </div>
-        <div class="mt-4 flex h-44 items-center justify-center">
+        <div class="relative mt-4 flex h-44 w-full items-center justify-center overflow-hidden">
             <canvas id="grafik-status"></canvas>
         </div>
         <div class="mt-4 space-y-2 border-t border-zinc-100 pt-3">
@@ -91,7 +91,7 @@
         </a>
     </div>
 
-    <div class="overflow-x-auto">
+    <div class="w-full overflow-x-auto">
         <table class="w-full text-left text-sm">
             <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 <tr>

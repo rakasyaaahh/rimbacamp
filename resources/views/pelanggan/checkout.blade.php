@@ -69,7 +69,7 @@
                 </div>
             </div>
 
-            <div class="mt-5 grid gap-3 sm:grid-cols-2">
+            <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
                 @foreach (['lunas' => ['Bayar Lunas', '100% dari total', $totalHarga], 'dp' => ['Bayar DP', '50% sekarang, sisa di toko', $totalHarga * 0.5]] as $nilaiTipe => [$judulTipe, $ketTipe, $nominalTipe])
                     <label class="relative cursor-pointer">
                         <input type="radio" name="tipe_pembayaran" value="{{ $nilaiTipe }}" data-nominal="@rupiah($nominalTipe)" @checked(old('tipe_pembayaran', 'lunas') === $nilaiTipe) class="peer sr-only">
@@ -93,7 +93,7 @@
                         Belum ada metode pembayaran aktif yang tersedia. Silakan hubungi admin toko.
                     </p>
                 @else
-                    <div class="grid gap-2.5 sm:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
                         @foreach ($daftarMetode as $metode)
                             <label class="cursor-pointer">
                                 <input
@@ -207,9 +207,9 @@
                     <label for="nik" class="label-input">NIK (16 digit)</label>
                     <span id="hitung-nik" class="mb-1.5 font-mono text-xs text-zinc-400 tabular-nums">0/16</span>
                 </div>
-                <div class="flex gap-2">
+                <div class="flex flex-col gap-2 sm:flex-row">
                     <input type="text" id="nik" name="nik" inputmode="numeric" maxlength="16" autocomplete="off" value="{{ old('nik', auth()->user()->nik) }}" required placeholder="3204xxxxxxxxxxxx" class="kolom-input font-mono tracking-widest">
-                    <button type="button" id="tombol-cek-nik" disabled class="tombol-gelap shrink-0">
+                    <button type="button" id="tombol-cek-nik" disabled class="tombol-gelap w-full shrink-0 sm:w-auto">
                         <svg id="putar-nik" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
                         <span id="teks-cek-nik">Cek NIK</span>
                     </button>
@@ -317,7 +317,7 @@
 
     {{-- Modal Perbesar Kode QRIS --}}
     <div x-show="modalQris" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs">
-        <div @click.outside="modalQris = false" class="kartu w-full max-w-sm overflow-hidden p-5 text-center shadow-xl">
+        <div @click.outside="modalQris = false" class="kartu max-h-[90vh] w-full max-w-sm overflow-y-auto p-5 text-center shadow-xl">
             <div class="flex items-center justify-between pb-3">
                 <h3 class="text-sm font-semibold text-zinc-900" x-text="metodeAktif?.name"></h3>
                 <button type="button" @click="modalQris = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
@@ -327,9 +327,9 @@
             <div class="rounded-lg border border-zinc-200 bg-white p-4">
                 <img :src="metodeAktif?.qris_url" :alt="metodeAktif?.name" class="mx-auto max-h-80 object-contain">
             </div>
-            <div class="mt-4 flex gap-2">
-                <a :href="metodeAktif?.qris_url" download="qris-rimbacamp.png" class="tombol-utama flex-1 text-xs">Unduh QRIS</a>
-                <button type="button" @click="modalQris = false" class="tombol-garis text-xs">Tutup</button>
+            <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row">
+                <button type="button" @click="modalQris = false" class="tombol-garis w-full text-xs sm:w-auto">Tutup</button>
+                <a :href="metodeAktif?.qris_url" download="qris-rimbacamp.png" class="tombol-utama w-full flex-1 text-xs">Unduh QRIS</a>
             </div>
         </div>
     </div>
@@ -337,7 +337,7 @@
 
 {{-- Modal Pernyataan dan Ketentuan Pelanggan --}}
 <div id="modal-pernyataan" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="judul-modal-pernyataan">
-    <div class="kartu flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden shadow-xl">
+    <div class="kartu flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden shadow-xl">
         <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
             <div class="flex items-center gap-2.5">
                 <x-ikon nama="tameng" kelas="h-5 w-5 text-[#14532D]" />
@@ -367,9 +367,9 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 bg-[#FAFAFA] px-6 py-4">
-            <button type="button" id="tombol-batal-modal" class="tombol-garis px-4 py-2 text-xs">Tutup</button>
-            <button type="button" id="tombol-setuju-modal" class="tombol-utama px-4 py-2 text-xs">Saya Mengerti & Setuju</button>
+        <div class="flex flex-col-reverse gap-2.5 border-t border-zinc-200 bg-[#FAFAFA] px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+            <button type="button" id="tombol-batal-modal" class="tombol-garis w-full px-4 py-2.5 text-xs sm:w-auto">Tutup</button>
+            <button type="button" id="tombol-setuju-modal" class="tombol-utama w-full px-4 py-2.5 text-xs sm:w-auto">Saya Mengerti & Setuju</button>
         </div>
     </div>
 </div>

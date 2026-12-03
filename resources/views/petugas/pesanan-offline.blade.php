@@ -219,7 +219,7 @@
 
             {{-- Mode 2: Penyewa Baru Walk-in --}}
             <div x-show="modePelanggan === 'baru'" class="mt-4 space-y-4">
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label for="nama_lengkap" class="label-input">Nama Lengkap (Sesuai KTP)</label>
                         <input type="text" id="nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap') }}" :required="modePelanggan === 'baru'" :disabled="modePelanggan !== 'baru'" class="kolom-input" placeholder="Nama lengkap penyewa">
@@ -245,7 +245,7 @@
                         <p class="mt-1 text-[11px] text-zinc-500">Jika NIK sudah terdaftar di sistem, pesanan otomatis ditautkan ke akun tersebut.</p>
                     </div>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label for="no_hp" class="label-input">No. HP / WhatsApp</label>
                         <input type="tel" id="no_hp" name="no_hp" value="{{ old('no_hp') }}" :required="modePelanggan === 'baru'" :disabled="modePelanggan !== 'baru'" class="kolom-input tabular-nums" placeholder="08xxxxxxxxxx">
@@ -271,7 +271,7 @@
                 <span class="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 tabular-nums" x-text="durasiHari + ' Hari'"></span>
             </div>
 
-            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                     <label for="tanggal_sewa" class="label-input">Tanggal Ambil</label>
                     <input type="date" id="tanggal_sewa" name="tanggal_sewa" x-model="tanggalSewa" @change="perbaruiStokTanggal()" required class="kolom-input tabular-nums">
@@ -362,7 +362,7 @@
                     <input type="file" id="foto_ktp_jaminan" name="foto_ktp_jaminan" accept="image/png,image/jpeg,image/webp" class="kolom-input py-2 text-xs">
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label for="payment_method_id" class="label-input">Metode Pembayaran</label>
                         <select id="payment_method_id" name="payment_method_id" x-model="paymentMethodId" required class="kolom-input">
@@ -382,7 +382,7 @@
 
                 <div>
                     <span class="label-input">Jenis Pembayaran</span>
-                    <div class="grid gap-3 sm:grid-cols-2">
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                         <label class="cursor-pointer">
                             <input type="radio" name="tipe_pembayaran" value="lunas" x-model="tipePembayaran" class="peer sr-only">
                             <div class="rounded-lg border border-zinc-200 p-3.5 transition peer-checked:border-[#14532D] peer-checked:bg-emerald-50/40 peer-checked:ring-1 peer-checked:ring-[#14532D]">
@@ -401,7 +401,7 @@
                 </div>
 
                 {{-- Nominal DP bila pilih DP --}}
-                <div x-show="tipePembayaran === 'dp'" x-cloak class="grid gap-4 rounded-xl border border-zinc-200 bg-[#F7F8F7] p-4 sm:grid-cols-2">
+                <div x-show="tipePembayaran === 'dp'" x-cloak class="grid grid-cols-1 gap-4 rounded-xl border border-zinc-200 bg-[#F7F8F7] p-4 md:grid-cols-2">
                     <div>
                         <label for="dp_amount" class="label-input">Nominal DP Dibayar (Rp)</label>
                         <input

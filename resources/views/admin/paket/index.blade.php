@@ -40,14 +40,14 @@
 }">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-zinc-600">Kelola bundel paket penyewaan perlengkapan camping.</p>
-        <button type="button" @click="bukaTambah()" class="tombol-utama self-start sm:self-auto">
+        <button type="button" @click="bukaTambah()" class="tombol-utama w-full sm:w-auto">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
             Tambah Paket Sewa
         </button>
     </div>
 
     <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-        <div class="overflow-x-auto">
+        <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     <tr>
@@ -103,7 +103,7 @@
 
     {{-- Modal Tambah/Edit Paket Sewa --}}
     <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden shadow-xl">
+        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden shadow-xl">
             <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
                 <h3 class="text-sm font-semibold text-zinc-900" x-text="modeEdit ? 'Edit Paket Sewa' : 'Tambah Paket Sewa'"></h3>
                 <button type="button" @click="modalTerbuka = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
@@ -115,7 +115,7 @@
                 <template x-if="modeEdit">
                     <input type="hidden" name="_method" value="PUT">
                 </template>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="label-input">Nama Paket</label>
                         <input type="text" name="nama_paket" x-model="namaPaket" required class="kolom-input" placeholder="Contoh: Paket Pendaki 2 Orang">
@@ -155,9 +155,9 @@
                     <label class="label-input">Foto Paket (Opsional)</label>
                     <input type="file" name="gambar" accept="image/png,image/jpeg,image/webp" class="kolom-input">
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" @click="modalTerbuka = false" class="tombol-garis">Batal</button>
-                    <button type="submit" class="tombol-utama" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Paket'"></button>
+                <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                    <button type="button" @click="modalTerbuka = false" class="tombol-garis w-full sm:w-auto">Batal</button>
+                    <button type="submit" class="tombol-utama w-full sm:w-auto" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Paket'"></button>
                 </div>
             </form>
         </div>

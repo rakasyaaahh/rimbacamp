@@ -3,7 +3,7 @@
 <head>
     @include('partials.kepala')
 </head>
-<body class="h-full bg-white font-sans text-zinc-900 antialiased">
+<body class="h-full overflow-x-hidden bg-white font-sans text-zinc-900 antialiased">
     <div class="flex min-h-full">
         {{-- Panel kiri: fotografi outdoor full-height dengan overlay gelap halus --}}
         <aside class="relative hidden w-[46%] overflow-hidden bg-zinc-950 lg:flex lg:flex-col lg:justify-between lg:p-12">
@@ -29,7 +29,7 @@
         </aside>
 
         {{-- Panel kanan: formulir bersih --}}
-        <main class="flex flex-1 flex-col justify-center bg-white px-6 py-12 sm:px-12">
+        <main class="flex flex-1 flex-col justify-center bg-white px-4 py-10 sm:px-8 lg:px-12">
             <div class="mx-auto w-full max-w-md">
                 <a href="{{ route('beranda') }}" class="mb-10 inline-block lg:hidden">
                     <x-merek />

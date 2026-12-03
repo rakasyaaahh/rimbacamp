@@ -69,26 +69,28 @@
         {{-- Rincian Alat --}}
         <div class="mt-6 border-b border-zinc-200 pb-6">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Daftar Perlengkapan</p>
-            <table class="mt-3 w-full text-left text-sm">
-                <thead class="border-b border-zinc-200 text-xs text-zinc-500">
-                    <tr>
-                        <th class="py-2 font-medium">Item</th>
-                        <th class="py-2 text-right font-medium">Qty</th>
-                        <th class="py-2 text-right font-medium">Tarif/Hari</th>
-                        <th class="py-2 text-right font-medium">Subtotal</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-zinc-100">
-                    @foreach ($penyewaan->detailPenyewaan as $detail)
+            <div class="mt-3 w-full overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="border-b border-zinc-200 text-xs text-zinc-500">
                         <tr>
-                            <td class="py-2.5 font-medium text-zinc-900">{{ $detail->alat->nama_alat ?? '-' }}</td>
-                            <td class="py-2.5 text-right tabular-nums">{{ $detail->jumlah }}</td>
-                            <td class="py-2.5 text-right tabular-nums">@rupiah($detail->harga_satuan)</td>
-                            <td class="py-2.5 text-right font-medium tabular-nums">@rupiah($detail->subtotal)</td>
+                            <th class="py-2 pr-3 font-medium">Item</th>
+                            <th class="whitespace-nowrap px-2 py-2 text-right font-medium">Qty</th>
+                            <th class="whitespace-nowrap px-2 py-2 text-right font-medium">Tarif/Hari</th>
+                            <th class="whitespace-nowrap py-2 pl-2 text-right font-medium">Subtotal</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        @foreach ($penyewaan->detailPenyewaan as $detail)
+                            <tr>
+                                <td class="py-2.5 pr-3 font-medium text-zinc-900">{{ $detail->alat->nama_alat ?? '-' }}</td>
+                                <td class="whitespace-nowrap px-2 py-2.5 text-right tabular-nums">{{ $detail->jumlah }}</td>
+                                <td class="whitespace-nowrap px-2 py-2.5 text-right tabular-nums">@rupiah($detail->harga_satuan)</td>
+                                <td class="whitespace-nowrap py-2.5 pl-2 text-right font-medium tabular-nums">@rupiah($detail->subtotal)</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         {{-- Rincian Pembayaran & Pelunasan DP --}}

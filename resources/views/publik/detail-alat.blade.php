@@ -12,9 +12,9 @@
     <span class="truncate text-zinc-900">{{ $alatCamping->nama_alat }}</span>
 </nav>
 
-<div class="grid gap-8 lg:grid-cols-12">
+<div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
     {{-- Informasi alat --}}
-    <div class="space-y-6 lg:col-span-7">
+    <div class="min-w-0 space-y-6 lg:col-span-7">
         <x-gambar-alat :alat="$alatCamping" kelas="aspect-[16/10]" class="rounded-xl border border-zinc-200/80">
             <div class="absolute left-4 top-4">
                 <x-ketersediaan :sisa="$sisaHariIni" />
@@ -26,7 +26,7 @@
             <h1 class="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">{{ $alatCamping->nama_alat }}</h1>
             <p class="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base">{{ $alatCamping->deskripsi }}</p>
 
-            <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
                     <p class="text-xs text-zinc-500">Tarif harian</p>
                     <p class="mt-1 text-base font-semibold text-zinc-900 tabular-nums">@rupiah($alatCamping->harga_per_hari)</p>
@@ -35,7 +35,7 @@
                     <p class="text-xs text-zinc-500">Total unit</p>
                     <p class="mt-1 text-base font-semibold text-zinc-900 tabular-nums">{{ $alatCamping->stok_total }} unit</p>
                 </div>
-                <div class="col-span-2 rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4 sm:col-span-1">
+                <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
                     <p class="text-xs text-zinc-500">Sisa hari ini</p>
                     <p class="mt-1 text-base font-semibold text-zinc-900 tabular-nums">{{ $sisaHariIni }} unit</p>
                 </div>
@@ -67,7 +67,7 @@
             <p class="mt-1 text-sm text-zinc-500">Pilih tanggal dan jumlah unit untuk melihat stok dan estimasi biaya.</p>
 
             <form action="{{ route('alat.detail', $alatCamping) }}" method="GET" class="mt-6 space-y-4">
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div>
                         <label for="tanggal_sewa" class="label-input">Tgl Ambil</label>
                         <input type="date" id="tanggal_sewa" name="tanggal_sewa" x-model="tglSewa" min="{{ now()->toDateString() }}" required class="kolom-input tabular-nums">

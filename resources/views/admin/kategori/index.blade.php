@@ -23,9 +23,9 @@
 }">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-zinc-600">Kelola kategori pengelompokan alat camping di katalog.</p>
-        <div class="flex items-center gap-2.5">
-            <a href="{{ route('admin.alat.index') }}" class="tombol-garis">Kelola Alat Katalog</a>
-            <button type="button" @click="bukaTambah()" class="tombol-utama">
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <a href="{{ route('admin.alat.index') }}" class="tombol-garis w-full sm:w-auto">Kelola Alat Katalog</a>
+            <button type="button" @click="bukaTambah()" class="tombol-utama w-full sm:w-auto">
                 <x-ikon nama="tambah" kelas="h-4 w-4" />
                 Tambah Kategori
             </button>
@@ -33,7 +33,7 @@
     </div>
 
     <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-        <div class="overflow-x-auto">
+        <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     <tr>
@@ -80,14 +80,14 @@
 
     {{-- Modal Tambah/Edit Kategori --}}
     <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu w-full max-w-md overflow-hidden shadow-xl">
+        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden shadow-xl">
             <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
                 <h3 class="text-sm font-semibold text-zinc-900" x-text="modeEdit ? 'Edit Kategori Alat' : 'Tambah Kategori Alat'"></h3>
                 <button type="button" @click="modalTerbuka = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>
-            <form :action="aksiUrl" method="POST" class="space-y-4 p-6">
+            <form :action="aksiUrl" method="POST" class="space-y-4 overflow-y-auto p-6">
                 @csrf
                 <template x-if="modeEdit">
                     <input type="hidden" name="_method" value="PUT">
@@ -96,9 +96,9 @@
                     <label for="nama_kategori" class="label-input">Nama Kategori</label>
                     <input type="text" id="nama_kategori" name="nama_kategori" x-model="namaKategori" required class="kolom-input" placeholder="Contoh: Tenda & Shelter">
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" @click="modalTerbuka = false" class="tombol-garis">Batal</button>
-                    <button type="submit" class="tombol-utama" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Kategori'"></button>
+                <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                    <button type="button" @click="modalTerbuka = false" class="tombol-garis w-full sm:w-auto">Batal</button>
+                    <button type="submit" class="tombol-utama w-full sm:w-auto" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Kategori'"></button>
                 </div>
             </form>
         </div>

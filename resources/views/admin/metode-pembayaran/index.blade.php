@@ -49,14 +49,14 @@
 }">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-zinc-600">Kelola opsi pembayaran QRIS, e-wallet, transfer bank, dan tunai yang tersedia saat checkout maupun pelunasan.</p>
-        <button type="button" @click="bukaTambah()" class="tombol-utama self-start sm:self-auto">
+        <button type="button" @click="bukaTambah()" class="tombol-utama w-full sm:w-auto">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
             Tambah Metode Pembayaran
         </button>
     </div>
 
     <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-        <div class="overflow-x-auto">
+        <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     <tr>
@@ -165,7 +165,7 @@
                     <input type="hidden" name="_method" value="PUT">
                 </template>
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label for="pm_name" class="label-input">Nama Metode</label>
                         <input type="text" id="pm_name" name="name" x-model="name" required class="kolom-input" placeholder="Contoh: Transfer Bank BCA">
@@ -182,7 +182,7 @@
                 </div>
 
                 {{-- Field rekening / nomor e-wallet untuk Transfer Bank & E-Wallet --}}
-                <div x-show="type === 'bank_transfer' || type === 'ewallet'" class="grid gap-4 sm:grid-cols-2">
+                <div x-show="type === 'bank_transfer' || type === 'ewallet'" class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label for="pm_account_number" class="label-input" x-text="type === 'ewallet' ? 'Nomor E-Wallet' : 'Nomor Rekening'"></label>
                         <input type="text" id="pm_account_number" name="account_number" x-model="accountNumber" :required="type === 'bank_transfer' || type === 'ewallet'" class="kolom-input font-mono tabular-nums" placeholder="1234567890">
@@ -223,9 +223,9 @@
                     <span class="font-medium text-zinc-800">Aktifkan metode pembayaran ini</span>
                 </label>
 
-                <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4">
-                    <button type="button" @click="modalTerbuka = false" class="tombol-garis">Batal</button>
-                    <button type="submit" class="tombol-utama" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Metode'"></button>
+                <div class="flex flex-col-reverse gap-2 border-t border-zinc-200 pt-4 sm:flex-row sm:justify-end">
+                    <button type="button" @click="modalTerbuka = false" class="tombol-garis w-full sm:w-auto">Batal</button>
+                    <button type="submit" class="tombol-utama w-full sm:w-auto" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Metode'"></button>
                 </div>
             </form>
         </div>
@@ -233,7 +233,7 @@
 
     {{-- Modal Preview Gambar QRIS --}}
     <div x-show="modalPreviewQris" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs">
-        <div @click.outside="modalPreviewQris = false" class="kartu w-full max-w-sm overflow-hidden p-5 text-center shadow-xl">
+        <div @click.outside="modalPreviewQris = false" class="kartu max-h-[90vh] w-full max-w-sm overflow-y-auto p-5 text-center shadow-xl">
             <div class="flex items-center justify-between pb-3">
                 <h3 class="text-sm font-semibold text-zinc-900" x-text="judulPreviewQris"></h3>
                 <button type="button" @click="modalPreviewQris = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">

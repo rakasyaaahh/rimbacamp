@@ -3,7 +3,7 @@
 <head>
     @include('partials.kepala')
 </head>
-<body class="h-full bg-white font-sans text-zinc-900 antialiased">
+<body class="h-full overflow-x-hidden bg-white font-sans text-zinc-900 antialiased">
     @php
         $pengguna = auth()->user();
         $adalahAdmin = $pengguna->peran === 'admin';
@@ -120,10 +120,10 @@
     </aside>
 
     {{-- Area konten utama --}}
-    <div class="lg:pl-64">
+    <div class="min-w-0 lg:pl-64">
         {{-- Topbar tunggal tanpa duplikasi judul di body --}}
-        <header class="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-sm sm:px-8">
-            <button type="button" class="-ml-1 rounded-lg p-1.5 text-zinc-600 hover:bg-zinc-100 lg:hidden" onclick="alihkanSidebar()" aria-label="Buka menu">
+        <header class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-sm sm:gap-4 sm:px-6 lg:px-8">
+            <button type="button" class="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 lg:hidden" onclick="alihkanSidebar()" aria-label="Buka menu">
                 <x-ikon nama="menu" kelas="h-5 w-5" />
             </button>
 
@@ -133,16 +133,16 @@
                 <h1 class="truncate font-semibold tracking-tight text-zinc-900">@yield('judul')</h1>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="flex shrink-0 items-center gap-3 sm:gap-4">
                 <span class="hidden text-xs text-zinc-500 tabular-nums md:inline">{{ $tanggalHariIni }}</span>
-                <a href="{{ route('beranda') }}" class="tombol-garis hidden px-3 py-1.5 text-xs sm:inline-flex">
+                <a href="{{ route('beranda') }}" class="tombol-garis px-2.5 py-1.5 text-xs sm:px-3">
                     <x-ikon nama="katalog" kelas="h-3.5 w-3.5" />
-                    Lihat Katalog
+                    <span class="hidden sm:inline">Lihat Katalog</span>
                 </a>
             </div>
         </header>
 
-        <main class="mx-auto max-w-6xl px-4 py-8 sm:px-8">
+        <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
             <x-notifikasi />
             @yield('konten')
         </main>
@@ -153,6 +153,11 @@
             document.getElementById('sidebar').classList.toggle('-translate-x-full');
             document.getElementById('latar-sidebar').classList.toggle('hidden');
         }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !document.getElementById('latar-sidebar').classList.contains('hidden')) {
+                alihkanSidebar();
+            }
+        });
     </script>
     @stack('skrip')
 </body>

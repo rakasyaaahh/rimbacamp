@@ -14,7 +14,7 @@
     <form action="{{ route('admin.alat.update', $alatCamping) }}" method="POST" enctype="multipart/form-data" class="kartu mt-5 space-y-5 p-6 sm:p-8">
         @csrf
         @method('PUT')
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
                 <label for="nama_alat" class="label-input">Nama Alat</label>
                 <input type="text" id="nama_alat" name="nama_alat" value="{{ old('nama_alat', $alatCamping->nama_alat) }}" required class="kolom-input">
@@ -29,7 +29,7 @@
             </div>
         </div>
 
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
                 <label for="harga_per_hari" class="label-input">Harga Sewa / Hari (Rp)</label>
                 <input type="number" id="harga_per_hari" name="harga_per_hari" value="{{ old('harga_per_hari', (int) $alatCamping->harga_per_hari) }}" min="0" required class="kolom-input tabular-nums">
@@ -59,9 +59,9 @@
 
         <x-unggah-berkas nama="gambar" label="Ganti Foto Alat (Opsional)" :wajib="false" />
 
-        <div class="flex items-center justify-end gap-3 border-t border-zinc-200/80 pt-5">
-            <a href="{{ route('admin.alat.index') }}" class="tombol-garis">Batal</a>
-            <button type="submit" class="tombol-utama">Simpan Perubahan</button>
+        <div class="flex flex-col-reverse gap-3 border-t border-zinc-200/80 pt-5 sm:flex-row sm:items-center sm:justify-end">
+            <a href="{{ route('admin.alat.index') }}" class="tombol-garis w-full sm:w-auto">Batal</a>
+            <button type="submit" class="tombol-utama w-full sm:w-auto">Simpan Perubahan</button>
         </div>
     </form>
 </div>

@@ -42,28 +42,28 @@
 }">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-zinc-600">Verifikasi pesanan, serah terima alat, pelunasan DP, dan pengembalian di toko.</p>
-        <a href="{{ route('petugas.offline.create') }}" class="tombol-utama self-start sm:self-auto">
+        <a href="{{ route('petugas.offline.create') }}" class="tombol-utama w-full sm:w-auto">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
             Input Pesanan Offline
         </a>
     </div>
 
     {{-- Statistik antrean bersih --}}
-    <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         @foreach ($kartuStatistik as $kunciStatus => [$labelStatistik, $ikonStatistik])
             <a
                 href="{{ route('petugas.antrean', ['status' => $kunciStatus]) }}"
                 @class([
-                    'group rounded-xl border bg-white p-5 transition',
+                    'group min-w-0 rounded-xl border bg-white p-4 transition sm:p-5',
                     'border-[#14532D] ring-1 ring-[#14532D]' => $filterStatus === $kunciStatus,
                     'border-zinc-200 hover:border-zinc-300' => $filterStatus !== $kunciStatus,
                 ])
             >
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-zinc-500">{{ $labelStatistik }}</span>
-                    <x-ikon :nama="$ikonStatistik" kelas="h-4 w-4 text-zinc-400 group-hover:text-zinc-600" />
+                <div class="flex items-center justify-between gap-2">
+                    <span class="truncate text-xs font-medium text-zinc-500">{{ $labelStatistik }}</span>
+                    <x-ikon :nama="$ikonStatistik" kelas="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-zinc-600" />
                 </div>
-                <p class="mt-3 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">{{ $ringkasanAntrean[$kunciStatus] }}</p>
+                <p class="mt-3 text-xl font-semibold tracking-tight text-zinc-900 tabular-nums sm:text-2xl">{{ $ringkasanAntrean[$kunciStatus] }}</p>
             </a>
         @endforeach
     </div>
@@ -82,7 +82,7 @@
             @endif
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     <tr>
@@ -139,7 +139,7 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4"><x-lencana-status :status="$item->status_sewa" /></td>
-                            <td class="px-6 py-4 text-right">
+                            <td class="whitespace-nowrap px-6 py-4 text-right">
                                 <div class="inline-flex flex-col items-end gap-1">
                                     <div class="inline-flex items-center gap-2">
                                         @if ($dpBelumLunas)
@@ -236,9 +236,9 @@
                     <textarea id="antrean_settlement_note" name="settlement_note" x-model="catatanPelunasan" rows="2" class="kolom-input" placeholder="Contoh: Diterima tunai saat pengambilan alat di toko"></textarea>
                 </div>
 
-                <div class="flex justify-end gap-2 border-t border-zinc-200 pt-4">
-                    <button type="button" @click="modalPelunasan = false" class="tombol-garis">Batal</button>
-                    <button type="submit" class="tombol-utama">Simpan Pelunasan DP</button>
+                <div class="flex flex-col-reverse gap-2 border-t border-zinc-200 pt-4 sm:flex-row sm:justify-end">
+                    <button type="button" @click="modalPelunasan = false" class="tombol-garis w-full sm:w-auto">Batal</button>
+                    <button type="submit" class="tombol-utama w-full sm:w-auto">Simpan Pelunasan DP</button>
                 </div>
             </form>
         </div>

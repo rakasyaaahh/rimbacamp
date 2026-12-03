@@ -69,21 +69,21 @@
 }">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-zinc-600">Standar ketentuan ganti rugi kerusakan berbasis persentase dan pencatatan denda pelanggan.</p>
-        <button type="button" @click="bukaTambah()" class="tombol-utama self-start sm:self-auto">
+        <button type="button" @click="bukaTambah()" class="tombol-utama w-full sm:w-auto">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
             Tambah Denda
         </button>
     </div>
 
     {{-- Standar Ketentuan Persentase Denda Toko --}}
-    <div class="mt-6 rounded-xl border border-zinc-200 bg-white p-5">
+    <div class="mt-6 rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
         <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="text-sm font-semibold text-zinc-900">Standar Ketentuan Ganti Rugi & Denda Toko</h2>
                 <p class="text-xs text-zinc-500">Nilai taksiran ganti unit baru ditetapkan sebesar 10x tarif sewa harian alat yang disewa. Denda keterlambatan sebesar 100% tarif harian per hari.</p>
             </div>
         </div>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             @foreach ($skalaKerusakan as $persen => $detailSkala)
                 <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-3.5">
                     <span class="inline-block rounded-md bg-zinc-900 px-2 py-0.5 font-mono text-xs font-semibold text-white">{{ $persen }}%</span>
@@ -96,7 +96,7 @@
 
     {{-- Tabel Catatan Denda --}}
     <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-        <div class="overflow-x-auto">
+        <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     <tr>
@@ -184,7 +184,7 @@
                     </select>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="label-input">Jenis Denda</label>
                         <select name="jenis_denda" x-model="jenisDenda" @change="jenisDenda === 'kerusakan' ? terapkanPersen(persenKerusakan) : terapkanTerlambat()" required class="kolom-input">
@@ -210,7 +210,7 @@
 
                     <div x-show="jenisDenda === 'kerusakan'" class="mt-3">
                         <p class="mb-2 text-xs font-medium text-zinc-700">Hitung Otomatis Berdasarkan Persentase Kerusakan:</p>
-                        <div class="grid grid-cols-5 gap-1.5">
+                        <div class="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
                             @foreach ([10, 25, 50, 75, 100] as $pilihanPersen)
                                 <button type="button" @click="terapkanPersen({{ $pilihanPersen }})"
                                     :class="Number(persenKerusakan) === {{ $pilihanPersen }} ? 'border-[#14532D] bg-[#14532D] text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400'"
@@ -221,7 +221,7 @@
                         </div>
                     </div>
 
-                    <div x-show="jenisDenda === 'keterlambatan'" class="mt-3 flex items-center gap-3">
+                    <div x-show="jenisDenda === 'keterlambatan'" class="mt-3 flex flex-wrap items-center gap-3">
                         <span class="text-xs text-zinc-700">Jumlah Hari Terlambat:</span>
                         <input type="number" x-model.number="hariTerlambat" @input="terapkanTerlambat()" min="1" class="kolom-input w-20 bg-white py-1.5 text-center font-mono">
                         <span class="text-xs text-zinc-500">x <span x-text="formatRp(infoSewa.tarif_harian)"></span></span>
@@ -236,9 +236,9 @@
                     <label class="label-input">Keterangan</label>
                     <input type="text" name="keterangan" x-model="keterangan" required class="kolom-input" placeholder="Contoh: Kerusakan 25% sobek kecil atau telat 1 hari">
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" @click="modalTerbuka = false" class="tombol-garis">Batal</button>
-                    <button type="submit" class="tombol-utama" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Denda'"></button>
+                <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                    <button type="button" @click="modalTerbuka = false" class="tombol-garis w-full sm:w-auto">Batal</button>
+                    <button type="submit" class="tombol-utama w-full sm:w-auto" x-text="modeEdit ? 'Simpan Perubahan' : 'Simpan Denda'"></button>
                 </div>
             </form>
         </div>

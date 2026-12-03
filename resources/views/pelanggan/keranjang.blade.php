@@ -14,7 +14,7 @@
         <p class="mt-1 text-sm text-zinc-600">Anda dapat memilih beberapa perlengkapan dari berbagai kategori sekaligus dalam satu transaksi.</p>
     </div>
 
-    <a href="{{ route('beranda') }}#katalog" class="tombol-garis self-start sm:self-auto">
+    <a href="{{ route('beranda') }}#katalog" class="tombol-garis w-full sm:w-auto">
         <x-ikon nama="tambah" kelas="h-4 w-4" />
         Tambah Alat Lain
     </a>
@@ -42,7 +42,7 @@
 
                 <div class="border-b border-zinc-200/80 bg-[#F7F8F7] p-5">
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
-                        <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div class="grid flex-1 grid-cols-1 gap-3 md:grid-cols-2">
                             <div>
                                 <label for="keranjang_tanggal_sewa" class="label-input">Tanggal Ambil</label>
                                 <input
