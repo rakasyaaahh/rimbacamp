@@ -98,8 +98,8 @@ class OfflineRentalController extends Controller
             'dp_amount' => ['nullable', 'integer', 'min:1'],
             'status_awal' => ['required', Rule::in(['sedang_disewa', 'siap_diambil'])],
             'ktp_physical_match' => ['nullable', 'boolean'],
-            'foto_ktp_jaminan' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'bukti_bayar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto_ktp_jaminan' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
+            'bukti_bayar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
         ], [
             'user_id.required_if' => 'Silakan pilih pelanggan terdaftar.',
             'nama_lengkap.required_if' => 'Nama lengkap penyewa wajib diisi.',

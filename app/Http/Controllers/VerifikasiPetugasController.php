@@ -120,7 +120,7 @@ class VerifikasiPetugasController extends Controller
 
         $dataValid = $request->validate([
             'settlement_method' => ['required', 'string', 'max:100'],
-            'settlement_proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'settlement_proof' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
             'settlement_note' => ['nullable', 'string', 'max:500'],
         ], [
             'settlement_method.required' => 'Metode pelunasan wajib dipilih.',

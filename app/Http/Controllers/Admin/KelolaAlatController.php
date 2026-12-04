@@ -43,7 +43,7 @@ class KelolaAlatController extends Controller
             'kelengkapan_standar' => ['required', 'string'],
             'harga_per_hari' => ['required', 'numeric', 'min:0'],
             'stok_total' => ['required', 'integer', 'min:0'],
-            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
         ]);
 
         if ($request->hasFile('gambar')) {
@@ -73,7 +73,7 @@ class KelolaAlatController extends Controller
             'kelengkapan_standar' => ['required', 'string'],
             'harga_per_hari' => ['required', 'numeric', 'min:0'],
             'stok_total' => ['required', 'integer', 'min:0'],
-            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
         ]);
 
         if ($request->hasFile('gambar')) {

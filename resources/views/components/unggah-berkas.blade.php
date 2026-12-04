@@ -13,7 +13,7 @@
             <x-ikon nama="unggah" kelas="h-4 w-4" />
         </span>
         <span data-pratinjau-nama class="text-sm font-medium text-zinc-700">Klik untuk memilih gambar</span>
-        <span class="text-xs text-zinc-500">JPG, PNG, atau WEBP, maksimal 2 MB</span>
+        <span class="text-xs text-zinc-500">JPG, PNG, atau WEBP, maksimal 15 MB (otomatis dikompresi)</span>
         <input type="file" name="{{ $nama }}" accept="image/png,image/jpeg,image/webp" @required($wajib) class="sr-only" data-pratinjau>
     </label>
     @if ($keterangan)

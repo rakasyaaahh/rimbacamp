@@ -11,10 +11,14 @@ use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\AutentikasiController;
 use App\Http\Controllers\KatalogPublikController;
 use App\Http\Controllers\KeranjangController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\OfflineRentalController;
 use App\Http\Controllers\PenyewaanPelangganController;
 use App\Http\Controllers\VerifikasiPetugasController;
 use Illuminate\Support\Facades\Route;
+
+// Route Streaming Gambar Base64 dari Database (hindari payload besar di HTML/response function)
+Route::get('/media/{model}/{id}/{field}', [MediaController::class, 'stream'])->name('media.stream');
 
 // Route Halaman Publik & Simulasi Ketersediaan
 Route::get('/', [KatalogPublikController::class, 'beranda'])->name('beranda');

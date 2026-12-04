@@ -172,21 +172,21 @@ class Penyewaan extends Model
         return (int) round((float) $this->jumlah_dibayar);
     }
 
-    // URL bukti bayar awal (mendukung Base64 Data URI & fallback storage lokal)
+    // URL bukti bayar awal yang di-stream lewat route /media (Base64 tidak masuk HTML)
     public function getBuktiBayarUrlAttribute(): ?string
     {
-        return MediaHelper::url($this->bukti_bayar);
+        return MediaHelper::streamUrl($this, 'penyewaan', 'bukti_bayar');
     }
 
-    // URL foto KTP jaminan (mendukung Base64 Data URI & fallback storage lokal)
+    // URL foto KTP jaminan yang di-stream lewat route /media (Base64 tidak masuk HTML)
     public function getFotoKtpUrlAttribute(): ?string
     {
-        return MediaHelper::url($this->foto_ktp_jaminan);
+        return MediaHelper::streamUrl($this, 'penyewaan', 'foto_ktp_jaminan');
     }
 
-    // URL bukti pelunasan DP (mendukung Base64 Data URI & fallback storage lokal)
+    // URL bukti pelunasan DP yang di-stream lewat route /media (Base64 tidak masuk HTML)
     public function getSettlementProofUrlAttribute(): ?string
     {
-        return MediaHelper::url($this->settlement_proof);
+        return MediaHelper::streamUrl($this, 'penyewaan', 'settlement_proof');
     }
 }

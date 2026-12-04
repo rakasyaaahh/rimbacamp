@@ -31,10 +31,10 @@ class PaketSewa extends Model
         return $this->hasMany(DetailPenyewaan::class, 'paket_id');
     }
 
-    // URL gambar paket yang kompatibel dengan Base64 Data URI dan fallback storage lokal
+    // URL gambar paket yang di-stream lewat route /media (Base64 tidak masuk HTML)
     public function getGambarUrlAttribute(): ?string
     {
-        return MediaHelper::url($this->gambar);
+        return MediaHelper::streamUrl($this, 'paket_sewa', 'gambar');
     }
 }
 

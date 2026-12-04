@@ -73,7 +73,7 @@ class PaymentMethodController extends Controller
             'type' => ['required', Rule::in(['qris', 'ewallet', 'bank_transfer', 'cash'])],
             'account_number' => ['nullable', 'required_if:type,bank_transfer,ewallet', 'string', 'max:100'],
             'account_name' => ['nullable', 'string', 'max:150'],
-            'qris_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'qris_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
             'instructions' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['nullable', 'boolean'],
         ], [
@@ -81,7 +81,7 @@ class PaymentMethodController extends Controller
             'type.required' => 'Tipe metode pembayaran wajib dipilih.',
             'account_number.required_if' => 'Nomor rekening atau nomor e-wallet wajib diisi untuk tipe transfer atau e-wallet.',
             'qris_image.image' => 'File QRIS harus berupa gambar (JPG, PNG, atau WEBP).',
-            'qris_image.max' => 'Ukuran gambar QRIS maksimal 2 MB.',
+            'qris_image.max' => 'Ukuran gambar QRIS maksimal 15 MB.',
         ]);
     }
 

@@ -228,7 +228,7 @@
                 <div>
                     <label for="antrean_settlement_proof" class="label-input">Unggah Bukti Pelunasan</label>
                     <input type="file" id="antrean_settlement_proof" name="settlement_proof" accept="image/png,image/jpeg,image/webp" required class="kolom-input py-2 text-xs">
-                    <p class="mt-1 text-xs text-zinc-500">JPG, PNG, atau WEBP maksimal 2 MB (foto kwitansi/nota bila tunai atau screenshot transfer/QRIS).</p>
+                    <p class="mt-1 text-xs text-zinc-500">JPG, PNG, atau WEBP maksimal 15 MB (otomatis dikompresi) (foto kwitansi/nota bila tunai atau screenshot transfer/QRIS).</p>
                 </div>
 
                 <div>

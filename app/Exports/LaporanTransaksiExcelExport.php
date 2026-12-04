@@ -6,7 +6,6 @@ use App\Models\Penyewaan;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
-use PhpOffice\PhpSpreadsheet\Settings;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -39,9 +38,10 @@ class LaporanTransaksiExcelExport
     ) {}
 
     // Bangun workbook Excel lengkap dengan dua sheet terformat rapi
+    // Catatan: PhpSpreadsheet 5 menulis file sementara ke sys_get_temp_dir() (/tmp di
+    // Vercel) dan hasil akhir di-stream lewat php://output, jadi tidak ada tulis ke folder proyek.
     public function buatSpreadsheet(): Spreadsheet
     {
-        Settings::setTempDir(sys_get_temp_dir());
         $spreadsheet = new Spreadsheet;
         $spreadsheet->getProperties()
             ->setCreator('RimbaCamp')

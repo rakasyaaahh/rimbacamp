@@ -50,9 +50,9 @@ class PaymentMethod extends Model
         return self::LABEL_TIPE[$this->type] ?? $this->type;
     }
 
-    // URL gambar QRIS yang kompatibel dengan Base64 Data URI dan fallback storage lokal
+    // URL gambar QRIS yang di-stream lewat route /media (Base64 tidak masuk HTML)
     public function getQrisUrlAttribute(): ?string
     {
-        return MediaHelper::url($this->qris_image);
+        return MediaHelper::streamUrl($this, 'payment_methods', 'qris_image');
     }
 }

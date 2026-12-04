@@ -39,5 +39,6 @@
             </div>
         </main>
     </div>
+    @include('partials.kompres-gambar')
 </body>
 </html>

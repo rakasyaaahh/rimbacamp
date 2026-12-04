@@ -87,7 +87,7 @@ class KelolaPaketController extends Controller
             'nama_paket' => ['required', 'string', 'max:150'],
             'deskripsi' => ['required', 'string'],
             'harga_paket' => ['required', 'numeric', 'min:0'],
-            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
             'item_alat' => ['required', 'array', 'min:1'],
             'item_alat.*.alat_id' => ['required', 'exists:alat_camping,id'],
             'item_alat.*.jumlah_dalam_paket' => ['required', 'integer', 'min:1'],

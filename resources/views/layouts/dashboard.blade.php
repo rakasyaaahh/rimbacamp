@@ -191,6 +191,7 @@
             document.getElementById('latar-sidebar').classList.toggle('hidden');
         }
     </script>
+    @include('partials.kompres-gambar')
     @stack('skrip')
 </body>
 </html>

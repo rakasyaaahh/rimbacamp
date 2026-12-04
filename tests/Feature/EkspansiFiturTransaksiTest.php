@@ -116,7 +116,7 @@ class EkspansiFiturTransaksiTest extends TestCase
         $this->assertTrue($metodeBaru->is_active);
         $this->assertNotNull($metodeBaru->qris_image);
         $this->assertStringStartsWith('data:image/', $metodeBaru->qris_image);
-        $this->assertSame($metodeBaru->qris_image, $metodeBaru->qris_url);
+        $this->assertStringContainsString('/media/payment_methods/'.$metodeBaru->id.'/qris_image', $metodeBaru->qris_url);
 
         $this->actingAs($this->admin)
             ->patch(route('admin.metode-pembayaran.toggle', $metodeBaru))

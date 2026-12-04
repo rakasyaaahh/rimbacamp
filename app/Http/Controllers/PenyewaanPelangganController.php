@@ -238,8 +238,8 @@ class PenyewaanPelangganController extends Controller
                 'digits:16',
                 Rule::unique('users', 'nik')->ignore($pengguna->id),
             ],
-            'bukti_bayar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'foto_ktp_jaminan' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'bukti_bayar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
+            'foto_ktp_jaminan' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
             'setuju_ketentuan' => ['required_without:setuju_ambil_di_toko', 'accepted'],
         ], [
             'payment_method_id.required' => 'Silakan pilih metode pembayaran.',

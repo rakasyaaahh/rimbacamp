@@ -55,10 +55,10 @@ class AlatCamping extends Model
         return max(0, $this->stok_total - (int) $terpakai);
     }
 
-    // URL gambar alat yang kompatibel dengan Base64 Data URI dan fallback storage lokal
+    // URL gambar alat yang di-stream lewat route /media (Base64 tidak masuk HTML)
     public function getGambarUrlAttribute(): ?string
     {
-        return MediaHelper::url($this->gambar);
+        return MediaHelper::streamUrl($this, 'alat_camping', 'gambar');
     }
 }
 

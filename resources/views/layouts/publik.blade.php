@@ -321,6 +321,7 @@
         </div>
     </nav>
 
+    @include('partials.kompres-gambar')
     @stack('skrip')
 </body>
 </html>

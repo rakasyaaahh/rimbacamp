@@ -208,7 +208,7 @@
                             </div>
                         </template>
                         <input type="file" id="pm_qris_image" name="qris_image" accept="image/png,image/jpeg,image/webp" class="kolom-input py-2 text-xs">
-                        <p class="mt-1 text-xs text-zinc-500">Format JPG, PNG, atau WEBP maksimal 2 MB.</p>
+                        <p class="mt-1 text-xs text-zinc-500">Format JPG, PNG, atau WEBP maksimal 15 MB (otomatis dikompresi).</p>
                     </div>
                 </div>
 
