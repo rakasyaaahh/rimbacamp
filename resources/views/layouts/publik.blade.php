@@ -237,7 +237,7 @@
     @endif
 
     {{-- Footer kontak & informasi toko --}}
-    <footer id="kontak" class="border-t border-zinc-200 bg-white pb-20 md:pb-0">
+    <footer id="kontak" class="border-t border-zinc-200 bg-white pb-24 md:pb-0">
         <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="lg:col-span-2">
@@ -273,7 +273,7 @@
     </footer>
 
     {{-- Navigasi cepat mobile Android (Bottom Bar) --}}
-    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur-md md:hidden" aria-label="Navigasi Mobile">
+    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] backdrop-blur-md md:hidden" aria-label="Navigasi Mobile">
         <div class="grid grid-cols-3">
             <a href="{{ route('beranda') }}#katalog" @class([
                 'flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition',

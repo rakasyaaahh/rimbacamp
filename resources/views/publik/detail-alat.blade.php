@@ -58,9 +58,27 @@
 
     {{-- Simulasi ketersediaan --}}
     <div class="lg:col-span-5" x-data="{
+        hariIni: '{{ now()->toDateString() }}',
         tglSewa: '{{ request('tanggal_sewa', $tanggalSewaDefault ?? now()->toDateString()) }}',
         tglKembali: '{{ request('tanggal_kembali', $tanggalKembaliDefault ?? now()->addDay()->toDateString()) }}',
-        qty: {{ max(1, (int) request('jumlah', 1)) }}
+        qty: {{ max(1, (int) request('jumlah', 1)) }},
+        tambahSatuHari(tanggalStr) {
+            const dasar = (!tanggalStr || tanggalStr < this.hariIni) ? this.hariIni : tanggalStr;
+            const [tahun, bulan, hari] = dasar.split('-').map(Number);
+            const tanggal = new Date(Date.UTC(tahun, bulan - 1, hari + 1));
+            return tanggal.toISOString().slice(0, 10);
+        },
+        minKembali() {
+            return this.tambahSatuHari(this.tglSewa);
+        },
+        sesuaikanTanggal() {
+            if (!this.tglSewa || this.tglSewa < this.hariIni) {
+                this.tglSewa = this.hariIni;
+            }
+            if (!this.tglKembali || this.tglKembali <= this.tglSewa) {
+                this.tglKembali = this.minKembali();
+            }
+        }
     }">
         <div class="kartu p-4 sm:p-6 lg:sticky lg:top-24">
             <h2 class="text-lg font-semibold tracking-tight text-zinc-900">Cek Ketersediaan</h2>
@@ -70,11 +88,11 @@
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                         <label for="tanggal_sewa" class="label-input">Tgl Ambil</label>
-                        <input type="date" id="tanggal_sewa" name="tanggal_sewa" x-model="tglSewa" min="{{ now()->toDateString() }}" required class="kolom-input tabular-nums">
+                        <input type="date" id="tanggal_sewa" name="tanggal_sewa" x-model="tglSewa" min="{{ now()->toDateString() }}" @change="sesuaikanTanggal()" required class="kolom-input tabular-nums">
                     </div>
                     <div>
                         <label for="tanggal_kembali" class="label-input">Tgl Kembali</label>
-                        <input type="date" id="tanggal_kembali" name="tanggal_kembali" x-model="tglKembali" min="{{ now()->addDay()->toDateString() }}" required class="kolom-input tabular-nums">
+                        <input type="date" id="tanggal_kembali" name="tanggal_kembali" x-model="tglKembali" :min="minKembali()" @change="sesuaikanTanggal()" required class="kolom-input tabular-nums">
                     </div>
                 </div>
                 <div>

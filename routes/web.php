@@ -89,6 +89,7 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
     Route::delete('/pengguna/{user}', [KelolaPenggunaController::class, 'hapus'])->name('pengguna.destroy');
 
     Route::get('/laporan', [LaporanTransaksiController::class, 'indeks'])->name('laporan.index');
+    Route::get('/laporan/export', [LaporanTransaksiController::class, 'eksporExcel'])->name('laporan.export');
     Route::patch('/laporan/{penyewaan}/status', [LaporanTransaksiController::class, 'perbaruiStatus'])->name('laporan.status');
     Route::delete('/laporan/{penyewaan}', [LaporanTransaksiController::class, 'hapus'])->name('laporan.destroy');
 });

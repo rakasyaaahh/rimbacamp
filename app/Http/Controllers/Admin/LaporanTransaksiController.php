@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\LaporanTransaksiExcelExport;
 use App\Http\Controllers\Controller;
 use App\Models\Penyewaan;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanTransaksiController extends Controller
 {
@@ -18,12 +21,7 @@ class LaporanTransaksiController extends Controller
         $tanggalAkhir = $request->query('tanggal_akhir');
         $statusSewa = $request->query('status_sewa');
 
-        $daftarTransaksi = Penyewaan::with(['pelanggan', 'detailPenyewaan.alat'])
-            ->when($tanggalMulai, fn ($q) => $q->whereDate('tanggal_sewa', '>=', $tanggalMulai))
-            ->when($tanggalAkhir, fn ($q) => $q->whereDate('tanggal_sewa', '<=', $tanggalAkhir))
-            ->when($statusSewa, fn ($q) => $q->where('status_sewa', $statusSewa))
-            ->latest()
-            ->get();
+        $daftarTransaksi = $this->queryLaporan($tanggalMulai, $tanggalAkhir, $statusSewa)->get();
 
         $totalTransaksi = $daftarTransaksi->count();
         $transaksiSelesai = $daftarTransaksi->where('status_sewa', 'selesai')->count();
@@ -40,6 +38,39 @@ class LaporanTransaksiController extends Controller
             'tanggalAkhir',
             'statusSewa'
         ));
+    }
+
+    // Ekspor rekap laporan transaksi penyewaan ke file Excel (.xlsx) terformat rapi
+    public function eksporExcel(Request $request): StreamedResponse
+    {
+        $tanggalMulai = $request->query('tanggal_mulai');
+        $tanggalAkhir = $request->query('tanggal_akhir');
+        $statusSewa = $request->query('status_sewa');
+
+        $daftarTransaksi = $this->queryLaporan($tanggalMulai, $tanggalAkhir, $statusSewa)->get();
+        $eksportir = new LaporanTransaksiExcelExport($daftarTransaksi, [
+            'tanggal_mulai' => $tanggalMulai,
+            'tanggal_akhir' => $tanggalAkhir,
+            'status_sewa' => $statusSewa,
+        ]);
+
+        $namaFile = 'Laporan-Transaksi-RimbaCamp-'.now()->format('Ymd-His').'.xlsx';
+
+        return response()->streamDownload(function () use ($eksportir): void {
+            $eksportir->tulisKeOutput();
+        }, $namaFile, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    private function queryLaporan(?string $tanggalMulai, ?string $tanggalAkhir, ?string $statusSewa): Builder
+    {
+        return Penyewaan::with(['pelanggan', 'detailPenyewaan.alat.kategori', 'paymentMethod'])
+            ->when($tanggalMulai, fn ($q) => $q->whereDate('tanggal_sewa', '>=', $tanggalMulai))
+            ->when($tanggalAkhir, fn ($q) => $q->whereDate('tanggal_sewa', '<=', $tanggalAkhir))
+            ->when($statusSewa, fn ($q) => $q->where('status_sewa', $statusSewa))
+            ->latest();
     }
 
     // Perbarui status transaksi dari halaman laporan dengan validasi pelunasan DP & denda
