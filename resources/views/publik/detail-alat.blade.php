@@ -4,29 +4,29 @@
 
 @section('konten')
 {{-- Breadcrumb --}}
-<nav class="mb-6 flex items-center gap-2 text-xs font-medium text-zinc-500">
+<nav class="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-zinc-500 sm:mb-6">
     <a href="{{ route('beranda') }}" class="transition hover:text-zinc-900">Katalog</a>
     <span>/</span>
     <a href="{{ route('beranda', ['kategori_id' => $alatCamping->kategori_id]) }}#katalog" class="transition hover:text-zinc-900">{{ $alatCamping->kategori->nama_kategori }}</a>
     <span>/</span>
-    <span class="truncate text-zinc-900">{{ $alatCamping->nama_alat }}</span>
+    <span class="min-w-0 truncate text-zinc-900">{{ $alatCamping->nama_alat }}</span>
 </nav>
 
-<div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+<div class="grid gap-6 lg:grid-cols-12 lg:gap-8">
     {{-- Informasi alat --}}
-    <div class="min-w-0 space-y-6 lg:col-span-7">
+    <div class="space-y-6 lg:col-span-7">
         <x-gambar-alat :alat="$alatCamping" kelas="aspect-[16/10]" class="rounded-xl border border-zinc-200/80">
-            <div class="absolute left-4 top-4">
+            <div class="absolute left-3 top-3 sm:left-4 sm:top-4">
                 <x-ketersediaan :sisa="$sisaHariIni" />
             </div>
         </x-gambar-alat>
 
-        <div class="kartu p-6 sm:p-8">
+        <div class="kartu p-4 sm:p-8">
             <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">{{ $alatCamping->kategori->nama_kategori }}</p>
             <h1 class="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">{{ $alatCamping->nama_alat }}</h1>
             <p class="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base">{{ $alatCamping->deskripsi }}</p>
 
-            <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
                     <p class="text-xs text-zinc-500">Tarif harian</p>
                     <p class="mt-1 text-base font-semibold text-zinc-900 tabular-nums">@rupiah($alatCamping->harga_per_hari)</p>
@@ -35,7 +35,7 @@
                     <p class="text-xs text-zinc-500">Total unit</p>
                     <p class="mt-1 text-base font-semibold text-zinc-900 tabular-nums">{{ $alatCamping->stok_total }} unit</p>
                 </div>
-                <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
+                <div class="col-span-2 rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4 sm:col-span-1">
                     <p class="text-xs text-zinc-500">Sisa hari ini</p>
                     <p class="mt-1 text-base font-semibold text-zinc-900 tabular-nums">{{ $sisaHariIni }} unit</p>
                 </div>
@@ -62,12 +62,12 @@
         tglKembali: '{{ request('tanggal_kembali', $tanggalKembaliDefault ?? now()->addDay()->toDateString()) }}',
         qty: {{ max(1, (int) request('jumlah', 1)) }}
     }">
-        <div class="kartu p-6 lg:sticky lg:top-24">
+        <div class="kartu p-4 sm:p-6 lg:sticky lg:top-24">
             <h2 class="text-lg font-semibold tracking-tight text-zinc-900">Cek Ketersediaan</h2>
             <p class="mt-1 text-sm text-zinc-500">Pilih tanggal dan jumlah unit untuk melihat stok dan estimasi biaya.</p>
 
-            <form action="{{ route('alat.detail', $alatCamping) }}" method="GET" class="mt-6 space-y-4">
-                <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <form action="{{ route('alat.detail', $alatCamping) }}" method="GET" class="mt-5 space-y-4 sm:mt-6">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                         <label for="tanggal_sewa" class="label-input">Tgl Ambil</label>
                         <input type="date" id="tanggal_sewa" name="tanggal_sewa" x-model="tglSewa" min="{{ now()->toDateString() }}" required class="kolom-input tabular-nums">

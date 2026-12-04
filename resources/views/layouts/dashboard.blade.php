@@ -120,10 +120,10 @@
     </aside>
 
     {{-- Area konten utama --}}
-    <div class="min-w-0 lg:pl-64">
+    <div class="lg:pl-64">
         {{-- Topbar tunggal tanpa duplikasi judul di body --}}
-        <header class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-sm sm:gap-4 sm:px-6 lg:px-8">
-            <button type="button" class="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 lg:hidden" onclick="alihkanSidebar()" aria-label="Buka menu">
+        <header class="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-sm sm:px-8">
+            <button type="button" class="-ml-1 rounded-lg p-1.5 text-zinc-600 hover:bg-zinc-100 lg:hidden" onclick="alihkanSidebar()" aria-label="Buka menu">
                 <x-ikon nama="menu" kelas="h-5 w-5" />
             </button>
 
@@ -133,31 +133,63 @@
                 <h1 class="truncate font-semibold tracking-tight text-zinc-900">@yield('judul')</h1>
             </div>
 
-            <div class="flex shrink-0 items-center gap-3 sm:gap-4">
+            <div class="flex items-center gap-4">
                 <span class="hidden text-xs text-zinc-500 tabular-nums md:inline">{{ $tanggalHariIni }}</span>
-                <a href="{{ route('beranda') }}" class="tombol-garis px-2.5 py-1.5 text-xs sm:px-3">
+                <a href="{{ route('beranda') }}" class="tombol-garis hidden px-3 py-1.5 text-xs sm:inline-flex">
                     <x-ikon nama="katalog" kelas="h-3.5 w-3.5" />
-                    <span class="hidden sm:inline">Lihat Katalog</span>
+                    Lihat Katalog
                 </a>
             </div>
         </header>
 
-        <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main @class([
+            'mx-auto max-w-6xl px-3.5 py-5 sm:px-8 sm:py-8',
+            'pb-24 lg:pb-8' => ! $adalahPetugas,
+        ])>
             <x-notifikasi />
             @yield('konten')
         </main>
     </div>
+
+    @if (! $adalahPetugas)
+        @php
+            $jumlahUnitKeranjangDashboard = \App\Http\Controllers\KeranjangController::totalUnit();
+        @endphp
+        {{-- Navigasi cepat pelanggan untuk mobile Android --}}
+        <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 backdrop-blur-md lg:hidden" aria-label="Navigasi Pelanggan Mobile">
+            <div class="grid grid-cols-3">
+                <a href="{{ route('beranda') }}#katalog" class="flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium text-zinc-500 transition hover:text-[#14532D]">
+                    <x-ikon nama="katalog" kelas="h-5 w-5" />
+                    <span>Katalog</span>
+                </a>
+                <a href="{{ route('keranjang.index') }}" class="relative flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium text-zinc-500 transition hover:text-[#14532D]">
+                    <span class="relative">
+                        <x-ikon nama="keranjang" kelas="h-5 w-5" />
+                        @if ($jumlahUnitKeranjangDashboard > 0)
+                            <span class="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#14532D] px-1 text-[10px] font-semibold text-white tabular-nums">
+                                {{ $jumlahUnitKeranjangDashboard }}
+                            </span>
+                        @endif
+                    </span>
+                    <span>Keranjang</span>
+                </a>
+                <a href="{{ route('pelanggan.sewa-saya') }}" @class([
+                    'flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition',
+                    'text-[#14532D]' => request()->routeIs('pelanggan.sewa-saya'),
+                    'text-zinc-500' => ! request()->routeIs('pelanggan.sewa-saya'),
+                ])>
+                    <x-ikon nama="daftar" kelas="h-5 w-5" />
+                    <span>Sewa Saya</span>
+                </a>
+            </div>
+        </nav>
+    @endif
 
     <script>
         function alihkanSidebar() {
             document.getElementById('sidebar').classList.toggle('-translate-x-full');
             document.getElementById('latar-sidebar').classList.toggle('hidden');
         }
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !document.getElementById('latar-sidebar').classList.contains('hidden')) {
-                alihkanSidebar();
-            }
-        });
     </script>
     @stack('skrip')
 </body>

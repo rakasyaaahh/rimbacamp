@@ -11,8 +11,9 @@
     $dataWilayah = $nikValid ? $dataApiNik['data'] : [];
     $nilaiTaksiranUnit = \App\Models\Denda::hitungNilaiUnit($penyewaan);
     $tarifHarianTransaksi = \App\Models\Denda::hitungTarifHarian($penyewaan);
-    $hariTerlambat = \Carbon\Carbon::today()->gt($penyewaan->tanggal_kembali)
-        ? $penyewaan->tanggal_kembali->diffInDays(\Carbon\Carbon::today())
+    $tanggalKembali = \Carbon\Carbon::parse($penyewaan->tanggal_kembali);
+    $hariTerlambat = \Carbon\Carbon::today()->gt($tanggalKembali)
+        ? (int) $tanggalKembali->diffInDays(\Carbon\Carbon::today())
         : 0;
     $dendaTerlambatOtomatis = $hariTerlambat * $tarifHarianTransaksi;
     $metodeDefaultPelunasan = $daftarMetodePelunasan->firstWhere('type', 'cash')?->name

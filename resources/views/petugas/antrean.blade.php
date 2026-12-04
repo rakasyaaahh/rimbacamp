@@ -72,7 +72,7 @@
     <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
         <div class="flex flex-col gap-3 border-b border-zinc-200 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <h2 class="text-sm font-semibold text-zinc-900">
-                {{ $filterStatus ? \App\Models\Penyewaan::LABEL_STATUS[$filterStatus] ?? 'Pesanan' : 'Semua Antrean Aktif' }}
+                {{ is_string($filterStatus) && $filterStatus !== '' ? (\App\Models\Penyewaan::LABEL_STATUS[$filterStatus] ?? 'Pesanan') : 'Semua Antrean Aktif' }}
             </h2>
             @if ($filterStatus)
                 <a href="{{ route('petugas.antrean') }}" class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900">

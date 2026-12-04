@@ -10,17 +10,15 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
     }
 
+    // Direktif Blade format rupiah dan skema HTTPS saat lewat proxy ngrok
     public function boot(): void
     {
-        if ($this->app->environment('production')) {
+        if (request()->header('X-Forwarded-Proto') === 'https' || request()->isSecure()) {
             URL::forceScheme('https');
         }
 
-        Blade::directive('rupiah', function ($expression) {
-            return "<?php echo 'Rp ' . number_format((float) ($expression), 0, ',', '.'); ?>";
-        });
+        Blade::directive('rupiah', fn (string $nilai) => "<?php echo 'Rp '.number_format((float) ($nilai), 0, ',', '.'); ?>");
     }
 }

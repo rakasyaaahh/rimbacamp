@@ -20,7 +20,8 @@ class VerifikasiPetugasController extends Controller
     // Tampilkan daftar antrean pesanan untuk petugas dan admin
     public function daftarAntrean(Request $request): View
     {
-        $filterStatus = $request->query('status');
+        $statusQuery = $request->query('status');
+        $filterStatus = is_string($statusQuery) && $statusQuery !== '' ? $statusQuery : null;
 
         $daftarAntrean = Penyewaan::with(['pelanggan', 'detailPenyewaan.alat.kategori', 'paymentMethod', 'settledBy'])
             ->when(
@@ -171,8 +172,9 @@ class VerifikasiPetugasController extends Controller
         ]);
 
         $hariIni = Carbon::today();
+        $tanggalKembali = Carbon::parse($penyewaan->tanggal_kembali);
         $persenKerusakan = (int) ($dataValid['persen_kerusakan'] ?? 0);
-        $adaTerlambat = $hariIni->gt($penyewaan->tanggal_kembali);
+        $adaTerlambat = $hariIni->gt($tanggalKembali);
         $adaDendaTersimpanBelumLunas = $penyewaan->denda()->where('status_bayar', 'belum_lunas')->exists();
         $adaDenda = $persenKerusakan > 0 || $adaTerlambat || $adaDendaTersimpanBelumLunas;
 
@@ -182,7 +184,7 @@ class VerifikasiPetugasController extends Controller
 
         $catatanKondisi = $dataValid['catatan_kondisi'] ?: 'Lengkap dan kondisi baik';
 
-        DB::transaction(function () use ($penyewaan, $hariIni, $persenKerusakan, $adaTerlambat, $adaDendaTersimpanBelumLunas, $catatanKondisi) {
+        DB::transaction(function () use ($penyewaan, $hariIni, $tanggalKembali, $persenKerusakan, $adaTerlambat, $adaDendaTersimpanBelumLunas, $catatanKondisi) {
             $penyewaan->load('detailPenyewaan');
 
             $penyewaan->update([
@@ -212,7 +214,7 @@ class VerifikasiPetugasController extends Controller
             }
 
             if ($adaTerlambat) {
-                $hariTerlambat = $penyewaan->tanggal_kembali->diffInDays($hariIni);
+                $hariTerlambat = (int) $tanggalKembali->diffInDays($hariIni);
                 $nominalTerlambat = $hariTerlambat * Denda::hitungTarifHarian($penyewaan);
                 Denda::create([
                     'penyewaan_id' => $penyewaan->id,

@@ -230,14 +230,14 @@
             @yield('konten_penuh')
         </main>
     @else
-        <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
             <x-notifikasi />
             @yield('konten')
         </main>
     @endif
 
     {{-- Footer kontak & informasi toko --}}
-    <footer id="kontak" class="border-t border-zinc-200 bg-white">
+    <footer id="kontak" class="border-t border-zinc-200 bg-white pb-20 md:pb-0">
         <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="lg:col-span-2">
@@ -271,6 +271,55 @@
             </div>
         </div>
     </footer>
+
+    {{-- Navigasi cepat mobile Android (Bottom Bar) --}}
+    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur-md md:hidden" aria-label="Navigasi Mobile">
+        <div class="grid grid-cols-3">
+            <a href="{{ route('beranda') }}#katalog" @class([
+                'flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition',
+                'text-[#14532D]' => request()->routeIs('beranda') || request()->routeIs('alat.detail'),
+                'text-zinc-500' => ! (request()->routeIs('beranda') || request()->routeIs('alat.detail')),
+            ])>
+                <x-ikon nama="katalog" kelas="h-5 w-5" />
+                <span>Katalog</span>
+            </a>
+
+            <a href="{{ $tujuanKeranjang }}" @class([
+                'relative flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition',
+                'text-[#14532D]' => request()->routeIs('keranjang.*'),
+                'text-zinc-500' => ! request()->routeIs('keranjang.*'),
+            ])>
+                <span class="relative">
+                    <x-ikon nama="keranjang" kelas="h-5 w-5" />
+                    @if ($jumlahKeranjang > 0)
+                        <span class="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#14532D] px-1 text-[10px] font-semibold text-white tabular-nums">
+                            {{ $jumlahKeranjang }}
+                        </span>
+                    @endif
+                </span>
+                <span>{{ $penggunaAktif && $penggunaAktif->peran !== 'pelanggan' ? 'Panel' : 'Keranjang' }}</span>
+            </a>
+
+            @auth
+                @php
+                    $tujuanAkunMobile = match ($penggunaAktif->peran) {
+                        'admin' => route('admin.dashboard'),
+                        'petugas' => route('petugas.antrean'),
+                        default => route('pelanggan.sewa-saya'),
+                    };
+                @endphp
+                <a href="{{ $tujuanAkunMobile }}" class="flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium text-zinc-500 transition hover:text-[#14532D]">
+                    <x-ikon nama="daftar" kelas="h-5 w-5" />
+                    <span>{{ $penggunaAktif->peran === 'pelanggan' ? 'Sewa Saya' : 'Dashboard' }}</span>
+                </a>
+            @else
+                <a href="{{ route('login') }}" class="flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium text-zinc-500 transition hover:text-[#14532D]">
+                    <x-ikon nama="pengguna" kelas="h-5 w-5" />
+                    <span>Masuk</span>
+                </a>
+            @endauth
+        </div>
+    </nav>
 
     @stack('skrip')
 </body>
