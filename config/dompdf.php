@@ -1,16 +1,21 @@
 <?php
 
+$dompdfTempDir = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'dompdf';
+if (! is_dir($dompdfTempDir)) {
+    @mkdir($dompdfTempDir, 0775, true);
+}
+
 return [
     'show_warnings' => false,
     'public_path' => null,
     'convert_entities' => true,
 
     'options' => [
-        // Gunakan direktori sementara sistem agar aman di localhost maupun lingkungan serverless (read-only filesystem)
-        'font_dir' => sys_get_temp_dir(),
-        'font_cache' => sys_get_temp_dir(),
-        'temp_dir' => sys_get_temp_dir(),
-        'chroot' => realpath(base_path()),
+        // Arahkan temp, fontDir, dan fontCache ke /tmp/dompdf agar aman di Vercel read-only filesystem
+        'font_dir' => $dompdfTempDir,
+        'font_cache' => $dompdfTempDir,
+        'temp_dir' => $dompdfTempDir,
+        'chroot' => realpath(base_path()) ?: base_path(),
 
         'allowed_protocols' => [
             'data://' => ['rules' => []],
@@ -26,7 +31,7 @@ return [
         'default_media_type' => 'print',
         'default_paper_size' => 'a4',
         'default_paper_orientation' => 'landscape',
-        'default_font' => 'DejaVu Sans',
+        'default_font' => 'sans-serif',
         'dpi' => 96,
 
         // Aktifkan PHP inline untuk penomoran halaman otomatis (Halaman X dari Y) pada template internal

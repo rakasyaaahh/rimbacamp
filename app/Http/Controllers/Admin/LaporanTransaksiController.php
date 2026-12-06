@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -67,56 +68,88 @@ class LaporanTransaksiController extends Controller
     }
 
     // Cetak laporan transaksi penyewaan dalam bentuk dokumen PDF A4 Landscape siap cetak
-    public function eksporPdf(Request $request): Response
+    public function eksporPdf(Request $request): Response|RedirectResponse
     {
         [$tanggalMulai, $tanggalAkhir, $statusSewa] = $this->normalisasiFilter($request);
 
-        $daftarTransaksi = $this->queryLaporan($tanggalMulai, $tanggalAkhir, $statusSewa)
-            ->with('denda:id,penyewaan_id,nominal_denda,status_bayar')
-            ->get();
-
-        $totalTransaksi = $daftarTransaksi->count();
-        $transaksiSelesai = $daftarTransaksi->where('status_sewa', 'selesai')->count();
-        $totalNilaiSewa = (float) $daftarTransaksi->sum('total_harga');
-        $totalPemasukan = (float) $daftarTransaksi
-            ->whereIn('status_sewa', ['siap_diambil', 'sedang_disewa', 'selesai'])
-            ->sum('jumlah_dibayar');
-        $totalDenda = (float) $daftarTransaksi->sum(fn (Penyewaan $sewa) => $sewa->denda->sum('nominal_denda'));
-
-        $logoBase64 = null;
-        $pathLogo = public_path('images/logo-rimbacamp-mark.png');
-        if (is_file($pathLogo) && is_readable($pathLogo)) {
-            $isiLogo = file_get_contents($pathLogo);
-            if ($isiLogo !== false) {
-                $logoBase64 = 'data:image/png;base64,'.base64_encode($isiLogo);
+        try {
+            $dompdfTemp = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'dompdf';
+            if (! is_dir($dompdfTemp)) {
+                @mkdir($dompdfTemp, 0775, true);
             }
+
+            $daftarTransaksi = $this->queryLaporan($tanggalMulai, $tanggalAkhir, $statusSewa)->get();
+
+            $totalTransaksi = $daftarTransaksi->count();
+            $transaksiSelesai = $daftarTransaksi->where('status_sewa', 'selesai')->count();
+            $totalNilaiSewa = (float) $daftarTransaksi->sum('total_harga');
+            $totalPemasukan = (float) $daftarTransaksi
+                ->whereIn('status_sewa', ['siap_diambil', 'sedang_disewa', 'selesai'])
+                ->sum('jumlah_dibayar');
+            $totalDenda = (float) $daftarTransaksi->sum(fn (Penyewaan $sewa) => ($sewa->denda ?? collect())->sum('nominal_denda'));
+
+            // Prioritaskan logo JPEG non-alpha agar DomPDF berjalan cepat tanpa membutuhkan ekstensi GD di serverless
+            $logoBase64 = null;
+            $pathLogoJpg = public_path('images/logo-rimbacamp-pdf.jpg');
+            $pathLogoPng = public_path('images/logo-rimbacamp-mark.png');
+            if (file_exists($pathLogoJpg) && is_readable($pathLogoJpg)) {
+                $isiLogo = @file_get_contents($pathLogoJpg);
+                if ($isiLogo !== false && $isiLogo !== '') {
+                    $logoBase64 = 'data:image/jpeg;base64,'.base64_encode($isiLogo);
+                }
+            } elseif (extension_loaded('gd') && file_exists($pathLogoPng) && is_readable($pathLogoPng)) {
+                $isiLogo = @file_get_contents($pathLogoPng);
+                if ($isiLogo !== false && $isiLogo !== '') {
+                    $logoBase64 = 'data:image/png;base64,'.base64_encode($isiLogo);
+                }
+            }
+
+            $waktuCetak = now('Asia/Jakarta')->locale('id');
+            $namaAdmin = $request->user()?->nama_lengkap ?? 'Administrator';
+
+            $dataPdf = [
+                'daftarTransaksi' => $daftarTransaksi,
+                'totalTransaksi' => $totalTransaksi,
+                'transaksiSelesai' => $transaksiSelesai,
+                'totalNilaiSewa' => $totalNilaiSewa,
+                'totalPemasukan' => $totalPemasukan,
+                'totalDenda' => $totalDenda,
+                'tanggalMulai' => $tanggalMulai,
+                'tanggalAkhir' => $tanggalAkhir,
+                'statusSewa' => $statusSewa,
+                'logoBase64' => $logoBase64,
+                'waktuCetak' => $waktuCetak,
+                'namaAdmin' => $namaAdmin,
+            ];
+
+            $pdf = Pdf::setOptions([
+                'tempDir' => $dompdfTemp,
+                'fontDir' => $dompdfTemp,
+                'fontCache' => $dompdfTemp,
+                'chroot' => realpath(base_path()) ?: base_path(),
+                'isRemoteEnabled' => false,
+                'isHtml5ParserEnabled' => true,
+                'isPhpEnabled' => true,
+                'defaultFont' => 'sans-serif',
+            ])->loadView('admin.laporan.pdf', $dataPdf)->setPaper('a4', 'landscape');
+
+            $namaFile = 'Laporan-Transaksi-RimbaCamp-'.$waktuCetak->format('Ymd').'.pdf';
+
+            if ($request->boolean('download')) {
+                return $pdf->download($namaFile);
+            }
+
+            return $pdf->stream($namaFile);
+        } catch (\Throwable $e) {
+            Log::error('PDF Laporan Error: '.$e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return redirect()
+                ->route('admin.laporan.index', $request->only(['tanggal_mulai', 'tanggal_akhir', 'status_sewa']))
+                ->with('galat', 'Gagal membuat dokumen PDF laporan saat ini. Silakan coba beberapa saat lagi.');
         }
-
-        $waktuCetak = now('Asia/Jakarta')->locale('id');
-        $namaAdmin = $request->user()?->nama_lengkap ?? 'Administrator';
-
-        $pdf = Pdf::loadView('admin.laporan.pdf', [
-            'daftarTransaksi' => $daftarTransaksi,
-            'totalTransaksi' => $totalTransaksi,
-            'transaksiSelesai' => $transaksiSelesai,
-            'totalNilaiSewa' => $totalNilaiSewa,
-            'totalPemasukan' => $totalPemasukan,
-            'totalDenda' => $totalDenda,
-            'tanggalMulai' => $tanggalMulai,
-            'tanggalAkhir' => $tanggalAkhir,
-            'statusSewa' => $statusSewa,
-            'logoBase64' => $logoBase64,
-            'waktuCetak' => $waktuCetak,
-            'namaAdmin' => $namaAdmin,
-        ])->setPaper('a4', 'landscape');
-
-        $namaFile = 'Laporan-Transaksi-RimbaCamp-'.$waktuCetak->format('Ymd').'.pdf';
-
-        if ($request->boolean('download')) {
-            return $pdf->download($namaFile);
-        }
-
-        return $pdf->stream($namaFile);
     }
 
     /**

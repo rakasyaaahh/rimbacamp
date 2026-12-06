@@ -15,7 +15,7 @@
         body {
             margin: 0;
             padding: 0;
-            font-family: "DejaVu Sans", sans-serif;
+            font-family: "DejaVu Sans", Helvetica, sans-serif;
             font-size: 9.5px;
             line-height: 1.45;
             color: #182920;
@@ -480,18 +480,26 @@
             @forelse ($daftarTransaksi as $index => $sewa)
                 @php
                     $dpBelumLunas = $sewa->adalahDpBelumLunas();
-                    $labelStatus = \App\Models\Penyewaan::LABEL_STATUS[$sewa->status_sewa] ?? ucfirst(str_replace('_', ' ', $sewa->status_sewa));
-                    $dendaTelatBaris = (float) $sewa->denda->where('jenis_denda', 'keterlambatan')->sum('nominal_denda');
-                    $dendaRusakBaris = (float) $sewa->denda->where('jenis_denda', 'kerusakan')->sum('nominal_denda');
+                    $statusKode = $sewa->status_sewa ?? 'menunggu_acc';
+                    $labelStatus = \App\Models\Penyewaan::LABEL_STATUS[$statusKode] ?? ucfirst(str_replace('_', ' ', (string) $statusKode));
+                    $koleksiDenda = $sewa->denda ?? collect();
+                    $dendaTelatBaris = (float) $koleksiDenda->where('jenis_denda', 'keterlambatan')->sum('nominal_denda');
+                    $dendaRusakBaris = (float) $koleksiDenda->where('jenis_denda', 'kerusakan')->sum('nominal_denda');
+                    $koleksiDetail = $sewa->detailPenyewaan ?? collect();
+                    $tglSewaTeks = $sewa->tanggal_sewa?->locale('id')->translatedFormat('d M') ?? '-';
+                    $tglKembaliTeks = $sewa->tanggal_kembali?->locale('id')->translatedFormat('d M Y') ?? '-';
+                    $durasiBaris = ($sewa->tanggal_sewa && $sewa->tanggal_kembali)
+                        ? max(1, (int) $sewa->tanggal_sewa->diffInDays($sewa->tanggal_kembali))
+                        : 1;
                 @endphp
                 <tr class="{{ $index % 2 === 1 ? 'baris-genap' : '' }}">
                     <td class="rata-tengah">{{ $index + 1 }}</td>
                     <td>
-                        <div class="kode-booking">{{ $sewa->kode_booking }}</div>
+                        <div class="kode-booking">{{ $sewa->kode_booking ?? '-' }}</div>
                         <p class="sub-teks">{{ $sewa->created_at?->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') ?? '-' }}</p>
                     </td>
                     <td>
-                        <p class="nama-pelanggan">{{ $sewa->pelanggan->nama_lengkap ?? '-' }}</p>
+                        <p class="nama-pelanggan">{{ $sewa->pelanggan?->nama_lengkap ?? ($sewa->is_offline ? 'Pelanggan Walk-in' : '-') }}</p>
                         @if ($sewa->pelanggan?->no_hp)
                             <p class="sub-teks">{{ $sewa->pelanggan->no_hp }}</p>
                         @endif
@@ -500,18 +508,18 @@
                         </span>
                     </td>
                     <td>
-                        @forelse ($sewa->detailPenyewaan as $detail)
-                            <p class="item-alat">&bull; {{ $detail->alat->nama_alat ?? '-' }} ({{ $detail->jumlah }}x)</p>
+                        @forelse ($koleksiDetail as $detail)
+                            <p class="item-alat">&bull; {{ $detail->alat?->nama_alat ?? 'Alat dihapus' }} ({{ (int) ($detail->jumlah ?? 1) }}x)</p>
                         @empty
                             <p class="sub-teks">-</p>
                         @endforelse
                     </td>
                     <td>
-                        <div>{{ $sewa->tanggal_sewa->locale('id')->translatedFormat('d M') }} – {{ $sewa->tanggal_kembali->locale('id')->translatedFormat('d M Y') }}</div>
-                        <p class="sub-teks">{{ max(1, $sewa->tanggal_sewa->diffInDays($sewa->tanggal_kembali)) }} hari</p>
+                        <div>{{ $tglSewaTeks }} – {{ $tglKembaliTeks }}</div>
+                        <p class="sub-teks">{{ $durasiBaris }} hari</p>
                     </td>
                     <td class="rata-tengah">
-                        <span class="badge-status status-{{ $sewa->status_sewa }}">{{ $labelStatus }}</span>
+                        <span class="badge-status status-{{ $statusKode }}">{{ $labelStatus }}</span>
                     </td>
                     <td class="rata-kanan">
                         <div class="nominal">{{ $formatRp($sewa->total_harga) }}</div>
@@ -527,7 +535,7 @@
                         @if ($dpBelumLunas)
                             <p class="sisa-dp">DP (Sisa {{ $formatRp($sewa->sisaTagihan()) }})</p>
                         @else
-                            <p class="sub-teks">{{ strtoupper($sewa->tipe_pembayaran ?? 'lunas') }}</p>
+                            <p class="sub-teks">{{ strtoupper((string) ($sewa->tipe_pembayaran ?? 'lunas')) }}</p>
                         @endif
                     </td>
                 </tr>
@@ -573,7 +581,7 @@
     <script type="text/php">
         if (isset($pdf)) {
             $pdf->page_script('
-                $font = $fontMetrics->get_font("DejaVu Sans", "normal");
+                $font = $fontMetrics->get_font("Helvetica", "normal");
                 $size = 7.5;
                 $teks = "Halaman " . $PAGE_NUM . " dari " . $PAGE_COUNT;
                 $lebarTeks = $fontMetrics->get_text_width($teks, $font, $size);

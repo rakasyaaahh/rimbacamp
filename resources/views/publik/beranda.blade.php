@@ -30,7 +30,7 @@
             aria-hidden="true"
             class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 gerak-luwes"
         >
-            <source src="{{ asset('videos/hero-camping.mp4') }}" type="video/mp4">
+            <source src="{{ asset('videos/main-video.mp4') }}" type="video/mp4">
         </video>
 
         {{-- Scrim gradien seimbang agar teks hero tetap tajam terbaca --}}
