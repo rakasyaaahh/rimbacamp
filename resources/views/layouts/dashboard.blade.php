@@ -43,10 +43,10 @@
     @endphp
 
     {{-- Latar gelap sidebar mobile --}}
-    <div id="latar-sidebar" class="fixed inset-0 z-40 hidden bg-[#07150D]/40 backdrop-blur-xs lg:hidden" onclick="alihkanSidebar()"></div>
+    <div id="latar-sidebar" class="fixed inset-0 z-[55] hidden bg-[#07150D]/40 backdrop-blur-xs lg:hidden" onclick="alihkanSidebar()"></div>
 
     {{-- Sidebar kiri bergaya Material You minimalis (Pelanggan, Petugas, Admin) --}}
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-[268px] -translate-x-full flex-col border-r border-emerald-950/[0.08] bg-white transition-transform duration-250 ease-out lg:translate-x-0">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-[60] flex w-[268px] -translate-x-full flex-col border-r border-emerald-950/[0.08] bg-white transition-transform duration-250 ease-out lg:translate-x-0">
         <div class="flex h-16 items-center justify-between px-5">
             <a href="{{ route('beranda') }}" class="inline-flex items-center rounded-xl px-1 py-1 transition-opacity duration-200 hover:opacity-85">
                 <x-brand-logo variant="horizontal" />
@@ -321,13 +321,13 @@
         </header>
 
         @php
-            $sembunyikanDockMobile = request()->routeIs('pelanggan.checkout', 'pelanggan.checkout.*', 'pelanggan.checkout-keranjang', 'pelanggan.checkout-keranjang.*');
+            $adalahHalamanCheckout = request()->is('pelanggan/checkout*');
         @endphp
 
         <main @class([
             'mx-auto max-w-6xl px-4 py-5 sm:px-8 sm:py-7 lg:pb-8',
-            'pb-10' => $sembunyikanDockMobile,
-            'pb-24' => ! $sembunyikanDockMobile,
+            'pb-10' => $adalahHalamanCheckout,
+            'pb-20' => ! $adalahHalamanCheckout,
         ])>
             @yield('konten')
         </main>
@@ -335,8 +335,8 @@
 
     <x-notifikasi />
 
-    {{-- Floating Icon-Only Slim Dock bergaya iOS Liquid Glass (Seragam Pelanggan, Petugas, Admin; disembunyikan di halaman checkout) --}}
-    @if (! $sembunyikanDockMobile)
+    {{-- Floating Icon-Only Slim Dock bergaya iOS Liquid Glass (disembunyikan total di /pelanggan/checkout*) --}}
+    @unless (request()->is('pelanggan/checkout*'))
     @if ($adalahAdmin)
         @php
             $aktifDashboardMobile = request()->routeIs('admin.dashboard');
@@ -346,7 +346,7 @@
         @endphp
         <nav
             data-mobile-dock
-            class="nav-bawah-kapsul fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out lg:hidden"
+            class="nav-bawah-kapsul fixed bottom-2 left-1/2 z-50 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out lg:hidden"
             aria-label="Navigasi Admin Mobile"
         >
             <a
@@ -428,7 +428,7 @@
         @endphp
         <nav
             data-mobile-dock
-            class="nav-bawah-kapsul fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out lg:hidden"
+            class="nav-bawah-kapsul fixed bottom-2 left-1/2 z-50 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out lg:hidden"
             aria-label="Navigasi Petugas Mobile"
         >
             <a
@@ -509,7 +509,7 @@
         @endphp
         <nav
             data-mobile-dock
-            class="nav-bawah-kapsul fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out lg:hidden"
+            class="nav-bawah-kapsul fixed bottom-2 left-1/2 z-50 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out lg:hidden"
             aria-label="Navigasi Pelanggan Mobile"
         >
             <a
@@ -578,7 +578,7 @@
             </a>
         </nav>
     @endif
-    @endif
+    @endunless
 
     <script>
         function alihkanSidebar() {

@@ -662,18 +662,19 @@ function initMobileDockFocusGuard() {
     let restoreTimer = null;
 
     const sembunyikanDock = () => {
+        if (window.innerWidth >= 1024) return;
         if (restoreTimer) {
             window.clearTimeout(restoreTimer);
             restoreTimer = null;
         }
         docks().forEach((dock) => {
-            dock.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+            dock.classList.add('translate-y-16', 'opacity-0', 'pointer-events-none');
         });
     };
 
     const tampilkanDock = () => {
         docks().forEach((dock) => {
-            dock.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            dock.classList.remove('translate-y-16', 'opacity-0', 'pointer-events-none');
         });
     };
 

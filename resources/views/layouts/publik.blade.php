@@ -50,7 +50,7 @@
         @keydown.escape.window="kategoriTerbuka = false; akunTerbuka = false; menuMobile = false"
         :data-nav-surface="modeGlass ? 'glass' : 'solid'"
         data-nav-surface="{{ $adaHero ? 'glass' : 'solid' }}"
-        class="group/nav sticky top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8"
+        class="group/nav sticky top-0 z-[60] px-3 pt-3 sm:px-6 lg:px-8"
     >
         {{-- Backdrop scrim lembut di belakang menu mobile --}}
         <div
@@ -530,7 +530,7 @@
     @endif
 
     {{-- Footer kontak & informasi toko --}}
-    <footer id="kontak" class="border-t border-zinc-200 bg-white pb-24 md:pb-0">
+    <footer id="kontak" class="border-t border-zinc-200 bg-white pb-20 md:pb-0">
         <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="lg:col-span-2">
@@ -568,6 +568,7 @@
     </footer>
 
     {{-- Floating Icon-Only Slim Dock bergaya iOS Liquid Glass --}}
+    @unless (request()->is('pelanggan/checkout*'))
     @php
         $pelangganLoginMobile = $penggunaAktif && $penggunaAktif->peran === 'pelanggan';
         $aktifKatalogMobile = request()->routeIs('beranda') || request()->routeIs('alat.detail') || request()->routeIs('paket.detail');
@@ -578,7 +579,7 @@
     @endphp
     <nav
         data-mobile-dock
-        class="nav-bawah-kapsul fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out md:hidden"
+        class="nav-bawah-kapsul fixed bottom-2 left-1/2 z-50 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out md:hidden"
         aria-label="Navigasi Mobile"
     >
         <a
@@ -677,6 +678,7 @@
             </a>
         @endif
     </nav>
+    @endunless
 
     @include('partials.kompres-gambar')
     @stack('skrip')
