@@ -640,6 +640,59 @@ function initSubmitGuard() {
     });
 }
 
+/**
+ * Sembunyikan floating bottom dock mobile secara halus saat keyboard muncul
+ * (pengguna memfokuskan kolom input, textarea, atau select).
+ */
+function initMobileDockFocusGuard() {
+    const docks = () => Array.from(document.querySelectorAll('[data-mobile-dock]'));
+    if (!docks().length) return;
+
+    const tipeNonKeyboard = new Set(['checkbox', 'radio', 'file', 'button', 'submit', 'reset', 'hidden', 'range', 'color']);
+    const adalahFieldInput = (el) => {
+        if (!(el instanceof HTMLElement)) return false;
+        const tag = el.tagName;
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (tag === 'INPUT') {
+            return !tipeNonKeyboard.has((el.getAttribute('type') || 'text').toLowerCase());
+        }
+        return el.isContentEditable;
+    };
+
+    let restoreTimer = null;
+
+    const sembunyikanDock = () => {
+        if (restoreTimer) {
+            window.clearTimeout(restoreTimer);
+            restoreTimer = null;
+        }
+        docks().forEach((dock) => {
+            dock.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+        });
+    };
+
+    const tampilkanDock = () => {
+        docks().forEach((dock) => {
+            dock.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+        });
+    };
+
+    document.addEventListener('focusin', (event) => {
+        if (adalahFieldInput(event.target)) {
+            sembunyikanDock();
+        }
+    });
+
+    document.addEventListener('focusout', () => {
+        if (restoreTimer) window.clearTimeout(restoreTimer);
+        restoreTimer = window.setTimeout(() => {
+            if (!adalahFieldInput(document.activeElement)) {
+                tampilkanDock();
+            }
+        }, 120);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initScrollReveal();
     initHeroVideo();
@@ -647,4 +700,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initAjaxCart();
     initOrderNotifications();
     initSubmitGuard();
+    initMobileDockFocusGuard();
 });

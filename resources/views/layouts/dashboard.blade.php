@@ -320,14 +320,23 @@
             </div>
         </header>
 
-        <main class="mx-auto max-w-6xl px-4 py-5 pb-24 sm:px-8 sm:py-7 lg:pb-8">
+        @php
+            $sembunyikanDockMobile = request()->routeIs('pelanggan.checkout', 'pelanggan.checkout.*', 'pelanggan.checkout-keranjang', 'pelanggan.checkout-keranjang.*');
+        @endphp
+
+        <main @class([
+            'mx-auto max-w-6xl px-4 py-5 sm:px-8 sm:py-7 lg:pb-8',
+            'pb-10' => $sembunyikanDockMobile,
+            'pb-24' => ! $sembunyikanDockMobile,
+        ])>
             @yield('konten')
         </main>
     </div>
 
     <x-notifikasi />
 
-    {{-- Floating Icon-Only Slim Dock bergaya iOS Liquid Glass (Seragam Pelanggan, Petugas, Admin) --}}
+    {{-- Floating Icon-Only Slim Dock bergaya iOS Liquid Glass (Seragam Pelanggan, Petugas, Admin; disembunyikan di halaman checkout) --}}
+    @if (! $sembunyikanDockMobile)
     @if ($adalahAdmin)
         @php
             $aktifDashboardMobile = request()->routeIs('admin.dashboard');
@@ -336,7 +345,8 @@
             $aktifLaporanMobile = request()->routeIs('admin.laporan.*');
         @endphp
         <nav
-            class="nav-bawah-kapsul fixed bottom-4 left-1/2 z-30 mb-[env(safe-area-inset-bottom)] flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] lg:hidden"
+            data-mobile-dock
+            class="nav-bawah-kapsul fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out lg:hidden"
             aria-label="Navigasi Admin Mobile"
         >
             <a
@@ -417,7 +427,8 @@
             $aktifPengembalianPetugas = request()->routeIs('petugas.antrean') && $statusAntreanSaatIni === 'sedang_disewa';
         @endphp
         <nav
-            class="nav-bawah-kapsul fixed bottom-4 left-1/2 z-30 mb-[env(safe-area-inset-bottom)] flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] lg:hidden"
+            data-mobile-dock
+            class="nav-bawah-kapsul fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out lg:hidden"
             aria-label="Navigasi Petugas Mobile"
         >
             <a
@@ -497,7 +508,8 @@
             $aktifProfilMobile = request()->routeIs('pelanggan.profil.*');
         @endphp
         <nav
-            class="nav-bawah-kapsul fixed bottom-4 left-1/2 z-30 mb-[env(safe-area-inset-bottom)] flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] lg:hidden"
+            data-mobile-dock
+            class="nav-bawah-kapsul fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out lg:hidden"
             aria-label="Navigasi Pelanggan Mobile"
         >
             <a
@@ -565,6 +577,7 @@
                 <span class="sr-only">Profil</span>
             </a>
         </nav>
+    @endif
     @endif
 
     <script>

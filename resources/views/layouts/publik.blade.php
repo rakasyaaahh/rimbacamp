@@ -577,7 +577,8 @@
         $labelKeranjangMobile = $penggunaAktif && $penggunaAktif->peran !== 'pelanggan' ? 'Panel' : 'Keranjang';
     @endphp
     <nav
-        class="nav-bawah-kapsul fixed bottom-4 left-1/2 z-40 mb-[env(safe-area-inset-bottom)] flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] md:hidden"
+        data-mobile-dock
+        class="nav-bawah-kapsul fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 transform-gpu items-center gap-1.5 rounded-full border border-white/55 bg-white/40 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(15,23,42,0.05),0_10px_30px_rgba(15,23,42,0.12)] backdrop-blur-2xl backdrop-saturate-[180%] transition-[transform,opacity] duration-250 ease-out md:hidden"
         aria-label="Navigasi Mobile"
     >
         <a
