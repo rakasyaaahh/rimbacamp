@@ -34,22 +34,101 @@
     action="{{ $aksiForm ?? route('pelanggan.checkout.simpan', $alatCamping) }}"
     method="POST"
     enctype="multipart/form-data"
+    novalidate
+    data-custom-submit
     class="grid gap-8 lg:grid-cols-12"
     x-data="{
         metodeId: '{{ $metodeDefault }}',
         petaMetode: @js($petaMetode),
         tersalin: false,
         modalQris: false,
+        nik: '{{ preg_replace('/\D/', '', (string) old('nik', auth()->user()->nik)) }}',
+        adaBuktiBayar: false,
+        adaFotoKtp: false,
+        setuju: {{ old('setuju_ketentuan') ? 'true' : 'false' }},
+        sedangKompres: false,
+        isSubmitting: false,
+        nikTerakhirDicek: '',
+        cekNikTimer: null,
         get metodeAktif() {
             return this.petaMetode[this.metodeId] ?? null;
+        },
+        get syaratKurang() {
+            if (!this.metodeId) return 'Pilih metode pembayaran di Langkah 1 untuk melanjutkan.';
+            if (!this.adaBuktiBayar) return 'Unggah bukti pembayaran di Langkah 1 untuk mengaktifkan tombol.';
+            if (this.nik.length !== 16) return 'Masukkan 16 digit angka NIK di Langkah 2.';
+            if (!this.adaFotoKtp) return 'Unggah foto KTP asli di Langkah 2.';
+            if (!this.setuju) return 'Centang persetujuan ketentuan penyewaan di Langkah 3.';
+            if (this.sedangKompres) return 'Sedang mengompres gambar, mohon tunggu sebentar...';
+            return '';
+        },
+        get siapAjukan() {
+            return this.syaratKurang === '' && !this.isSubmitting;
+        },
+        sinkronFile(event) {
+            const target = event?.target;
+            if (!target || target.type !== 'file') return;
+            const ada = Boolean(target.files && target.files.length > 0);
+            if (target.name === 'bukti_bayar') this.adaBuktiBayar = ada;
+            if (target.name === 'foto_ktp_jaminan') this.adaFotoKtp = ada;
+        },
+        ketikNik() {
+            this.nik = String(this.nik || '').replace(/\D/g, '').slice(0, 16);
+            if (this.nik.length === 16 && this.nik !== this.nikTerakhirDicek) {
+                window.clearTimeout(this.cekNikTimer);
+                this.cekNikTimer = window.setTimeout(() => {
+                    if (typeof window.cekNikCheckout === 'function') {
+                        this.nikTerakhirDicek = this.nik;
+                        window.cekNikCheckout(this.nik);
+                    }
+                }, 350);
+            }
         },
         salinNomor(nomor) {
             if (!nomor) return;
             navigator.clipboard.writeText(nomor);
             this.tersalin = true;
             setTimeout(() => this.tersalin = false, 2000);
+        },
+        kirimPesanan(formEl) {
+            if (this.isSubmitting) return;
+            if (this.syaratKurang !== '') {
+                const targetId = !this.adaBuktiBayar
+                    ? 'langkah-pembayaran'
+                    : (this.nik.length !== 16 || !this.adaFotoKtp)
+                        ? 'langkah-identitas'
+                        : 'langkah-persetujuan';
+                document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            this.isSubmitting = true;
+            // Pengaman reset otomatis jika navigasi terputus/gagal jaringan
+            window.setTimeout(() => {
+                this.isSubmitting = false;
+            }, 25000);
+            formEl.submit();
         }
     }"
+    x-init="
+        const inputBukti = $el.querySelector('input[name=\'bukti_bayar\']');
+        const inputKtp = $el.querySelector('input[name=\'foto_ktp_jaminan\']');
+        adaBuktiBayar = Boolean(inputBukti?.files?.length);
+        adaFotoKtp = Boolean(inputKtp?.files?.length);
+        if (nik.length === 16) {
+            $nextTick(() => {
+                if (typeof window.cekNikCheckout === 'function') {
+                    nikTerakhirDicek = nik;
+                    window.cekNikCheckout(nik);
+                }
+            });
+        }
+    "
+    @change="sinkronFile($event)"
+    @file-siap="sinkronFile($event)"
+    @kompres-status="sedangKompres = Boolean($event.detail?.aktif)"
+    @setuju-ketentuan-modal.window="setuju = true"
+    @pageshow.window="isSubmitting = false"
+    @submit.prevent="kirimPesanan($el)"
 >
     @csrf
     @if (! ($dariKeranjang ?? false))
@@ -60,7 +139,7 @@
 
     <div class="space-y-5 lg:col-span-7 sm:space-y-6">
         {{-- Langkah 1: Pembayaran & Metode Pembayaran --}}
-        <section class="kartu p-4 sm:p-6">
+        <section id="langkah-pembayaran" class="kartu p-4 sm:p-6">
             <div class="flex items-center gap-3">
                 <span class="flex h-7 w-7 items-center justify-center rounded-xl bg-[#14532D] text-xs font-semibold text-white tabular-nums">1</span>
                 <div>
@@ -193,7 +272,7 @@
         </section>
 
         {{-- Langkah 2: Identitas KTP --}}
-        <section class="kartu p-4 sm:p-6">
+        <section id="langkah-identitas" class="kartu p-4 sm:p-6">
             <div class="flex items-center gap-3">
                 <span class="flex h-7 w-7 items-center justify-center rounded-xl bg-[#14532D] text-xs font-semibold text-white tabular-nums">2</span>
                 <div>
@@ -205,11 +284,23 @@
             <div class="mt-5">
                 <div class="flex items-center justify-between">
                     <label for="nik" class="label-input">NIK (16 digit)</label>
-                    <span id="hitung-nik" class="mb-1.5 font-mono text-xs text-zinc-400 tabular-nums">0/16</span>
+                    <span id="hitung-nik" class="mb-1.5 font-mono text-xs text-zinc-400 tabular-nums" x-text="`${nik.length}/16`">0/16</span>
                 </div>
                 <div class="flex flex-col gap-2 sm:flex-row">
-                    <input type="text" id="nik" name="nik" inputmode="numeric" maxlength="16" autocomplete="off" value="{{ old('nik', auth()->user()->nik) }}" required placeholder="3204xxxxxxxxxxxx" class="kolom-input font-mono tracking-wider sm:tracking-widest">
-                    <button type="button" id="tombol-cek-nik" disabled class="tombol-gelap w-full shrink-0 sm:w-auto">
+                    <input
+                        type="text"
+                        id="nik"
+                        name="nik"
+                        x-model="nik"
+                        @input="ketikNik()"
+                        inputmode="numeric"
+                        maxlength="16"
+                        autocomplete="off"
+                        required
+                        placeholder="3204xxxxxxxxxxxx"
+                        class="kolom-input font-mono tracking-wider sm:tracking-widest"
+                    >
+                    <button type="button" id="tombol-cek-nik" :disabled="nik.length !== 16" class="tombol-gelap w-full shrink-0 sm:w-auto">
                         <svg id="putar-nik" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
                         <span id="teks-cek-nik">Cek NIK</span>
                     </button>
@@ -228,14 +319,14 @@
         </section>
 
         {{-- Langkah 3: Persetujuan --}}
-        <section class="kartu p-4 sm:p-6">
+        <section id="langkah-persetujuan" class="kartu p-4 sm:p-6">
             <div class="flex items-center gap-3">
                 <span class="flex h-7 w-7 items-center justify-center rounded-xl bg-[#14532D] text-xs font-semibold text-white tabular-nums">3</span>
                 <h2 class="text-sm font-semibold text-[#102A1B]">Persetujuan</h2>
             </div>
 
             <label class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-950/[0.08] p-4 transition-[border-color,background-color] duration-200 has-[:checked]:border-[#14532D] has-[:checked]:bg-[#EAF5EE]/60">
-                <input type="checkbox" id="setuju_ketentuan" name="setuju_ketentuan" value="1" required @checked(old('setuju_ketentuan')) class="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-[#14532D]">
+                <input type="checkbox" id="setuju_ketentuan" name="setuju_ketentuan" value="1" x-model="setuju" required class="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-[#14532D]">
                 <span class="flex-1">
                     <span class="block text-sm font-medium text-zinc-900">Saya menyetujui Ketentuan Penyewaan RimbaCamp</span>
                     <span class="mt-1 block text-xs leading-relaxed text-zinc-500">
@@ -306,11 +397,30 @@
                     </div>
                 </dl>
 
-                <button type="submit" id="tombol-submit-checkout" class="tombol-utama mt-5 w-full py-3">
-                    <span id="teks-submit-checkout">Ajukan Penyewaan</span>
-                    <x-ikon nama="panah-kanan" kelas="h-4 w-4" />
+                <button
+                    type="submit"
+                    id="tombol-submit-checkout"
+                    :disabled="!siapAjukan"
+                    :aria-busy="isSubmitting || sedangKompres ? 'true' : 'false'"
+                    class="tombol-utama mt-5 w-full py-3"
+                >
+                    <svg x-show="isSubmitting || sedangKompres" x-cloak class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3" />
+                        <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                    <span id="teks-submit-checkout" x-text="isSubmitting ? 'Memproses Pesanan...' : (sedangKompres ? 'Mengompres Gambar...' : 'Ajukan Penyewaan')">Ajukan Penyewaan</span>
+                    <x-ikon x-show="!isSubmitting && !sedangKompres" nama="panah-kanan" kelas="h-4 w-4" />
                 </button>
-                <p class="mt-3 text-center text-xs text-zinc-500">Pesanan akan diverifikasi oleh petugas toko.</p>
+
+                <p
+                    x-show="syaratKurang !== '' && !isSubmitting"
+                    x-cloak
+                    class="mt-2.5 rounded-xl border border-amber-900/10 bg-[#FEF3DC]/80 px-3 py-2 text-center text-xs font-medium text-[#854D0E]"
+                    x-text="syaratKurang"
+                ></p>
+                <p x-show="syaratKurang === '' || isSubmitting" class="mt-3 text-center text-xs text-[#546C5D]">
+                    Pesanan akan diverifikasi oleh petugas toko.
+                </p>
             </div>
         </div>
     </aside>
@@ -388,17 +498,9 @@
     const kepalaHasil = document.getElementById('kepala-hasil-nik');
     const isiHasil = document.getElementById('isi-hasil-nik');
 
-    const perbaruiNik = () => {
-        masukanNik.value = masukanNik.value.replace(/\D/g, '').slice(0, 16);
-        document.getElementById('hitung-nik').textContent = `${masukanNik.value.length}/16`;
-        tombolNik.disabled = masukanNik.value.length !== 16;
-    };
-    masukanNik.addEventListener('input', perbaruiNik);
-    perbaruiNik();
-
     const tampilkanHasil = (berhasil, pesan, data = null) => {
         hasilNik.classList.remove('hidden');
-        hasilNik.className = `mt-4 overflow-hidden rounded-lg border ${berhasil ? 'border-emerald-200/80' : 'border-red-200/80'}`;
+        hasilNik.className = `mt-4 overflow-hidden rounded-xl border ${berhasil ? 'border-emerald-200/80' : 'border-red-200/80'}`;
         kepalaHasil.className = `flex items-center gap-2 px-4 py-2.5 text-sm font-medium ${berhasil ? 'bg-emerald-50/70 text-[#14532D]' : 'bg-red-50/70 text-red-700'}`;
         kepalaHasil.textContent = pesan;
         isiHasil.replaceChildren();
@@ -416,10 +518,16 @@
         });
     };
 
-    tombolNik.addEventListener('click', async () => {
+    let sedangCekNik = false;
+    const jalankanCekNik = async (nilaiNik) => {
+        const nikBersih = String(nilaiNik ?? masukanNik.value ?? '').replace(/\D/g, '').slice(0, 16);
+        if (nikBersih.length !== 16 || sedangCekNik) return;
+
+        sedangCekNik = true;
         tombolNik.disabled = true;
         document.getElementById('putar-nik').classList.remove('hidden');
         document.getElementById('teks-cek-nik').textContent = 'Memeriksa';
+
         try {
             const respon = await fetch(@json(route('pelanggan.cek-nik')), {
                 method: 'POST',
@@ -428,31 +536,22 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                 },
-                body: JSON.stringify({ nik: masukanNik.value }),
+                body: JSON.stringify({ nik: nikBersih }),
             });
             const hasil = await respon.json();
             tampilkanHasil(!!hasil.berhasil, hasil.pesan ?? hasil.message ?? 'NIK tidak valid.', hasil.berhasil ? hasil.data : null);
-        } catch (galat) {
-            tampilkanHasil(false, 'Gagal terhubung ke server. Periksa koneksi Anda.');
+        } catch {
+            tampilkanHasil(false, 'Pratinjau NIK gagal dimuat sementara. Anda tetap dapat mengajukan penyewaan untuk diverifikasi server.');
         } finally {
+            sedangCekNik = false;
             document.getElementById('putar-nik').classList.add('hidden');
             document.getElementById('teks-cek-nik').textContent = 'Cek NIK';
-            tombolNik.disabled = masukanNik.value.length !== 16;
+            tombolNik.disabled = masukanNik.value.replace(/\D/g, '').length !== 16;
         }
-    });
+    };
 
-    // Proteksi double-submit saat klik Ajukan Penyewaan berkali-kali
-    const formCheckout = document.getElementById('form-checkout');
-    const tombolSubmitCheckout = document.getElementById('tombol-submit-checkout');
-    formCheckout.addEventListener('submit', (e) => {
-        if (formCheckout.dataset.terkirim === '1') {
-            e.preventDefault();
-            return;
-        }
-        formCheckout.dataset.terkirim = '1';
-        tombolSubmitCheckout.disabled = true;
-        document.getElementById('teks-submit-checkout').textContent = 'Memproses Pesanan...';
-    });
+    window.cekNikCheckout = jalankanCekNik;
+    tombolNik.addEventListener('click', () => jalankanCekNik(masukanNik.value));
 
     // Kontrol modal pernyataan pelanggan
     const modalPernyataan = document.getElementById('modal-pernyataan');
@@ -472,7 +571,10 @@
         if (e.target === modalPernyataan) tutupModal();
     });
     document.getElementById('tombol-setuju-modal').addEventListener('click', () => {
-        document.getElementById('setuju_ketentuan').checked = true;
+        const checkbox = document.getElementById('setuju_ketentuan');
+        checkbox.checked = true;
+        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        window.dispatchEvent(new CustomEvent('setuju-ketentuan-modal'));
         tutupModal();
     });
 </script>

@@ -590,14 +590,18 @@ function initSubmitGuard() {
         const form = event.target instanceof HTMLFormElement ? event.target : null;
         if (!form) return;
 
-        if (form.hasAttribute('data-ajax-cart') || form.hasAttribute('data-allow-multi-submit')) {
+        if (
+            form.hasAttribute('data-ajax-cart') ||
+            form.hasAttribute('data-allow-multi-submit') ||
+            form.hasAttribute('data-custom-submit')
+        ) {
             return;
         }
 
         const method = (form.getAttribute('method') || 'GET').toUpperCase();
         if (method === 'GET') return;
 
-        if (form.dataset.submitting === 'true' || form.dataset.terkirim === '1') {
+        if (form.dataset.submitting === 'true') {
             event.preventDefault();
             return;
         }
