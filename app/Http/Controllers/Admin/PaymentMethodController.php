@@ -12,10 +12,10 @@ use Illuminate\View\View;
 
 class PaymentMethodController extends Controller
 {
-    // Tampilkan daftar metode pembayaran toko
+    // Tampilkan daftar metode pembayaran toko (tanpa payload Base64 QRIS)
     public function indeks(): View
     {
-        $daftarMetode = PaymentMethod::orderBy('id')->get();
+        $daftarMetode = PaymentMethod::ringkasMedia()->orderBy('id')->get();
 
         return view('admin.metode-pembayaran.index', compact('daftarMetode'));
     }

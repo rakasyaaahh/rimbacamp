@@ -35,7 +35,14 @@ class MediaController extends Controller
         $peta = self::PETA[$model] ?? abort(404);
         $tingkatAkses = $peta['kolom'][$field] ?? abort(404);
 
-        $baris = $peta['model']::query()->find($id) ?? abort(404);
+        // Cegah error PostgreSQL 22P02 bila ID bukan bilangan bulat positif
+        if (! ctype_digit($id)) {
+            abort(404);
+        }
+
+        // Tarik hanya kolom yang diminta (jangan tarik kolom Base64 lain di baris yang sama)
+        $kolomSelect = $model === 'penyewaan' ? ['id', 'user_id', $field] : ['id', $field];
+        $baris = $peta['model']::query()->select($kolomSelect)->find((int) $id) ?? abort(404);
 
         if ($tingkatAkses === 'privat' && ! $this->bolehAkses($request, $baris)) {
             abort(403);
@@ -56,12 +63,27 @@ class MediaController extends Controller
             abort(404);
         }
 
-        return response($biner, 200, [
+        $etag = '"'.md5($biner).'"';
+        $cacheControl = $tingkatAkses === 'privat' ? 'private, max-age=3600' : 'public, max-age=86400';
+        $headers = [
+            'ETag' => $etag,
+            'Cache-Control' => $cacheControl,
+        ];
+
+        if ($tingkatAkses === 'privat') {
+            $headers['Vary'] = 'Cookie';
+        }
+
+        // Hormati HTTP conditional request (304 Not Modified) agar gambar tidak diunduh berulang kali
+        $ifNoneMatch = trim((string) $request->header('If-None-Match', ''));
+        if ($ifNoneMatch !== '' && ($ifNoneMatch === $etag || $ifNoneMatch === 'W/'.$etag)) {
+            return response('', 304, $headers);
+        }
+
+        return response($biner, 200, array_merge($headers, [
             'Content-Type' => $mime,
             'Content-Length' => (string) strlen($biner),
-            'ETag' => '"'.md5($biner).'"',
-            'Cache-Control' => $tingkatAkses === 'privat' ? 'private, max-age=3600' : 'public, max-age=86400',
-        ]);
+        ]));
     }
 
     // Dokumen KTP & bukti bayar hanya untuk petugas/admin atau pemilik transaksi

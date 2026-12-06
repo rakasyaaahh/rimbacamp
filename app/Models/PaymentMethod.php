@@ -45,6 +45,24 @@ class PaymentMethod extends Model
         return $query->where('is_active', true);
     }
 
+    // Scope hemat bandwidth: hindari menarik Base64 qris_image di query daftar/checkout
+    public function scopeRingkasMedia(Builder $query): Builder
+    {
+        return $query
+            ->select([
+                'payment_methods.id',
+                'payment_methods.name',
+                'payment_methods.type',
+                'payment_methods.account_number',
+                'payment_methods.account_name',
+                'payment_methods.instructions',
+                'payment_methods.is_active',
+                'payment_methods.created_at',
+                'payment_methods.updated_at',
+            ])
+            ->selectRaw("CASE WHEN payment_methods.qris_image IS NULL OR payment_methods.qris_image = '' THEN NULL WHEN payment_methods.qris_image LIKE 'http%' THEN payment_methods.qris_image ELSE '__media__' END AS qris_image");
+    }
+
     public function labelTipe(): string
     {
         return self::LABEL_TIPE[$this->type] ?? $this->type;

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class MediaHelper
 {
@@ -16,8 +17,20 @@ class MediaHelper
     // Konversi file upload menjadi string Base64 Data URI untuk disimpan langsung ke database
     public static function toDataUri(UploadedFile $file): string
     {
+        if (! $file->isValid() || ! $file->getRealPath()) {
+            throw ValidationException::withMessages([
+                'file' => 'Berkas gambar gagal diunggah atau rusak. Silakan pilih ulang berkas yang valid.',
+            ]);
+        }
+
+        $konten = @file_get_contents($file->getRealPath());
+        if ($konten === false || $konten === '') {
+            throw ValidationException::withMessages([
+                'file' => 'Berkas gambar kosong atau tidak dapat dibaca. Silakan unggah ulang.',
+            ]);
+        }
+
         $mime = $file->getMimeType() ?: $file->getClientMimeType() ?: 'image/jpeg';
-        $konten = file_get_contents($file->getRealPath()) ?: '';
         $kompres = static::kompresBiner($konten, static::BATAS_KOMPRESI);
 
         // Hasil kompresi GD selalu JPEG; bila tidak dikompresi pertahankan MIME aslinya

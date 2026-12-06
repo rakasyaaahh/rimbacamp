@@ -47,18 +47,21 @@
         this.modalPreviewQris = true
     }
 }">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-zinc-600">Kelola opsi pembayaran QRIS, e-wallet, transfer bank, dan tunai yang tersedia saat checkout maupun pelunasan.</p>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h2 class="text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">Metode Pembayaran</h2>
+            <p class="mt-1 text-sm text-[#4F6758]">Kelola opsi pembayaran QRIS, e-wallet, transfer bank, dan tunai yang tersedia saat checkout maupun pelunasan.</p>
+        </div>
         <button type="button" @click="bukaTambah()" class="tombol-utama w-full sm:w-auto">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
-            Tambah Metode Pembayaran
+            <span>Tambah Metode Pembayaran</span>
         </button>
     </div>
 
-    <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div class="kartu-tabel mt-6">
         <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                <thead class="border-b border-emerald-950/[0.06] bg-[#F7FAF7] text-[11px] font-semibold uppercase tracking-wider text-[#556B5D]">
                     <tr>
                         <th class="px-6 py-3">Metode Pembayaran</th>
                         <th class="px-6 py-3">Tipe</th>
@@ -67,12 +70,12 @@
                         <th class="px-6 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-zinc-200">
+                <tbody class="divide-y divide-emerald-950/[0.06]">
                     @forelse ($daftarMetode as $metode)
                         @php
                             $urlQris = $metode->qris_url ?? '';
                         @endphp
-                        <tr class="transition hover:bg-zinc-50/70">
+                        <tr class="transition-colors duration-150 hover:bg-[#F7FAF7]">
                             <td class="px-6 py-4">
                                 <p class="font-medium text-zinc-900">{{ $metode->name }}</p>
                                 @if ($metode->instructions)
@@ -80,7 +83,7 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-6 py-4">
-                                <span class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700">
+                                <span class="inline-flex items-center rounded-full border border-emerald-950/[0.08] bg-[#F6F8F5] px-3 py-0.5 text-xs font-medium text-[#243D2D]">
                                     {{ $metode->labelTipe() }}
                                 </span>
                             </td>
@@ -113,9 +116,9 @@
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit" @class([
-                                        'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition',
-                                        'border-emerald-200/80 bg-emerald-50/70 text-[#14532D] hover:bg-emerald-100/70' => $metode->is_active,
-                                        'border-zinc-200 bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70' => ! $metode->is_active,
+                                        'inline-flex transform-gpu items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-[background-color,transform] duration-200 active:scale-95',
+                                        'border-[#14532D]/15 bg-[#DCF1E3] text-[#14532D] hover:bg-[#CBEAD5]' => $metode->is_active,
+                                        'border-stone-900/10 bg-[#EFEFEA] text-[#4E5A52] hover:bg-[#E4E4DE]' => ! $metode->is_active,
                                     ])>
                                         <span @class(['h-1.5 w-1.5 rounded-full', 'bg-[#166534]' => $metode->is_active, 'bg-zinc-400' => ! $metode->is_active])></span>
                                         {{ $metode->is_active ? 'Aktif' : 'Nonaktif' }}
@@ -150,11 +153,11 @@
     </div>
 
     {{-- Modal Tambah / Edit Metode Pembayaran --}}
-    <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden shadow-xl">
-            <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
-                <h3 class="text-sm font-semibold text-zinc-900" x-text="modeEdit ? 'Edit Metode Pembayaran' : 'Tambah Metode Pembayaran'"></h3>
-                <button type="button" @click="modalTerbuka = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
+    <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/45 p-4 backdrop-blur-xs">
+        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.14)]">
+            <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-6 py-4">
+                <h3 class="text-sm font-semibold text-[#102A1B]" x-text="modeEdit ? 'Edit Metode Pembayaran' : 'Tambah Metode Pembayaran'"></h3>
+                <button type="button" @click="modalTerbuka = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>
@@ -217,7 +220,7 @@
                     <textarea id="pm_instructions" name="instructions" x-model="instructions" rows="3" class="kolom-input" placeholder="Catatan singkat cara bayar untuk pelanggan..."></textarea>
                 </div>
 
-                <label class="flex cursor-pointer items-center gap-2.5 rounded-lg border border-zinc-200 bg-[#F7F8F7] px-3.5 py-2.5 text-sm">
+                <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-emerald-950/[0.08] bg-[#F6F8F5] px-3.5 py-2.5 text-sm">
                     <input type="hidden" name="is_active" value="0">
                     <input type="checkbox" name="is_active" value="1" x-model="isActive" class="h-4 w-4 rounded border-zinc-300 accent-[#14532D]">
                     <span class="font-medium text-zinc-800">Aktifkan metode pembayaran ini</span>
@@ -232,11 +235,11 @@
     </div>
 
     {{-- Modal Preview Gambar QRIS --}}
-    <div x-show="modalPreviewQris" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs">
-        <div @click.outside="modalPreviewQris = false" class="kartu max-h-[90vh] w-full max-w-sm overflow-y-auto p-5 text-center shadow-xl">
+    <div x-show="modalPreviewQris" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/55 p-4 backdrop-blur-xs">
+        <div @click.outside="modalPreviewQris = false" class="kartu max-h-[90dvh] w-full max-w-sm overflow-y-auto p-5 text-center shadow-[0_18px_44px_rgba(15,40,25,0.18)]">
             <div class="flex items-center justify-between pb-3">
-                <h3 class="text-sm font-semibold text-zinc-900" x-text="judulPreviewQris"></h3>
-                <button type="button" @click="modalPreviewQris = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
+                <h3 class="text-sm font-semibold text-[#102A1B]" x-text="judulPreviewQris"></h3>
+                <button type="button" @click="modalPreviewQris = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>

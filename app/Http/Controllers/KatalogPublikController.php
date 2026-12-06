@@ -10,30 +10,43 @@ use Illuminate\View\View;
 
 class KatalogPublikController extends Controller
 {
-    // Tampilkan halaman beranda daftar alat beserta status ketersediaan hari ini
+    // Tampilkan halaman beranda daftar alat beserta status ketersediaan hari ini (tanpa N+1 & tanpa Base64)
     public function beranda(Request $request): View
     {
         $hariIni = Carbon::today()->toDateString();
-        $kategoriId = $request->query('kategori_id');
+        $rawKategori = $request->query('kategori_id');
+        // Validasi numerik agar query PostgreSQL tidak pernah melempar error 22P02
+        $kategoriId = is_string($rawKategori) && ctype_digit($rawKategori) ? (int) $rawKategori : null;
+
         $keranjang = KeranjangController::ambilKeranjangNormal();
 
         $tanggalAmbilDefault = $request->query('tanggal_sewa', $keranjang['tanggal_sewa']);
         $tanggalKembaliDefault = $request->query('tanggal_kembali', $keranjang['tanggal_kembali']);
 
-        $daftarKategori = KategoriAlat::orderBy('nama_kategori')->get();
-        $daftarAlat = AlatCamping::with('kategori')
+        $daftarKategori = KategoriAlat::withCount('alatCamping')
+            ->orderBy('nama_kategori')
+            ->get();
+
+        $jumlahPerKategori = $daftarKategori->pluck('alat_camping_count', 'id');
+        $totalSemuaAlat = (int) $jumlahPerKategori->sum();
+
+        $daftarAlat = AlatCamping::ringkasMedia()
+            ->with('kategori:id,nama_kategori')
             ->when($kategoriId, fn ($q) => $q->where('kategori_id', $kategoriId))
             ->orderBy('nama_alat')
-            ->get()
-            ->map(function (AlatCamping $alat) use ($hariIni) {
-                $alat->sisa_hari_ini = $alat->hitungStokTersedia($hariIni, $hariIni);
+            ->paginate(12)
+            ->withQueryString();
 
-                return $alat;
-            });
+        $stokHariIniBatch = AlatCamping::hitungStokTersediaBatch($daftarAlat->items(), $hariIni, $hariIni);
+        foreach ($daftarAlat as $alat) {
+            $alat->sisa_hari_ini = (int) ($stokHariIniBatch[$alat->id] ?? 0);
+        }
 
         return view('publik.beranda', compact(
             'daftarAlat',
             'daftarKategori',
+            'jumlahPerKategori',
+            'totalSemuaAlat',
             'kategoriId',
             'tanggalAmbilDefault',
             'tanggalKembaliDefault'

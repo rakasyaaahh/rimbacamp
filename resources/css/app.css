@@ -3,10 +3,32 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
+@source '../js/**/*.js';
 
 @theme {
     --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Material You (M3) Tonal Palette — RimbaCamp Forest Green */
+    --color-m3-primary: #14532D;
+    --color-m3-primary-hover: #0F3F22;
+    --color-m3-on-primary: #FFFFFF;
+    --color-m3-primary-container: #D7EFE0;
+    --color-m3-on-primary-container: #0B351C;
+    --color-m3-secondary-container: #E4EFE7;
+    --color-m3-on-secondary-container: #1A3524;
+    --color-m3-surface: #F6FAF7;
+    --color-m3-surface-container: #EFF5F1;
+    --color-m3-surface-container-high: #E5EFE8;
+    --color-m3-outline-variant: #D0DFD5;
+
+    --ease-organic: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-card: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+:root {
+    --ease-organic: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-card: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 [x-cloak] {
@@ -15,15 +37,21 @@
 
 @layer components {
     .kartu {
-        @apply rounded-xl border border-zinc-200/80 bg-white;
+        @apply rounded-2xl border border-emerald-950/[0.08] bg-white shadow-[0_2px_12px_rgb(15,40,25,0.03)];
+        transition: transform 300ms var(--ease-card), border-color 300ms var(--ease-card), box-shadow 300ms var(--ease-card);
+    }
+
+    .kartu-tabel {
+        @apply overflow-hidden rounded-2xl border border-emerald-950/[0.08] bg-white shadow-[0_2px_12px_rgb(15,40,25,0.03)];
     }
 
     .label-input {
-        @apply mb-1.5 block text-sm font-medium text-zinc-800;
+        @apply mb-1.5 block text-xs font-semibold tracking-wide text-[#243D2D];
     }
 
     .kolom-input {
-        @apply w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 transition placeholder:text-zinc-400 focus:border-[#14532D] focus:outline-none focus:ring-1 focus:ring-[#14532D];
+        @apply w-full rounded-xl border border-[#D2E0D6] bg-[#FBFCFB] px-3.5 py-2.5 text-sm text-[#102A1B] placeholder:text-[#7E9285] hover:border-[#B1CBB9] focus:border-[#14532D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14532D]/15;
+        transition: border-color 220ms var(--ease-card), background-color 220ms var(--ease-card), box-shadow 220ms var(--ease-card);
     }
 
     .tombol,
@@ -31,22 +59,194 @@
     .tombol-gelap,
     .tombol-garis,
     .tombol-bahaya {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex transform-gpu items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14532D] focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+        transition: background-color 200ms var(--ease-card), border-color 200ms var(--ease-card), color 200ms var(--ease-card), transform 200ms var(--ease-card), box-shadow 220ms var(--ease-card);
     }
 
     .tombol-utama {
-        @apply bg-[#14532D] text-white hover:bg-[#0F3F22];
+        @apply bg-[#14532D] text-white hover:bg-[#0F3F22] hover:shadow-[0_6px_18px_-6px_rgba(20,83,45,0.42)];
     }
 
     .tombol-gelap {
-        @apply bg-zinc-900 text-white hover:bg-zinc-800;
+        @apply bg-[#102A1B] text-white hover:bg-[#193C28];
     }
 
     .tombol-garis {
-        @apply border border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50;
+        @apply border border-emerald-950/[0.1] bg-white text-[#183824] hover:border-[#AECBB8] hover:bg-[#F3F8F4];
     }
 
     .tombol-bahaya {
-        @apply bg-red-700 text-white hover:bg-red-800;
+        @apply bg-[#B3261E] text-white hover:bg-[#8C1D18];
+    }
+
+    /* Kurva gerak organik untuk kartu & elemen interaktif */
+    .gerak-luwes {
+        transition-timing-function: var(--ease-organic);
+    }
+
+    /* Transisi kartu ringan berbasis GPU (khusus transform, border-color, box-shadow) */
+    .kartu-hover-m3,
+    .kartu-kategori-m3,
+    .kartu-alat-m3 {
+        transition-property: transform, border-color, box-shadow;
+        transition-duration: 300ms;
+        transition-timing-function: var(--ease-card);
+    }
+
+    /* Material 3 field container untuk floating search bar */
+    .m3-search-field {
+        @apply min-w-0 rounded-2xl border border-transparent px-3.5 py-2.5;
+        transition: background-color 260ms var(--ease-organic), border-color 260ms var(--ease-organic), box-shadow 260ms var(--ease-organic);
+    }
+
+    .m3-search-field:hover {
+        @apply bg-[#F3F8F4];
+    }
+
+    .m3-search-field:focus-within {
+        @apply border-[#14532D]/30 bg-[#EDF6F0] ring-2 ring-[#14532D]/15;
+    }
+
+    /* Input form bergaya Material You (halaman autentikasi) */
+    .m3-input-auth {
+        @apply w-full rounded-2xl border border-[#D2E0D6] bg-[#FBFCFB] px-4 py-3.5 text-sm text-[#102A1B] placeholder:text-[#7E9285] hover:border-[#B1CBB9] focus:border-[#14532D] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#14532D]/12;
+        transition: border-color 220ms var(--ease-card), background-color 220ms var(--ease-card), box-shadow 220ms var(--ease-card);
+    }
+
+    .m3-input-auth-error {
+        @apply border-[#B3261E]/75 bg-[#FFF8F7] focus:border-[#B3261E] focus:ring-[#B3261E]/14;
+    }
+
+    /* Transisi warna logo dinamis pada navbar neutral frosted glass */
+    .merek-dinamis-ikon {
+        filter: none;
+        transition: filter 280ms var(--ease-card);
+    }
+
+    .merek-dinamis-teks {
+        color: #1C1917;
+        transition: color 280ms var(--ease-card);
+    }
+
+    [data-nav-surface='glass'] .merek-dinamis-ikon {
+        filter: brightness(1.12) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    [data-nav-surface='glass'] .merek-dinamis-teks {
+        color: #FFFFFF;
+    }
+
+    /* Floating Slim Icon-Only Dock bergaya iOS Liquid Glass (Safari/Chrome fallback) */
+    .nav-bawah-kapsul {
+        -webkit-backdrop-filter: blur(40px) saturate(180%);
+        backdrop-filter: blur(40px) saturate(180%);
+    }
+}
+
+/* Scroll-reveal ringan berbasis IntersectionObserver (progressive enhancement) */
+.js-reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition: opacity 520ms var(--ease-card), transform 560ms var(--ease-card);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+.js-reveal-ready [data-reveal='scale'] {
+    transform: translate3d(0, 12px, 0) scale(0.985);
+}
+
+.js-reveal-ready [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Pulse halus saat Maks. Pengembalian tersinkronisasi otomatis */
+@keyframes m3-date-sync-pulse {
+    0% {
+        background-color: #D7EFE0;
+        box-shadow: 0 0 0 2px rgba(20, 83, 45, 0.22);
+    }
+    100% {
+        background-color: transparent;
+        box-shadow: 0 0 0 0 rgba(20, 83, 45, 0);
+    }
+}
+
+.m3-sync-flash {
+    animation: m3-date-sync-pulse 650ms var(--ease-organic);
+}
+
+/* Animasi masuk halaman ringan berbasis GPU untuk autentikasi */
+@keyframes m3-auth-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.m3-auth-enter {
+    animation: m3-auth-enter 420ms var(--ease-card) both;
+}
+
+.m3-auth-enter-delay {
+    animation: m3-auth-enter 460ms var(--ease-card) 70ms both;
+}
+
+/* Animasi pop halus untuk badge keranjang & notifikasi pesanan */
+@keyframes m3-badge-pop {
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.28);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.m3-badge-pop {
+    animation: m3-badge-pop 340ms var(--ease-card);
+}
+
+/* Animasi masuk toast Material You (floating top-right liquid glass) */
+@keyframes m3-toast-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -8px, 0) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.m3-toast-enter {
+    animation: m3-toast-in 300ms var(--ease-organic) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .js-reveal-ready [data-reveal],
+    .js-reveal-ready [data-reveal='scale'] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .m3-sync-flash,
+    .m3-auth-enter,
+    .m3-auth-enter-delay,
+    .m3-badge-pop,
+    .m3-toast-enter {
+        animation: none !important;
     }
 }

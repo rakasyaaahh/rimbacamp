@@ -13,6 +13,7 @@ use App\Http\Controllers\KatalogPublikController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\OfflineRentalController;
+use App\Http\Controllers\Pelanggan\ProfileController;
 use App\Http\Controllers\PenyewaanPelangganController;
 use App\Http\Controllers\VerifikasiPetugasController;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +53,9 @@ Route::middleware(['auth', 'peran:pelanggan'])->prefix('pelanggan')->name('pelan
     Route::post('/checkout/{alatCamping}', [PenyewaanPelangganController::class, 'simpanCheckout'])->name('checkout.simpan');
     Route::post('/cek-nik', [PenyewaanPelangganController::class, 'cekNikAjax'])->name('cek-nik');
     Route::get('/sewa-saya', [PenyewaanPelangganController::class, 'daftarSewaSaya'])->name('sewa-saya');
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
 });
 
 // Route Area Admin
@@ -82,6 +86,7 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
     Route::delete('/metode-pembayaran/{paymentMethod}', [PaymentMethodController::class, 'hapus'])->name('metode-pembayaran.destroy');
 
     Route::get('/denda', [KelolaDendaController::class, 'indeks'])->name('denda.index');
+    Route::put('/denda/aturan-keterlambatan', [KelolaDendaController::class, 'perbaruiAturan'])->name('denda.aturan');
     Route::post('/denda', [KelolaDendaController::class, 'simpan'])->name('denda.store');
     Route::put('/denda/{denda}', [KelolaDendaController::class, 'perbarui'])->name('denda.update');
     Route::patch('/denda/{denda}/lunasi', [KelolaDendaController::class, 'lunasi'])->name('denda.lunasi');
@@ -94,6 +99,7 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
 
     Route::get('/laporan', [LaporanTransaksiController::class, 'indeks'])->name('laporan.index');
     Route::get('/laporan/export', [LaporanTransaksiController::class, 'eksporExcel'])->name('laporan.export');
+    Route::get('/laporan/pdf', [LaporanTransaksiController::class, 'eksporPdf'])->name('laporan.pdf');
     Route::patch('/laporan/{penyewaan}/status', [LaporanTransaksiController::class, 'perbaruiStatus'])->name('laporan.status');
     Route::delete('/laporan/{penyewaan}', [LaporanTransaksiController::class, 'hapus'])->name('laporan.destroy');
 });
@@ -101,6 +107,7 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
 // Route Area Petugas & Admin
 Route::middleware(['auth', 'peran:petugas,admin'])->prefix('petugas')->name('petugas.')->group(function () {
     Route::get('/antrean', [VerifikasiPetugasController::class, 'daftarAntrean'])->name('antrean');
+    Route::get('/notifikasi-pesanan', [VerifikasiPetugasController::class, 'notifikasiPesanan'])->name('notifikasi-pesanan');
     Route::get('/verifikasi/{penyewaan}', [VerifikasiPetugasController::class, 'detailVerifikasi'])->name('verifikasi.detail');
     Route::get('/verifikasi/{penyewaan}/struk', [VerifikasiPetugasController::class, 'cetakStruk'])->name('verifikasi.struk');
     Route::patch('/verifikasi/{penyewaan}/setujui', [VerifikasiPetugasController::class, 'setujuiPesanan'])->name('verifikasi.setujui');

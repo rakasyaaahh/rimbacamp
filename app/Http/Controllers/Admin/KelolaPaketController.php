@@ -14,11 +14,18 @@ use Illuminate\View\View;
 
 class KelolaPaketController extends Controller
 {
-    // Tampilkan daftar paket sewa beserta isi perlengkapannya
+    // Tampilkan daftar paket sewa beserta isi perlengkapannya (tanpa payload Base64 gambar)
     public function indeks(): View
     {
-        $daftarPaket = PaketSewa::with('detailPaket.alat')->latest()->get();
-        $daftarAlat = AlatCamping::orderBy('nama_alat')->get();
+        $daftarPaket = PaketSewa::query()
+            ->select(['id', 'nama_paket', 'deskripsi', 'harga_paket', 'created_at', 'updated_at'])
+            ->with(['detailPaket.alat:id,nama_alat'])
+            ->latest()
+            ->get();
+
+        $daftarAlat = AlatCamping::select(['id', 'nama_alat'])
+            ->orderBy('nama_alat')
+            ->get();
 
         return view('admin.paket.index', compact('daftarPaket', 'daftarAlat'));
     }

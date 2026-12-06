@@ -25,14 +25,36 @@ class PenyewaanPelangganController extends Controller
     // Tampilkan halaman checkout langsung untuk 1 jenis alat
     public function formCheckout(Request $request, AlatCamping $alatCamping): View|RedirectResponse
     {
-        $alatCamping->load('kategori');
-        $tanggalSewa = $request->query('tanggal_sewa', Carbon::today()->toDateString());
-        $tanggalKembali = $request->query('tanggal_kembali', Carbon::tomorrow()->toDateString());
-        $jumlah = max(1, (int) $request->query('jumlah', 1));
+        $alatCamping->load('kategori:id,nama_kategori');
+        $hariIni = Carbon::today();
 
-        if (Carbon::parse($tanggalKembali)->lte(Carbon::parse($tanggalSewa))) {
-            $tanggalKembali = Carbon::parse($tanggalSewa)->addDay()->toDateString();
+        try {
+            $tglSewaObj = $request->filled('tanggal_sewa')
+                ? Carbon::parse((string) $request->query('tanggal_sewa'))->startOfDay()
+                : $hariIni->copy();
+        } catch (\Throwable) {
+            $tglSewaObj = $hariIni->copy();
         }
+
+        if ($tglSewaObj->lt($hariIni)) {
+            $tglSewaObj = $hariIni->copy();
+        }
+
+        try {
+            $tglKembaliObj = $request->filled('tanggal_kembali')
+                ? Carbon::parse((string) $request->query('tanggal_kembali'))->startOfDay()
+                : $tglSewaObj->copy()->addDay();
+        } catch (\Throwable) {
+            $tglKembaliObj = $tglSewaObj->copy()->addDay();
+        }
+
+        if ($tglKembaliObj->lte($tglSewaObj)) {
+            $tglKembaliObj = $tglSewaObj->copy()->addDay();
+        }
+
+        $tanggalSewa = $tglSewaObj->toDateString();
+        $tanggalKembali = $tglKembaliObj->toDateString();
+        $jumlah = max(1, (int) $request->query('jumlah', 1));
 
         $stokTersedia = $alatCamping->hitungStokTersedia($tanggalSewa, $tanggalKembali);
         if ($stokTersedia < $jumlah) {
@@ -82,10 +104,13 @@ class PenyewaanPelangganController extends Controller
         $tanggalKembali = $keranjang['tanggal_kembali'];
         $durasiHari = max(1, Carbon::parse($tanggalSewa)->diffInDays(Carbon::parse($tanggalKembali)));
 
-        $koleksiAlat = AlatCamping::with('kategori')
+        $koleksiAlat = AlatCamping::ringkasMedia()
+            ->with('kategori:id,nama_kategori')
             ->whereIn('id', array_keys($keranjang['items']))
             ->get()
             ->keyBy('id');
+
+        $stokBatch = AlatCamping::hitungStokTersediaBatch($koleksiAlat->values(), $tanggalSewa, $tanggalKembali);
 
         $daftarItemCheckout = collect();
         foreach ($keranjang['items'] as $alatId => $entry) {
@@ -96,7 +121,7 @@ class PenyewaanPelangganController extends Controller
             }
 
             $jumlah = (int) $entry['jumlah'];
-            $stokTersedia = $alat->hitungStokTersedia($tanggalSewa, $tanggalKembali);
+            $stokTersedia = (int) ($stokBatch[$alat->id] ?? 0);
             if ($stokTersedia < $jumlah) {
                 return redirect()->route('keranjang.index')
                     ->with('galat', "Stok {$alat->nama_alat} tidak mencukupi pada tanggal {$tanggalSewa} s/d {$tanggalKembali} (tersedia {$stokTersedia} unit).");
@@ -192,26 +217,47 @@ class PenyewaanPelangganController extends Controller
         );
     }
 
-    // Tampilkan halaman riwayat dan status sewa pelanggan
+    // Tampilkan halaman riwayat dan status sewa pelanggan (tanpa menarik kolom Base64)
     public function daftarSewaSaya(): View
     {
-        $daftarPenyewaan = Penyewaan::with(['detailPenyewaan.alat.kategori', 'petugas', 'paymentMethod'])
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->get();
+        $userId = Auth::id();
 
-        return view('pelanggan.sewa-saya', compact('daftarPenyewaan'));
+        $daftarPenyewaan = Penyewaan::tanpaMedia()
+            ->with([
+                'detailPenyewaan.alat:id,kategori_id,nama_alat',
+                'detailPenyewaan.alat.kategori:id,nama_kategori',
+                'petugas:id,nama_lengkap',
+                'paymentMethod:id,name',
+                'denda:id,penyewaan_id,jenis_denda,keterangan,nominal_denda,status_bayar',
+            ])
+            ->where('user_id', $userId)
+            ->latest()
+            ->paginate(10);
+
+        $hitunganStatus = Penyewaan::where('user_id', $userId)
+            ->selectRaw('status_sewa, COUNT(*) as total')
+            ->groupBy('status_sewa')
+            ->pluck('total', 'status_sewa');
+
+        $ringkasanSewa = [
+            'total' => (int) $hitunganStatus->sum(),
+            'berjalan' => (int) (($hitunganStatus['menunggu_acc'] ?? 0) + ($hitunganStatus['siap_diambil'] ?? 0) + ($hitunganStatus['sedang_disewa'] ?? 0)),
+            'selesai' => (int) ($hitunganStatus['selesai'] ?? 0),
+        ];
+
+        return view('pelanggan.sewa-saya', compact('daftarPenyewaan', 'ringkasanSewa'));
     }
 
     private function ambilMetodePembayaranAktif(): Collection
     {
-        $daftarMetode = PaymentMethod::aktif()
+        $daftarMetode = PaymentMethod::ringkasMedia()
+            ->aktif()
             ->where('type', '!=', 'cash')
             ->orderBy('id')
             ->get();
 
         if ($daftarMetode->isEmpty()) {
-            $daftarMetode = PaymentMethod::aktif()->orderBy('id')->get();
+            $daftarMetode = PaymentMethod::ringkasMedia()->aktif()->orderBy('id')->get();
         }
 
         return $daftarMetode;

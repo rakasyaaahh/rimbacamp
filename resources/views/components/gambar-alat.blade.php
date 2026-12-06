@@ -22,7 +22,8 @@
         src="{{ $sumberGambar }}"
         alt="{{ $alat->nama_alat }}"
         loading="lazy"
-        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        decoding="async"
+        class="h-full w-full object-cover transform-gpu transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         onerror="this.classList.add('opacity-0')"
     >
     {{ $slot }}

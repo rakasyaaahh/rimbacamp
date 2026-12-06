@@ -21,21 +21,24 @@
         this.modalTerbuka = true
     }
 }">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-zinc-600">Kelola kategori pengelompokan alat camping di katalog.</p>
-        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h2 class="text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">Kategori Alat</h2>
+            <p class="mt-1 text-sm text-[#4F6758]">Kelola kategori pengelompokan alat camping di katalog.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
             <a href="{{ route('admin.alat.index') }}" class="tombol-garis w-full sm:w-auto">Kelola Alat Katalog</a>
             <button type="button" @click="bukaTambah()" class="tombol-utama w-full sm:w-auto">
                 <x-ikon nama="tambah" kelas="h-4 w-4" />
-                Tambah Kategori
+                <span>Tambah Kategori</span>
             </button>
         </div>
     </div>
 
-    <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div class="kartu-tabel mt-6">
         <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                <thead class="border-b border-emerald-950/[0.06] bg-[#F7FAF7] text-[11px] font-semibold uppercase tracking-wider text-[#556B5D]">
                     <tr>
                         <th class="px-6 py-3">Nama Kategori</th>
                         <th class="px-6 py-3">Slug</th>
@@ -44,9 +47,9 @@
                         <th class="px-6 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-zinc-200">
+                <tbody class="divide-y divide-emerald-950/[0.06]">
                     @forelse ($daftarKategori as $kategori)
-                        <tr class="transition hover:bg-zinc-50/70">
+                        <tr class="transition-colors duration-150 hover:bg-[#F7FAF7]">
                             <td class="px-6 py-4 font-medium text-zinc-900">{{ $kategori->nama_kategori }}</td>
                             <td class="px-6 py-4 font-mono text-xs text-zinc-500">{{ $kategori->slug }}</td>
                             <td class="px-6 py-4 text-zinc-700 tabular-nums">{{ $kategori->alat_camping_count }} item</td>
@@ -79,11 +82,11 @@
     </div>
 
     {{-- Modal Tambah/Edit Kategori --}}
-    <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden shadow-xl">
-            <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
-                <h3 class="text-sm font-semibold text-zinc-900" x-text="modeEdit ? 'Edit Kategori Alat' : 'Tambah Kategori Alat'"></h3>
-                <button type="button" @click="modalTerbuka = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
+    <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/45 p-4 backdrop-blur-xs">
+        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.14)]">
+            <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-6 py-4">
+                <h3 class="text-sm font-semibold text-[#102A1B]" x-text="modeEdit ? 'Edit Kategori Alat' : 'Tambah Kategori Alat'"></h3>
+                <button type="button" @click="modalTerbuka = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>

@@ -3,12 +3,47 @@
 namespace App\Models;
 
 use App\Support\MediaHelper;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Penyewaan extends Model
 {
+    // Kolom non-media untuk query daftar agar kolom Base64 (bukti_bayar, foto_ktp_jaminan, settlement_proof) tidak ditarik
+    public const KOLOM_TANPA_MEDIA = [
+        'penyewaan.id',
+        'penyewaan.kode_booking',
+        'penyewaan.user_id',
+        'penyewaan.petugas_id',
+        'penyewaan.payment_method_id',
+        'penyewaan.tanggal_sewa',
+        'penyewaan.tanggal_kembali',
+        'penyewaan.tanggal_dikembalikan_aktual',
+        'penyewaan.hari_terlambat',
+        'penyewaan.pickup_at',
+        'penyewaan.tipe_pembayaran',
+        'penyewaan.payment_type',
+        'penyewaan.payment_status',
+        'penyewaan.total_harga',
+        'penyewaan.jumlah_dibayar',
+        'penyewaan.dp_amount',
+        'penyewaan.remaining_amount',
+        'penyewaan.settlement_method',
+        'penyewaan.settlement_note',
+        'penyewaan.settled_at',
+        'penyewaan.settled_by',
+        'penyewaan.status_sewa',
+        'penyewaan.is_offline',
+        'penyewaan.created_by',
+        'penyewaan.status_jaminan_ktp',
+        'penyewaan.ktp_physical_match',
+        'penyewaan.ktp_status',
+        'penyewaan.catatan_penolakan',
+        'penyewaan.catatan_kondisi',
+        'penyewaan.created_at',
+        'penyewaan.updated_at',
+    ];
     // Label tampilan status sewa dan jaminan KTP
     public const LABEL_STATUS = [
         'menunggu_acc' => 'Menunggu ACC',
@@ -34,6 +69,7 @@ class Penyewaan extends Model
         'tanggal_sewa',
         'tanggal_kembali',
         'tanggal_dikembalikan_aktual',
+        'hari_terlambat',
         'pickup_at',
         'tipe_pembayaran',
         'payment_type',
@@ -66,6 +102,7 @@ class Penyewaan extends Model
             'tanggal_sewa' => 'date',
             'tanggal_kembali' => 'date',
             'tanggal_dikembalikan_aktual' => 'date',
+            'hari_terlambat' => 'integer',
             'pickup_at' => 'datetime',
             'settled_at' => 'datetime',
             'is_offline' => 'boolean',
@@ -73,6 +110,16 @@ class Penyewaan extends Model
             'dp_amount' => 'integer',
             'remaining_amount' => 'integer',
         ];
+    }
+
+    // Scope query daftar tanpa menarik kolom Base64 besar dari Supabase (cukup flag boolean keberadaan berkas)
+    public function scopeTanpaMedia(Builder $query): Builder
+    {
+        return $query
+            ->select(self::KOLOM_TANPA_MEDIA)
+            ->selectRaw("CASE WHEN penyewaan.bukti_bayar IS NOT NULL AND penyewaan.bukti_bayar <> '' THEN 1 ELSE 0 END AS has_bukti_bayar")
+            ->selectRaw("CASE WHEN penyewaan.foto_ktp_jaminan IS NOT NULL AND penyewaan.foto_ktp_jaminan <> '' THEN 1 ELSE 0 END AS has_foto_ktp")
+            ->selectRaw("CASE WHEN penyewaan.settlement_proof IS NOT NULL AND penyewaan.settlement_proof <> '' THEN 1 ELSE 0 END AS has_settlement_proof");
     }
 
     // Relasi ke akun pelanggan penyewa

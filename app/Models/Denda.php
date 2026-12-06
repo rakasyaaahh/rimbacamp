@@ -59,4 +59,48 @@ class Denda extends Model
 
         return round(self::hitungNilaiUnit($penyewaan) * ($persenValid / 100));
     }
+
+    /**
+     * Ambil aturan tarif denda keterlambatan per hari dari tabel pengaturan.
+     *
+     * @return array{mode: string, persen: int, nominal: int}
+     */
+    public static function ambilAturanKeterlambatan(): array
+    {
+        $mode = Pengaturan::ambilNilai('denda_telat_mode', 'persen_tarif_harian');
+        if (! in_array($mode, ['persen_tarif_harian', 'nominal_tetap'], true)) {
+            $mode = 'persen_tarif_harian';
+        }
+
+        $persen = max(0, min(500, (int) Pengaturan::ambilNilai('denda_telat_persen', '100')));
+        $nominal = max(0, (int) Pengaturan::ambilNilai('denda_telat_nominal', '0'));
+
+        return [
+            'mode' => $mode,
+            'persen' => $persen,
+            'nominal' => $nominal,
+        ];
+    }
+
+    // Hitung tarif denda keterlambatan per hari untuk suatu transaksi
+    public static function hitungTarifTelatPerHari(Penyewaan $penyewaan): float
+    {
+        $aturan = self::ambilAturanKeterlambatan();
+
+        if ($aturan['mode'] === 'nominal_tetap') {
+            return (float) $aturan['nominal'];
+        }
+
+        return round(self::hitungTarifHarian($penyewaan) * ($aturan['persen'] / 100));
+    }
+
+    // Hitung total denda keterlambatan berdasarkan jumlah hari terlambat
+    public static function hitungDendaKeterlambatan(Penyewaan $penyewaan, int $hariTerlambat): float
+    {
+        if ($hariTerlambat <= 0) {
+            return 0.0;
+        }
+
+        return (float) ($hariTerlambat * self::hitungTarifTelatPerHari($penyewaan));
+    }
 }

@@ -15,7 +15,7 @@
 <div class="grid gap-6 lg:grid-cols-12 lg:gap-8">
     {{-- Informasi alat --}}
     <div class="space-y-6 lg:col-span-7">
-        <x-gambar-alat :alat="$alatCamping" kelas="aspect-[16/10]" class="rounded-xl border border-zinc-200/80">
+        <x-gambar-alat :alat="$alatCamping" kelas="aspect-[16/10]" class="rounded-2xl border border-emerald-950/[0.08] shadow-[0_2px_12px_rgb(15,40,25,0.03)]">
             <div class="absolute left-3 top-3 sm:left-4 sm:top-4">
                 <x-ketersediaan :sisa="$sisaHariIni" />
             </div>
@@ -27,17 +27,17 @@
             <p class="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base">{{ $alatCamping->deskripsi }}</p>
 
             <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
-                    <p class="text-xs text-zinc-500">Tarif harian</p>
-                    <p class="mt-1 text-base font-semibold text-zinc-900 tabular-nums">@rupiah($alatCamping->harga_per_hari)</p>
+                <div class="rounded-xl border border-emerald-950/[0.06] bg-[#F6F8F5] p-4">
+                    <p class="text-xs text-[#546C5D]">Tarif harian</p>
+                    <p class="mt-1 text-base font-semibold text-[#102A1B] tabular-nums">@rupiah($alatCamping->harga_per_hari)</p>
                 </div>
-                <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
-                    <p class="text-xs text-zinc-500">Total unit</p>
-                    <p class="mt-1 text-base font-semibold text-zinc-900 tabular-nums">{{ $alatCamping->stok_total }} unit</p>
+                <div class="rounded-xl border border-emerald-950/[0.06] bg-[#F6F8F5] p-4">
+                    <p class="text-xs text-[#546C5D]">Total unit</p>
+                    <p class="mt-1 text-base font-semibold text-[#102A1B] tabular-nums">{{ $alatCamping->stok_total }} unit</p>
                 </div>
-                <div class="col-span-2 rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4 sm:col-span-1">
-                    <p class="text-xs text-zinc-500">Sisa hari ini</p>
-                    <p class="mt-1 text-base font-semibold text-zinc-900 tabular-nums">{{ $sisaHariIni }} unit</p>
+                <div class="col-span-2 rounded-xl border border-emerald-950/[0.06] bg-[#F6F8F5] p-4 sm:col-span-1">
+                    <p class="text-xs text-[#546C5D]">Sisa hari ini</p>
+                    <p class="mt-1 text-base font-semibold text-[#102A1B] tabular-nums">{{ $sisaHariIni }} unit</p>
                 </div>
             </div>
 
@@ -114,7 +114,7 @@
             </form>
 
             @if (! auth()->check() || auth()->user()->peran === 'pelanggan')
-                <form id="form-tambah-keranjang-detail" action="{{ route('keranjang.tambah', $alatCamping) }}" method="POST" class="hidden">
+                <form id="form-tambah-keranjang-detail" action="{{ route('keranjang.tambah', $alatCamping) }}" method="POST" data-ajax-cart class="hidden">
                     @csrf
                     <input type="hidden" name="tanggal_sewa" :value="tglSewa">
                     <input type="hidden" name="tanggal_kembali" :value="tglKembali">
@@ -156,7 +156,7 @@
                     @if ($hasilSimulasi['cukup'])
                         <div class="mt-5 flex flex-col gap-2.5">
                             @if (! auth()->check() || auth()->user()->peran === 'pelanggan')
-                                <form action="{{ route('keranjang.tambah', $alatCamping) }}" method="POST">
+                                <form action="{{ route('keranjang.tambah', $alatCamping) }}" method="POST" data-ajax-cart>
                                     @csrf
                                     <input type="hidden" name="tanggal_sewa" value="{{ $hasilSimulasi['tanggal_sewa'] }}">
                                     <input type="hidden" name="tanggal_kembali" value="{{ $hasilSimulasi['tanggal_kembali'] }}">

@@ -3,26 +3,29 @@
 @section('judul', 'Laporan Transaksi')
 
 @section('konten')
-<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <p class="text-sm text-zinc-600">Rekap seluruh transaksi penyewaan online maupun walk-in dan status pembayaran pelanggan.</p>
-    <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h2 class="text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">Laporan Transaksi</h2>
+        <p class="mt-1 text-sm text-[#4F6758]">Rekap seluruh transaksi penyewaan online maupun walk-in dan status pembayaran pelanggan.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
         <a href="{{ route('petugas.offline.create') }}" class="tombol-utama w-full sm:w-auto">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
-            Input Pesanan Offline
+            <span>Input Pesanan Offline</span>
         </a>
         <a href="{{ route('admin.laporan.export', request()->only(['tanggal_mulai', 'tanggal_akhir', 'status_sewa'])) }}" class="tombol-garis w-full sm:w-auto">
             <x-ikon nama="unduh" kelas="h-4 w-4 text-[#14532D]" />
-            Export Excel (.xlsx)
+            <span>Export Excel (.xlsx)</span>
         </a>
-        <button type="button" onclick="window.print()" class="tombol-garis w-full sm:w-auto">
-            <x-ikon nama="laporan" kelas="h-4 w-4" />
-            Cetak Laporan
-        </button>
+        <a href="{{ route('admin.laporan.pdf', request()->query()) }}" target="_blank" rel="noopener" class="tombol-garis w-full sm:w-auto">
+            <x-ikon nama="laporan" kelas="h-4 w-4 text-[#14532D]" />
+            <span>Cetak Laporan (PDF)</span>
+        </a>
     </div>
 </div>
 
 {{-- Filter Laporan --}}
-<form action="{{ route('admin.laporan.index') }}" method="GET" class="mt-5 grid grid-cols-1 gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+<form action="{{ route('admin.laporan.index') }}" method="GET" class="kartu mt-5 grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
     <div>
         <label class="label-input">Dari Tanggal</label>
         <input type="date" name="tanggal_mulai" value="{{ $tanggalMulai }}" class="kolom-input">
@@ -46,34 +49,40 @@
     </div>
 </form>
 
-<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-    <div class="min-w-0 rounded-xl border border-[#E4E4E7] bg-white p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-2">
-            <span class="truncate text-xs font-medium text-zinc-500">Total Transaksi</span>
-            <x-ikon nama="laporan" kelas="h-4 w-4 shrink-0 text-zinc-400" />
+<div class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+    <div class="min-w-0 transform-gpu rounded-2xl border border-emerald-950/[0.08] bg-white p-4 shadow-[0_2px_12px_rgb(15,40,25,0.03)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#BFD6C7] hover:shadow-[0_10px_24px_-12px_rgba(20,83,45,0.12)] sm:p-5">
+        <div class="flex items-start justify-between gap-2">
+            <span class="text-[11px] font-medium leading-snug text-[#546C5D] sm:text-xs">Total Transaksi</span>
+            <span class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-900/[0.06] text-[#14532D] sm:inline-flex">
+                <x-ikon nama="laporan" kelas="h-[18px] w-[18px]" />
+            </span>
         </div>
-        <p class="mt-3 text-xl font-semibold tracking-tight text-zinc-900 tabular-nums sm:text-2xl">{{ $totalTransaksi }}</p>
+        <p class="mt-2.5 text-xl font-semibold tracking-tight text-[#102A1B] tabular-nums sm:mt-3 sm:text-2xl">{{ $totalTransaksi }}</p>
     </div>
-    <div class="min-w-0 rounded-xl border border-[#E4E4E7] bg-white p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-2">
-            <span class="truncate text-xs font-medium text-zinc-500">Transaksi Selesai</span>
-            <x-ikon nama="cek-lingkaran" kelas="h-4 w-4 shrink-0 text-zinc-400" />
+    <div class="min-w-0 transform-gpu rounded-2xl border border-emerald-950/[0.08] bg-white p-4 shadow-[0_2px_12px_rgb(15,40,25,0.03)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#BFD6C7] hover:shadow-[0_10px_24px_-12px_rgba(20,83,45,0.12)] sm:p-5">
+        <div class="flex items-start justify-between gap-2">
+            <span class="text-[11px] font-medium leading-snug text-[#546C5D] sm:text-xs">Transaksi Selesai</span>
+            <span class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-900/[0.06] text-[#14532D] sm:inline-flex">
+                <x-ikon nama="cek-lingkaran" kelas="h-[18px] w-[18px]" />
+            </span>
         </div>
-        <p class="mt-3 text-xl font-semibold tracking-tight text-zinc-900 tabular-nums sm:text-2xl">{{ $transaksiSelesai }}</p>
+        <p class="mt-2.5 text-xl font-semibold tracking-tight text-[#102A1B] tabular-nums sm:mt-3 sm:text-2xl">{{ $transaksiSelesai }}</p>
     </div>
-    <div class="min-w-0 rounded-xl border border-[#E4E4E7] bg-white p-4 sm:p-5">
-        <div class="flex items-center justify-between gap-2">
-            <span class="truncate text-xs font-medium text-zinc-500">Total Pembayaran Masuk</span>
-            <x-ikon nama="uang" kelas="h-4 w-4 shrink-0 text-zinc-400" />
+    <div class="col-span-2 min-w-0 transform-gpu rounded-2xl border border-emerald-950/[0.08] bg-white p-4 shadow-[0_2px_12px_rgb(15,40,25,0.03)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#BFD6C7] hover:shadow-[0_10px_24px_-12px_rgba(20,83,45,0.12)] sm:p-5 lg:col-span-1">
+        <div class="flex items-start justify-between gap-2">
+            <span class="text-[11px] font-medium leading-snug text-[#546C5D] sm:text-xs">Total Pembayaran Masuk</span>
+            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-900/[0.06] text-[#14532D]">
+                <x-ikon nama="uang" kelas="h-[18px] w-[18px]" />
+            </span>
         </div>
-        <p class="mt-3 break-words text-xl font-semibold tracking-tight text-zinc-900 tabular-nums sm:text-2xl">@rupiah($totalPemasukan)</p>
+        <p class="mt-2.5 break-words text-xl font-semibold tracking-tight text-[#102A1B] tabular-nums sm:mt-3 sm:text-2xl">@rupiah($totalPemasukan)</p>
     </div>
 </div>
 
-<div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+<div class="kartu-tabel mt-6">
     <div class="w-full overflow-x-auto">
         <table class="w-full text-left text-sm">
-            <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+            <thead class="border-b border-emerald-950/[0.06] bg-[#F7FAF7] text-[11px] font-semibold uppercase tracking-wider text-[#556B5D]">
                 <tr>
                     <th class="px-6 py-3">Kode Booking</th>
                     <th class="px-6 py-3">Pelanggan</th>
@@ -84,16 +93,16 @@
                     <th class="px-6 py-3 text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-zinc-200">
+            <tbody class="divide-y divide-emerald-950/[0.06]">
                 @forelse ($daftarTransaksi as $sewa)
                     @php
                         $dpBelumLunas = $sewa->adalahDpBelumLunas();
                     @endphp
-                    <tr class="transition hover:bg-zinc-50/70">
-                        <td class="whitespace-nowrap px-6 py-4 font-mono text-xs font-medium text-zinc-900">
+                    <tr class="transition-colors duration-150 hover:bg-[#F7FAF7]">
+                        <td class="whitespace-nowrap px-6 py-4 font-mono text-xs font-medium text-[#102A1B]">
                             {{ $sewa->kode_booking }}
                             @if ($sewa->is_offline)
-                                <span class="ml-1 rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-sans text-[10px] font-medium text-zinc-700">Walk-in</span>
+                                <span class="ml-1 rounded-full bg-[#E8F1EB] px-2 py-0.5 font-sans text-[10px] font-semibold text-[#133A22]">Walk-in</span>
                             @endif
                         </td>
                         <td class="whitespace-nowrap px-6 py-4 text-zinc-800">{{ $sewa->pelanggan->nama_lengkap ?? '-' }}</td>
@@ -112,12 +121,26 @@
                             @else
                                 <p class="text-xs text-zinc-500">{{ strtoupper($sewa->tipe_pembayaran) }} &middot; Total @rupiah($sewa->total_harga)</p>
                             @endif
+                            @if ($sewa->denda->isNotEmpty())
+                                @php
+                                    $telatRow = (float) $sewa->denda->where('jenis_denda', 'keterlambatan')->sum('nominal_denda');
+                                    $rusakRow = (float) $sewa->denda->where('jenis_denda', 'kerusakan')->sum('nominal_denda');
+                                @endphp
+                                <div class="mt-1 flex flex-wrap gap-1">
+                                    @if ($telatRow > 0)
+                                        <span class="inline-flex items-center rounded-full bg-[#FEF3DC] px-2 py-0.5 text-[10px] font-semibold text-[#854D0E]">Telat: @rupiah($telatRow)</span>
+                                    @endif
+                                    @if ($rusakRow > 0)
+                                        <span class="inline-flex items-center rounded-full bg-[#FFE4E6] px-2 py-0.5 text-[10px] font-semibold text-[#9F1239]">Rusak: @rupiah($rusakRow)</span>
+                                    @endif
+                                </div>
+                            @endif
                         </td>
                         <td class="whitespace-nowrap px-6 py-4">
                             <form action="{{ route('admin.laporan.status', $sewa) }}" method="POST">
                                 @csrf
                                 @method('PATCH')
-                                <select name="status_sewa" onchange="this.form.submit()" class="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-800 focus:border-[#14532D] focus:outline-none">
+                                <select name="status_sewa" onchange="this.form.submit()" class="rounded-xl border border-[#D2E0D6] bg-[#F6F8F5] px-3 py-1.5 text-xs font-medium text-[#102A1B] focus:border-[#14532D] focus:bg-white focus:outline-none">
                                     @foreach (['menunggu_acc' => 'Menunggu ACC', 'siap_diambil' => 'Siap Diambil', 'sedang_disewa' => 'Sedang Disewa', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak', 'dibatalkan' => 'Dibatalkan'] as $kode => $label)
                                         <option value="{{ $kode }}" @selected($sewa->status_sewa === $kode) @disabled($kode === 'selesai' && $dpBelumLunas)>
                                             {{ ($kode === 'selesai' && $dpBelumLunas) ? 'Selesai (Lunasi DP dahulu)' : $label }}
@@ -154,5 +177,10 @@
             </tbody>
         </table>
     </div>
+    @if ($daftarTransaksi->hasPages())
+        <div class="border-t border-emerald-950/[0.06] px-6 py-4">
+            {{ $daftarTransaksi->links() }}
+        </div>
+    @endif
 </div>
 @endsection

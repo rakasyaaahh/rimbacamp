@@ -67,38 +67,119 @@
         this.modalTerbuka = true
     }
 }">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-zinc-600">Standar ketentuan ganti rugi kerusakan berbasis persentase dan pencatatan denda pelanggan.</p>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h2 class="text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">Kelola Denda</h2>
+            <p class="mt-1 text-sm text-[#4F6758]">Standar ketentuan ganti rugi kerusakan berbasis persentase dan pencatatan denda pelanggan.</p>
+        </div>
         <button type="button" @click="bukaTambah()" class="tombol-utama w-full sm:w-auto">
             <x-ikon nama="tambah" kelas="h-4 w-4" />
-            Tambah Denda
+            <span>Tambah Denda</span>
         </button>
     </div>
 
-    {{-- Standar Ketentuan Persentase Denda Toko --}}
-    <div class="mt-6 rounded-xl border border-zinc-200 bg-white p-4 sm:p-5">
-        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+    {{-- Pengaturan Tarif Denda Keterlambatan / Hari --}}
+    <form
+        action="{{ route('admin.denda.aturan') }}"
+        method="POST"
+        x-data="{ modeTelat: '{{ $aturanKeterlambatan['mode'] }}' }"
+        class="kartu mt-6 p-4 sm:p-5"
+    >
+        @csrf
+        @method('PUT')
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 class="text-sm font-semibold text-zinc-900">Standar Ketentuan Ganti Rugi & Denda Toko</h2>
-                <p class="text-xs text-zinc-500">Nilai taksiran ganti unit baru ditetapkan sebesar 10x tarif sewa harian alat yang disewa. Denda keterlambatan sebesar 100% tarif harian per hari.</p>
+                <h3 class="text-sm font-semibold text-[#102A1B]">Pengaturan Tarif Denda Keterlambatan / Hari</h3>
+                <p class="mt-0.5 text-xs text-[#546C5D]">Digunakan otomatis oleh sistem saat Petugas atau Admin memproses pengembalian terlambat.</p>
+            </div>
+            <span class="inline-flex w-fit items-center rounded-full border border-[#14532D]/15 bg-[#DCF1E3] px-3 py-1 text-xs font-semibold text-[#14532D]">
+                {{ $aturanKeterlambatan['mode'] === 'nominal_tetap' ? 'Tarif Tetap: Rp '.number_format($aturanKeterlambatan['nominal'], 0, ',', '.').'/hari' : $aturanKeterlambatan['persen'].'% Tarif Harian/hari' }}
+            </span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+            <div class="sm:col-span-5">
+                <label for="denda_telat_mode" class="label-input">Skema Perhitungan</label>
+                <select id="denda_telat_mode" name="denda_telat_mode" x-model="modeTelat" class="kolom-input">
+                    <option value="persen_tarif_harian">Persentase dari Tarif Sewa Harian Transaksi</option>
+                    <option value="nominal_tetap">Nominal Tetap per Hari (Rp)</option>
+                </select>
+            </div>
+
+            <div x-show="modeTelat === 'persen_tarif_harian'" class="sm:col-span-4">
+                <label for="denda_telat_persen" class="label-input">Persentase Denda / Hari (%)</label>
+                <input type="number" id="denda_telat_persen" name="denda_telat_persen" value="{{ old('denda_telat_persen', $aturanKeterlambatan['persen']) }}" min="0" max="500" class="kolom-input font-mono tabular-nums">
+            </div>
+
+            <div x-show="modeTelat === 'nominal_tetap'" x-cloak class="sm:col-span-4">
+                <label for="denda_telat_nominal" class="label-input">Nominal Tetap / Hari (Rp)</label>
+                <input type="number" id="denda_telat_nominal" name="denda_telat_nominal" value="{{ old('denda_telat_nominal', $aturanKeterlambatan['nominal']) }}" min="0" class="kolom-input font-mono tabular-nums" placeholder="25000">
+            </div>
+
+            <div class="sm:col-span-3">
+                <button type="submit" class="tombol-utama w-full">Simpan Aturan</button>
             </div>
         </div>
-        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    </form>
+
+    {{-- Standar Ketentuan Persentase Denda Toko --}}
+    <div class="kartu mt-5 p-4 sm:p-5">
+        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h3 class="text-sm font-semibold text-[#102A1B]">Standar Ketentuan Ganti Rugi Kerusakan</h3>
+                <p class="mt-0.5 text-xs text-[#546C5D]">Nilai taksiran ganti unit baru ditetapkan sebesar 10x tarif sewa harian alat yang disewa.</p>
+            </div>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             @foreach ($skalaKerusakan as $persen => $detailSkala)
-                <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-3.5">
-                    <span class="inline-block rounded-md bg-zinc-900 px-2 py-0.5 font-mono text-xs font-semibold text-white">{{ $persen }}%</span>
-                    <p class="mt-2 text-xs font-semibold text-zinc-900">{{ $detailSkala['label'] }}</p>
-                    <p class="mt-1 text-[11px] leading-relaxed text-zinc-600">{{ $detailSkala['rincian'] }}</p>
+                <div class="rounded-xl border border-emerald-950/[0.06] bg-[#F6F8F5] p-3.5">
+                    <span class="inline-block rounded-full bg-[#14532D] px-2.5 py-0.5 font-mono text-xs font-semibold text-white">{{ $persen }}%</span>
+                    <p class="mt-2 text-xs font-semibold text-[#102A1B]">{{ $detailSkala['label'] }}</p>
+                    <p class="mt-1 text-[11px] leading-relaxed text-[#546C5D]">{{ $detailSkala['rincian'] }}</p>
                 </div>
             @endforeach
         </div>
     </div>
 
+    {{-- Filter Jenis Denda --}}
+    <div class="mt-6 flex flex-wrap items-center gap-2">
+        <a
+            href="{{ route('admin.denda.index') }}"
+            @class([
+                'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-200',
+                'border-[#14532D] bg-[#14532D] text-white' => ! $jenisDendaFilter,
+                'border-emerald-950/[0.08] bg-white text-[#4F6758] hover:bg-[#F3F8F4]' => $jenisDendaFilter,
+            ])
+        >
+            Semua Jenis
+        </a>
+        <a
+            href="{{ route('admin.denda.index', ['jenis_denda' => 'keterlambatan']) }}"
+            @class([
+                'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-200',
+                'border-amber-700 bg-amber-700 text-white' => $jenisDendaFilter === 'keterlambatan',
+                'border-emerald-950/[0.08] bg-white text-[#4F6758] hover:bg-[#FEF3DC]/60' => $jenisDendaFilter !== 'keterlambatan',
+            ])
+        >
+            Keterlambatan
+        </a>
+        <a
+            href="{{ route('admin.denda.index', ['jenis_denda' => 'kerusakan']) }}"
+            @class([
+                'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-200',
+                'border-rose-700 bg-rose-700 text-white' => $jenisDendaFilter === 'kerusakan',
+                'border-emerald-950/[0.08] bg-white text-[#4F6758] hover:bg-[#FFE4E6]/60' => $jenisDendaFilter !== 'kerusakan',
+            ])
+        >
+            Kerusakan
+        </a>
+    </div>
+
     {{-- Tabel Catatan Denda --}}
-    <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div class="kartu-tabel mt-4">
         <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                <thead class="border-b border-emerald-950/[0.06] bg-[#F7FAF7] text-[11px] font-semibold uppercase tracking-wider text-[#556B5D]">
                     <tr>
                         <th class="px-6 py-3">Kode Booking</th>
                         <th class="px-6 py-3">Pelanggan</th>
@@ -109,19 +190,27 @@
                         <th class="px-6 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-zinc-200">
+                <tbody class="divide-y divide-emerald-950/[0.06]">
                     @forelse ($daftarDenda as $denda)
-                        <tr class="transition hover:bg-zinc-50/70">
+                        <tr class="transition-colors duration-150 hover:bg-[#F7FAF7]">
                             <td class="whitespace-nowrap px-6 py-4 font-mono text-xs font-medium text-zinc-900">{{ $denda->penyewaan->kode_booking ?? '-' }}</td>
                             <td class="whitespace-nowrap px-6 py-4 text-zinc-800">{{ $denda->penyewaan->pelanggan->nama_lengkap ?? '-' }}</td>
-                            <td class="whitespace-nowrap px-6 py-4 capitalize text-zinc-600">{{ $denda->jenis_denda }}</td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <span @class([
+                                    'inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold capitalize',
+                                    'border-amber-900/10 bg-[#FEF3DC] text-[#854D0E]' => $denda->jenis_denda === 'keterlambatan',
+                                    'border-rose-900/10 bg-[#FFE4E6] text-[#9F1239]' => $denda->jenis_denda === 'kerusakan',
+                                ])>
+                                    {{ $denda->jenis_denda }}
+                                </span>
+                            </td>
                             <td class="px-6 py-4 text-zinc-600">{{ $denda->keterangan }}</td>
                             <td class="whitespace-nowrap px-6 py-4 font-medium text-zinc-900 tabular-nums">@rupiah($denda->nominal_denda)</td>
                             <td class="whitespace-nowrap px-6 py-4">
                                 <span @class([
-                                    'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium',
-                                    'border-emerald-200/80 bg-emerald-50/70 text-[#14532D]' => $denda->status_bayar === 'lunas',
-                                    'border-amber-200/80 bg-amber-50/70 text-amber-800' => $denda->status_bayar !== 'lunas',
+                                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium',
+                                    'border-[#14532D]/15 bg-[#DCF1E3] text-[#14532D]' => $denda->status_bayar === 'lunas',
+                                    'border-amber-900/10 bg-[#FEF3DC] text-[#854D0E]' => $denda->status_bayar !== 'lunas',
                                 ])>
                                     {{ $denda->status_bayar === 'lunas' ? 'Lunas' : 'Belum Lunas' }}
                                 </span>
@@ -158,14 +247,19 @@
                 </tbody>
             </table>
         </div>
+        @if ($daftarDenda->hasPages())
+            <div class="border-t border-emerald-950/[0.06] px-6 py-4">
+                {{ $daftarDenda->links() }}
+            </div>
+        @endif
     </div>
 
     {{-- Modal Tambah/Edit Denda dengan Kalkulator Otomatis --}}
-    <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden shadow-xl">
-            <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
-                <h3 class="text-sm font-semibold text-zinc-900" x-text="modeEdit ? 'Edit Catatan Denda' : 'Tambah Catatan Denda'"></h3>
-                <button type="button" @click="modalTerbuka = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
+    <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/45 p-4 backdrop-blur-xs">
+        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.14)]">
+            <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-6 py-4">
+                <h3 class="text-sm font-semibold text-[#102A1B]" x-text="modeEdit ? 'Edit Catatan Denda' : 'Tambah Catatan Denda'"></h3>
+                <button type="button" @click="modalTerbuka = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>
@@ -202,7 +296,7 @@
                 </div>
 
                 {{-- Kalkulator Otomatis Persentase Kerusakan atau Hari Keterlambatan --}}
-                <div x-show="penyewaanId" class="rounded-lg border border-zinc-200 bg-[#F7F8F7] p-4">
+                <div x-show="penyewaanId" class="rounded-xl border border-emerald-950/[0.06] bg-[#F6F8F5] p-4">
                     <div class="flex items-center justify-between text-xs text-zinc-600">
                         <span>Taksiran Nilai Unit (10x Sewa Harian)</span>
                         <strong class="text-zinc-900 tabular-nums" x-text="formatRp(infoSewa.nilai_unit)"></strong>

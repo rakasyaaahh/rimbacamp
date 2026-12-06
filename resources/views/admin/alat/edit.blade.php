@@ -9,9 +9,10 @@
 </a>
 
 <div class="mt-4 max-w-3xl">
-    <p class="text-sm text-zinc-600">Perbarui detail, tarif sewa, jumlah stok, atau foto untuk <span class="font-medium text-zinc-900">{{ $alatCamping->nama_alat }}</span>.</p>
+    <h2 class="text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">Edit Alat Camping</h2>
+    <p class="mt-1 text-sm text-[#4F6758]">Perbarui detail, tarif sewa, jumlah stok, atau foto untuk <span class="font-medium text-stone-900">{{ $alatCamping->nama_alat }}</span>.</p>
 
-    <form action="{{ route('admin.alat.update', $alatCamping) }}" method="POST" enctype="multipart/form-data" class="kartu mt-5 space-y-5 p-6 sm:p-8">
+    <form action="{{ route('admin.alat.update', $alatCamping) }}" method="POST" enctype="multipart/form-data" class="kartu mt-5 space-y-5 p-5 sm:p-8">
         @csrf
         @method('PUT')
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -53,13 +54,13 @@
         @if ($alatCamping->gambar_url)
             <div>
                 <span class="label-input">Foto Saat Ini</span>
-                <img src="{{ $alatCamping->gambar_url }}" alt="{{ $alatCamping->nama_alat }}" class="h-36 rounded-lg border border-zinc-200 object-cover">
+                <img src="{{ $alatCamping->gambar_url }}" alt="{{ $alatCamping->nama_alat }}" class="h-36 rounded-xl border border-emerald-950/[0.08] object-cover">
             </div>
         @endif
 
         <x-unggah-berkas nama="gambar" label="Ganti Foto Alat (Opsional)" :wajib="false" />
 
-        <div class="flex flex-col-reverse gap-3 border-t border-zinc-200/80 pt-5 sm:flex-row sm:items-center sm:justify-end">
+        <div class="flex flex-col-reverse gap-3 border-t border-emerald-950/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-end">
             <a href="{{ route('admin.alat.index') }}" class="tombol-garis w-full sm:w-auto">Batal</a>
             <button type="submit" class="tombol-utama w-full sm:w-auto">Simpan Perubahan</button>
         </div>

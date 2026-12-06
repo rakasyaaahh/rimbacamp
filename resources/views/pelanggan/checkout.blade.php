@@ -62,7 +62,7 @@
         {{-- Langkah 1: Pembayaran & Metode Pembayaran --}}
         <section class="kartu p-4 sm:p-6">
             <div class="flex items-center gap-3">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14532D] text-xs font-semibold text-white tabular-nums">1</span>
+                <span class="flex h-7 w-7 items-center justify-center rounded-xl bg-[#14532D] text-xs font-semibold text-white tabular-nums">1</span>
                 <div>
                     <h2 class="text-sm font-semibold text-zinc-900">Skema & Metode Pembayaran</h2>
                     <p class="text-xs text-zinc-500">Pilih pembayaran lunas atau DP 50%, lalu pilih metode tujuan pembayaran.</p>
@@ -73,12 +73,12 @@
                 @foreach (['lunas' => ['Bayar Lunas', '100% dari total', $totalHarga], 'dp' => ['Bayar DP', '50% sekarang, sisa di toko', $totalHarga * 0.5]] as $nilaiTipe => [$judulTipe, $ketTipe, $nominalTipe])
                     <label class="relative cursor-pointer">
                         <input type="radio" name="tipe_pembayaran" value="{{ $nilaiTipe }}" data-nominal="@rupiah($nominalTipe)" @checked(old('tipe_pembayaran', 'lunas') === $nilaiTipe) class="peer sr-only">
-                        <div class="h-full rounded-xl border border-zinc-200 p-4 transition peer-checked:border-[#14532D] peer-checked:bg-emerald-50/40 peer-checked:ring-1 peer-checked:ring-[#14532D]">
-                            <p class="text-sm font-semibold text-zinc-900">{{ $judulTipe }}</p>
-                            <p class="text-xs text-zinc-500">{{ $ketTipe }}</p>
-                            <p class="mt-3 text-lg font-semibold text-zinc-900 tabular-nums">@rupiah($nominalTipe)</p>
+                        <div class="h-full rounded-xl border border-emerald-950/[0.08] p-4 transition-[border-color,background-color] duration-200 peer-checked:border-[#14532D] peer-checked:bg-[#EAF5EE]/60 peer-checked:ring-1 peer-checked:ring-[#14532D]">
+                            <p class="text-sm font-semibold text-[#102A1B]">{{ $judulTipe }}</p>
+                            <p class="text-xs text-[#546C5D]">{{ $ketTipe }}</p>
+                            <p class="mt-3 text-lg font-semibold text-[#102A1B] tabular-nums">@rupiah($nominalTipe)</p>
                         </div>
-                        <span class="absolute right-3.5 top-3.5 hidden h-5 w-5 items-center justify-center rounded-md bg-[#14532D] text-white peer-checked:flex">
+                        <span class="absolute right-3.5 top-3.5 hidden h-5 w-5 items-center justify-center rounded-full bg-[#14532D] text-white peer-checked:flex">
                             <x-ikon nama="cek" kelas="h-3 w-3" />
                         </span>
                     </label>
@@ -104,7 +104,7 @@
                                     required
                                     class="peer sr-only"
                                 >
-                                <div class="rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 transition peer-checked:border-[#14532D] peer-checked:bg-emerald-50/40 peer-checked:ring-1 peer-checked:ring-[#14532D]">
+                                <div class="rounded-xl border border-emerald-950/[0.08] bg-white px-3.5 py-2.5 transition-[border-color,background-color] duration-200 peer-checked:border-[#14532D] peer-checked:bg-[#EAF5EE]/60 peer-checked:ring-1 peer-checked:ring-[#14532D]">
                                     <p class="truncate text-xs font-semibold text-zinc-900">{{ $metode->name }}</p>
                                     <p class="mt-0.5 text-[11px] text-zinc-500">{{ $metode->labelTipe() }}</p>
                                 </div>
@@ -114,7 +114,7 @@
 
                     {{-- Detail Metode Pembayaran Terpilih --}}
                     <template x-if="metodeAktif">
-                        <div class="mt-4 rounded-xl border border-zinc-200 bg-[#F7F8F7] p-4">
+                        <div class="mt-4 rounded-xl border border-emerald-950/[0.07] bg-[#F6F8F5] p-4">
                             {{-- Tampilan QRIS --}}
                             <template x-if="metodeAktif.type === 'qris'">
                                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -195,7 +195,7 @@
         {{-- Langkah 2: Identitas KTP --}}
         <section class="kartu p-4 sm:p-6">
             <div class="flex items-center gap-3">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14532D] text-xs font-semibold text-white tabular-nums">2</span>
+                <span class="flex h-7 w-7 items-center justify-center rounded-xl bg-[#14532D] text-xs font-semibold text-white tabular-nums">2</span>
                 <div>
                     <h2 class="text-sm font-semibold text-zinc-900">Identitas Jaminan</h2>
                     <p class="text-xs text-zinc-500">Masukkan NIK dan unggah foto KTP asli Anda.</p>
@@ -230,11 +230,11 @@
         {{-- Langkah 3: Persetujuan --}}
         <section class="kartu p-4 sm:p-6">
             <div class="flex items-center gap-3">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14532D] text-xs font-semibold text-white tabular-nums">3</span>
-                <h2 class="text-sm font-semibold text-zinc-900">Persetujuan</h2>
+                <span class="flex h-7 w-7 items-center justify-center rounded-xl bg-[#14532D] text-xs font-semibold text-white tabular-nums">3</span>
+                <h2 class="text-sm font-semibold text-[#102A1B]">Persetujuan</h2>
             </div>
 
-            <label class="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 p-4 transition has-[:checked]:border-[#14532D] has-[:checked]:bg-emerald-50/40">
+            <label class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-950/[0.08] p-4 transition-[border-color,background-color] duration-200 has-[:checked]:border-[#14532D] has-[:checked]:bg-[#EAF5EE]/60">
                 <input type="checkbox" id="setuju_ketentuan" name="setuju_ketentuan" value="1" required @checked(old('setuju_ketentuan')) class="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-[#14532D]">
                 <span class="flex-1">
                     <span class="block text-sm font-medium text-zinc-900">Saya menyetujui Ketentuan Penyewaan RimbaCamp</span>
@@ -316,15 +316,15 @@
     </aside>
 
     {{-- Modal Perbesar Kode QRIS --}}
-    <div x-show="modalQris" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs">
-        <div @click.outside="modalQris = false" class="kartu w-full max-w-sm overflow-hidden p-5 text-center shadow-xl">
+    <div x-show="modalQris" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/55 p-4 backdrop-blur-xs">
+        <div @click.outside="modalQris = false" class="kartu max-h-[90dvh] w-full max-w-sm overflow-y-auto p-5 text-center shadow-[0_18px_44px_rgba(15,40,25,0.18)]">
             <div class="flex items-center justify-between pb-3">
-                <h3 class="text-sm font-semibold text-zinc-900" x-text="metodeAktif?.name"></h3>
-                <button type="button" @click="modalQris = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
+                <h3 class="text-sm font-semibold text-[#102A1B]" x-text="metodeAktif?.name"></h3>
+                <button type="button" @click="modalQris = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>
-            <div class="rounded-lg border border-zinc-200 bg-white p-4">
+            <div class="rounded-xl border border-emerald-950/[0.08] bg-white p-4">
                 <img :src="metodeAktif?.qris_url" :alt="metodeAktif?.name" class="mx-auto max-h-80 object-contain">
             </div>
             <div class="mt-4 flex gap-2">
@@ -336,40 +336,40 @@
 </form>
 
 {{-- Modal Pernyataan dan Ketentuan Pelanggan --}}
-<div id="modal-pernyataan" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 p-3 backdrop-blur-xs sm:p-4" role="dialog" aria-modal="true" aria-labelledby="judul-modal-pernyataan">
-    <div class="kartu flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden shadow-xl">
-        <div class="flex items-center justify-between border-b border-zinc-200 px-4 py-3.5 sm:px-6 sm:py-4">
+<div id="modal-pernyataan" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07150D]/50 p-3 backdrop-blur-xs sm:p-4" role="dialog" aria-modal="true" aria-labelledby="judul-modal-pernyataan">
+    <div class="kartu flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.18)]">
+        <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-4 py-3.5 sm:px-6 sm:py-4">
             <div class="flex items-center gap-2.5">
                 <x-ikon nama="tameng" kelas="h-5 w-5 text-[#14532D]" />
-                <h3 id="judul-modal-pernyataan" class="text-sm font-semibold text-zinc-900 sm:text-base">Pernyataan & Ketentuan Pelanggan</h3>
+                <h3 id="judul-modal-pernyataan" class="text-sm font-semibold text-[#102A1B] sm:text-base">Pernyataan &amp; Ketentuan Pelanggan</h3>
             </div>
-            <button type="button" id="tombol-tutup-modal" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-900" aria-label="Tutup">
+            <button type="button" id="tombol-tutup-modal" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]" aria-label="Tutup">
                 <x-ikon nama="silang" kelas="h-4 w-4" />
             </button>
         </div>
 
-        <div class="space-y-4 overflow-y-auto px-4 py-4 text-sm leading-relaxed text-zinc-600 sm:px-6 sm:py-5">
-            <p class="font-medium text-zinc-900">Dengan mengajukan penyewaan alat camping di RimbaCamp, saya sebagai pelanggan menyatakan dan menyetujui seluruh ketentuan berikut ini:</p>
+        <div class="space-y-4 overflow-y-auto px-4 py-4 text-sm leading-relaxed text-[#4F6758] sm:px-6 sm:py-5">
+            <p class="font-medium text-[#102A1B]">Dengan mengajukan penyewaan alat camping di RimbaCamp, saya sebagai pelanggan menyatakan dan menyetujui seluruh ketentuan berikut ini:</p>
 
-            <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
-                <h4 class="font-semibold text-zinc-900">1. Pengambilan dan Pengembalian di Toko (Self-Pickup)</h4>
-                <p class="mt-1 text-xs leading-relaxed text-zinc-600">Seluruh proses pengambilan maupun pengembalian perlengkapan wajib dilakukan secara langsung di toko fisik RimbaCamp sesuai tanggal sewa dan tanggal kembali yang tertera pada pesanan. Pelanggan wajib memeriksa kondisi serta jumlah kelengkapan standar bersama petugas saat serah terima berlangsung.</p>
+            <div class="rounded-xl border border-emerald-950/[0.06] bg-[#F6F8F5] p-4">
+                <h4 class="font-semibold text-[#102A1B]">1. Pengambilan dan Pengembalian di Toko (Self-Pickup)</h4>
+                <p class="mt-1 text-xs leading-relaxed text-[#4F6758]">Seluruh proses pengambilan maupun pengembalian perlengkapan wajib dilakukan secara langsung di toko fisik RimbaCamp sesuai tanggal sewa dan tanggal kembali yang tertera pada pesanan. Pelanggan wajib memeriksa kondisi serta jumlah kelengkapan standar bersama petugas saat serah terima berlangsung.</p>
             </div>
 
-            <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
-                <h4 class="font-semibold text-zinc-900">2. Penyerahan Jaminan KTP Fisik Asli</h4>
-                <p class="mt-1 text-xs leading-relaxed text-zinc-600">Pelanggan wajib menyerahkan satu kartu KTP fisik asli yang masih berlaku dan sesuai dengan nomor 16 digit NIK yang diisikan pada formulir checkout. Identitas selain KTP tidak dapat diterima sebagai jaminan. KTP fisik akan disimpan secara aman oleh pihak toko selama masa sewa dan dikembalikan setelah seluruh alat kembali dalam kondisi lengkap.</p>
+            <div class="rounded-xl border border-emerald-950/[0.06] bg-[#F6F8F5] p-4">
+                <h4 class="font-semibold text-[#102A1B]">2. Penyerahan Jaminan KTP Fisik Asli</h4>
+                <p class="mt-1 text-xs leading-relaxed text-[#4F6758]">Pelanggan wajib menyerahkan satu kartu KTP fisik asli yang masih berlaku dan sesuai dengan nomor 16 digit NIK yang diisikan pada formulir checkout. Identitas selain KTP tidak dapat diterima sebagai jaminan. KTP fisik akan disimpan secara aman oleh pihak toko selama masa sewa dan dikembalikan setelah seluruh alat kembali dalam kondisi lengkap.</p>
             </div>
 
-            <div class="rounded-lg border border-zinc-200/80 bg-[#F7F8F7] p-4">
-                <h4 class="font-semibold text-zinc-900">3. Tanggung Jawab Kelengkapan, Kerusakan, dan Keterlambatan</h4>
-                <p class="mt-1 text-xs leading-relaxed text-zinc-600">Pelanggan bertanggung jawab penuh menjaga kebersihan, keutuhan fungsi, dan kelengkapan standar alat selama masa penyewaan. Apabila terjadi keterlambatan pengembalian melewati jadwal, kehilangan bagian alat, atau kerusakan akibat kelalaian penggunaan, pelanggan bersedia melunasi sisa pembayaran serta biaya denda sesuai ketentuan yang berlaku di toko.</p>
+            <div class="rounded-xl border border-emerald-950/[0.06] bg-[#F6F8F5] p-4">
+                <h4 class="font-semibold text-[#102A1B]">3. Tanggung Jawab Kelengkapan, Kerusakan, dan Keterlambatan</h4>
+                <p class="mt-1 text-xs leading-relaxed text-[#4F6758]">Pelanggan bertanggung jawab penuh menjaga kebersihan, keutuhan fungsi, dan kelengkapan standar alat selama masa penyewaan. Apabila terjadi keterlambatan pengembalian melewati jadwal, kehilangan bagian alat, atau kerusakan akibat kelalaian penggunaan, pelanggan bersedia melunasi sisa pembayaran serta biaya denda sesuai ketentuan yang berlaku di toko.</p>
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 bg-[#FAFAFA] px-6 py-4">
+        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-emerald-950/[0.06] bg-[#F7FAF7] px-6 py-4">
             <button type="button" id="tombol-batal-modal" class="tombol-garis px-4 py-2 text-xs">Tutup</button>
-            <button type="button" id="tombol-setuju-modal" class="tombol-utama px-4 py-2 text-xs">Saya Mengerti & Setuju</button>
+            <button type="button" id="tombol-setuju-modal" class="tombol-utama px-4 py-2 text-xs">Saya Mengerti &amp; Setuju</button>
         </div>
     </div>
 </div>

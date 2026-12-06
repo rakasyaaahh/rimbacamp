@@ -12,15 +12,19 @@ use Illuminate\View\View;
 
 class KelolaAlatController extends Controller
 {
-    // Tampilkan daftar katalog alat camping
+    // Tampilkan daftar katalog alat camping (tanpa payload Base64 + pagination)
     public function indeks(Request $request): View
     {
-        $kategoriId = $request->query('kategori_id');
-        $daftarKategori = KategoriAlat::orderBy('nama_kategori')->get();
-        $daftarAlat = AlatCamping::with('kategori')
+        $rawKategori = $request->query('kategori_id');
+        $kategoriId = is_string($rawKategori) && ctype_digit($rawKategori) ? (int) $rawKategori : null;
+
+        $daftarKategori = KategoriAlat::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+        $daftarAlat = AlatCamping::ringkasMedia()
+            ->with('kategori:id,nama_kategori')
             ->when($kategoriId, fn ($q) => $q->where('kategori_id', $kategoriId))
             ->latest()
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
         return view('admin.alat.index', compact('daftarAlat', 'daftarKategori', 'kategoriId'));
     }
@@ -28,7 +32,7 @@ class KelolaAlatController extends Controller
     // Tampilkan form tambah alat camping baru
     public function tambah(): View
     {
-        $daftarKategori = KategoriAlat::orderBy('nama_kategori')->get();
+        $daftarKategori = KategoriAlat::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
 
         return view('admin.alat.create', compact('daftarKategori'));
     }
@@ -58,7 +62,7 @@ class KelolaAlatController extends Controller
     // Tampilkan form ubah data alat camping
     public function ubah(AlatCamping $alatCamping): View
     {
-        $daftarKategori = KategoriAlat::orderBy('nama_kategori')->get();
+        $daftarKategori = KategoriAlat::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
 
         return view('admin.alat.edit', compact('alatCamping', 'daftarKategori'));
     }

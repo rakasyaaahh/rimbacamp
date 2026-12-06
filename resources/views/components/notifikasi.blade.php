@@ -1,49 +1,110 @@
+@props(['sembunyikanValidasi' => false])
+
 @php
-    // Abaikan pesan sambutan generik saat login agar tidak memunculkan banner yang tidak perlu
-    $pesanSukses = session('sukses');
-    $pesanSambutan = [
-        'Selamat datang di Panel Admin.',
-        'Selamat datang di Panel Petugas.',
-        'Berhasil masuk sebagai pelanggan.',
-    ];
-    $tampilkanSukses = filled($pesanSukses) && ! in_array($pesanSukses, $pesanSambutan, true);
+    $daftarToast = [];
+    $pesanTercatat = [];
+
+    $tambahToast = function (string $tipe, ?string $pesan, string $judul = '') use (&$daftarToast, &$pesanTercatat): void {
+        if (! filled($pesan)) {
+            return;
+        }
+
+        $kunci = $tipe.'|'.trim($pesan);
+        if (isset($pesanTercatat[$kunci])) {
+            return;
+        }
+
+        $pesanTercatat[$kunci] = true;
+        $daftarToast[] = [
+            'tipe' => $tipe,
+            'judul' => $judul,
+            'pesan' => $pesan,
+            'daftar' => [],
+        ];
+    };
+
+    $tambahToast('success', session('sukses'));
+    $tambahToast('success', session('success'));
+    $tambahToast('success', session('status'));
+
+    $tambahToast('warning', session('warning'));
+    $tambahToast('warning', session('peringatan'));
+    $tambahToast('warning', session('info'));
+
+    $tambahToast('error', session('galat'));
+    $tambahToast('error', session('error'));
+
+    if (! $sembunyikanValidasi && $errors->any()) {
+        $daftarToast[] = [
+            'tipe' => 'error',
+            'judul' => 'Periksa kembali isian Anda',
+            'pesan' => '',
+            'daftar' => $errors->all(),
+        ];
+    }
 @endphp
 
-{{-- Pesan flash aksi sukses, galat, dan validasi --}}
-@if ($tampilkanSukses || session('galat') || $errors->any())
-    <div class="mb-6 space-y-2.5">
-        @if ($tampilkanSukses)
-            <div class="flex items-start gap-3 rounded-lg border border-emerald-200/80 bg-emerald-50/60 px-4 py-3 text-sm text-[#14532D]">
-                <x-ikon nama="cek-lingkaran" kelas="mt-0.5 h-4 w-4 shrink-0" />
-                <p class="flex-1">{{ $pesanSukses }}</p>
-                <button type="button" onclick="this.parentElement.remove()" class="text-[#14532D]/60 transition hover:text-[#14532D]" aria-label="Tutup">
-                    <x-ikon nama="silang" kelas="h-4 w-4" />
-                </button>
-            </div>
-        @endif
+{{-- Unified Floating Liquid-Glass Toast Stack (Flash Sesi + AJAX Toast) --}}
+<div
+    id="m3-toast-container"
+    aria-live="polite"
+    aria-atomic="false"
+    class="pointer-events-none fixed inset-x-4 top-20 z-[70] flex flex-col gap-2.5 sm:inset-x-auto sm:right-6 sm:top-24 sm:w-full sm:max-w-sm"
+>
+    @foreach ($daftarToast as $toast)
+        @php
+            $tipe = $toast['tipe'];
+            $ikon = match ($tipe) {
+                'error' => 'peringatan',
+                'warning' => 'info',
+                default => 'cek-lingkaran',
+            };
+            $kelasIkon = match ($tipe) {
+                'error' => 'bg-rose-500/10 text-rose-700',
+                'warning' => 'bg-amber-500/10 text-amber-800',
+                default => 'bg-emerald-900/10 text-emerald-800',
+            };
+        @endphp
+        <div
+            data-toast-item
+            data-toast-duration="4500"
+            role="{{ $tipe === 'error' ? 'alert' : 'status' }}"
+            class="m3-toast-enter pointer-events-auto flex transform-gpu items-start gap-3 rounded-2xl border border-stone-900/[0.08] bg-white/90 px-4 py-3.5 text-stone-900 shadow-[0_12px_32px_rgba(15,23,42,0.12)] backdrop-blur-xl backdrop-saturate-150 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        >
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl {{ $kelasIkon }}" aria-hidden="true">
+                <x-ikon :nama="$ikon" kelas="h-4 w-4" />
+            </span>
 
-        @if (session('galat'))
-            <div class="flex items-start gap-3 rounded-lg border border-red-200/80 bg-red-50/70 px-4 py-3 text-sm text-red-800">
-                <x-ikon nama="peringatan" kelas="mt-0.5 h-4 w-4 shrink-0" />
-                <p class="flex-1">{{ session('galat') }}</p>
-                <button type="button" onclick="this.parentElement.remove()" class="text-red-800/60 transition hover:text-red-800" aria-label="Tutup">
-                    <x-ikon nama="silang" kelas="h-4 w-4" />
-                </button>
-            </div>
-        @endif
+            <div class="min-w-0 flex-1 pt-0.5">
+                @if (filled($toast['judul']))
+                    <p class="text-xs font-semibold leading-snug text-stone-900">{{ $toast['judul'] }}</p>
+                @endif
 
-        @if ($errors->any())
-            <div class="flex items-start gap-3 rounded-lg border border-red-200/80 bg-red-50/70 px-4 py-3 text-sm text-red-800">
-                <x-ikon nama="peringatan" kelas="mt-0.5 h-4 w-4 shrink-0" />
-                <div class="flex-1">
-                    <p class="font-medium">Periksa kembali isian Anda</p>
-                    <ul class="mt-1 list-inside list-disc space-y-0.5 text-red-700">
-                        @foreach ($errors->all() as $pesanGalat)
+                @if (filled($toast['pesan']))
+                    <p @class([
+                        'text-[13px] leading-relaxed',
+                        'mt-0.5 text-stone-600' => filled($toast['judul']),
+                        'font-medium text-stone-800' => ! filled($toast['judul']),
+                    ])>{{ $toast['pesan'] }}</p>
+                @endif
+
+                @if (! empty($toast['daftar']))
+                    <ul class="mt-1 list-inside list-disc space-y-0.5 text-xs leading-relaxed text-rose-700">
+                        @foreach ($toast['daftar'] as $pesanGalat)
                             <li>{{ $pesanGalat }}</li>
                         @endforeach
                     </ul>
-                </div>
+                @endif
             </div>
-        @endif
-    </div>
-@endif
+
+            <button
+                type="button"
+                data-toast-close
+                aria-label="Tutup notifikasi"
+                class="-mr-1 -mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-stone-400 transition-colors duration-200 hover:bg-stone-900/[0.06] hover:text-stone-700"
+            >
+                <x-ikon nama="silang" kelas="h-3.5 w-3.5" />
+            </button>
+        </div>
+    @endforeach
+</div>

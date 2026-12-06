@@ -9,9 +9,10 @@
 </a>
 
 <div class="mt-4 max-w-3xl">
-    <p class="text-sm text-zinc-600">Lengkapi informasi perlengkapan camping baru untuk ditampilkan di katalog publik.</p>
+    <h2 class="text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">Tambah Alat Camping</h2>
+    <p class="mt-1 text-sm text-[#4F6758]">Lengkapi informasi perlengkapan camping baru untuk ditampilkan di katalog publik.</p>
 
-    <form action="{{ route('admin.alat.store') }}" method="POST" enctype="multipart/form-data" class="kartu mt-5 space-y-5 p-6 sm:p-8">
+    <form action="{{ route('admin.alat.store') }}" method="POST" enctype="multipart/form-data" class="kartu mt-5 space-y-5 p-5 sm:p-8">
         @csrf
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
@@ -52,7 +53,7 @@
 
         <x-unggah-berkas nama="gambar" label="Foto Alat (Opsional)" :wajib="false" />
 
-        <div class="flex flex-col-reverse gap-3 border-t border-zinc-200/80 pt-5 sm:flex-row sm:items-center sm:justify-end">
+        <div class="flex flex-col-reverse gap-3 border-t border-emerald-950/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-end">
             <a href="{{ route('admin.alat.index') }}" class="tombol-garis w-full sm:w-auto">Batal</a>
             <button type="submit" class="tombol-utama w-full sm:w-auto">Simpan Alat</button>
         </div>

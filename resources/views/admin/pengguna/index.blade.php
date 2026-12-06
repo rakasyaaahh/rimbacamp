@@ -35,41 +35,44 @@
     }
 }">
     {{-- Header dan Tombol Aksi Terpisah --}}
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-zinc-600">Pemisahan akun pengelola toko (Admin & Petugas) dengan daftar pelanggan yang mendaftar.</p>
-        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h2 class="text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">Manajemen Pengguna</h2>
+            <p class="mt-1 text-sm text-[#4F6758]">Pemisahan akun pengelola toko (Admin &amp; Petugas) dengan daftar pelanggan yang mendaftar.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
             <button type="button" @click="bukaTambah('petugas')" class="tombol-utama w-full sm:w-auto">
                 <x-ikon nama="tambah" kelas="h-4 w-4" />
-                Tambah Admin / Petugas
+                <span>Tambah Admin / Petugas</span>
             </button>
             <button type="button" @click="bukaTambah('pelanggan')" class="tombol-garis w-full sm:w-auto">
                 <x-ikon nama="tambah" kelas="h-4 w-4" />
-                Tambah Pelanggan
+                <span>Tambah Pelanggan</span>
             </button>
         </div>
     </div>
 
     {{-- Tab Pemisah Internal Toko vs Pelanggan --}}
-    <div class="mt-6 flex w-full items-center gap-2 overflow-x-auto border-b border-zinc-200">
+    <div class="mt-6 flex w-full items-center gap-2 overflow-x-auto border-b border-emerald-950/[0.08]">
         <button type="button" @click="tabAktif = 'staf'"
-            :class="tabAktif === 'staf' ? 'border-[#14532D] text-[#14532D]' : 'border-transparent text-zinc-500 hover:text-zinc-900'"
-            class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition">
+            :class="tabAktif === 'staf' ? 'border-[#14532D] text-[#14532D]' : 'border-transparent text-[#546C5D] hover:text-[#102A1B]'"
+            class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors duration-200">
             <span>Akun Internal (Admin & Petugas)</span>
-            <span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 tabular-nums">{{ $daftarStaf->count() }}</span>
+            <span class="rounded-full bg-emerald-900/[0.07] px-2.5 py-0.5 text-xs font-semibold text-[#14532D] tabular-nums">{{ $daftarStaf->count() }}</span>
         </button>
         <button type="button" @click="tabAktif = 'pelanggan'"
-            :class="tabAktif === 'pelanggan' ? 'border-[#14532D] text-[#14532D]' : 'border-transparent text-zinc-500 hover:text-zinc-900'"
-            class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition">
+            :class="tabAktif === 'pelanggan' ? 'border-[#14532D] text-[#14532D]' : 'border-transparent text-[#546C5D] hover:text-[#102A1B]'"
+            class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors duration-200">
             <span>Pelanggan Terdaftar</span>
-            <span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 tabular-nums">{{ $daftarPelanggan->count() }}</span>
+            <span class="rounded-full bg-emerald-900/[0.07] px-2.5 py-0.5 text-xs font-semibold text-[#14532D] tabular-nums">{{ $daftarPelanggan->count() }}</span>
         </button>
     </div>
 
     {{-- Tab 1: Akun Internal Admin & Petugas --}}
-    <div x-show="tabAktif === 'staf'" class="mt-5 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div x-show="tabAktif === 'staf'" class="kartu-tabel mt-5">
         <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                <thead class="border-b border-emerald-950/[0.06] bg-[#F7FAF7] text-[11px] font-semibold uppercase tracking-wider text-[#556B5D]">
                     <tr>
                         <th class="px-6 py-3">Pengelola Toko</th>
                         <th class="px-6 py-3">No. HP</th>
@@ -78,9 +81,9 @@
                         <th class="px-6 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-zinc-200">
+                <tbody class="divide-y divide-emerald-950/[0.06]">
                     @forelse ($daftarStaf as $staf)
-                        <tr class="transition hover:bg-zinc-50/70">
+                        <tr class="transition-colors duration-150 hover:bg-[#F7FAF7]">
                             <td class="px-6 py-4">
                                 <p class="font-medium text-zinc-900">{{ $staf->nama_lengkap }}</p>
                                 <p class="text-xs text-zinc-500">{{ $staf->email }}</p>
@@ -88,9 +91,9 @@
                             <td class="whitespace-nowrap px-6 py-4 text-zinc-600 tabular-nums">{{ $staf->no_hp ?? '-' }}</td>
                             <td class="whitespace-nowrap px-6 py-4">
                                 <span @class([
-                                    'inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium capitalize',
-                                    'border-emerald-200/80 bg-emerald-50/70 text-[#14532D]' => $staf->peran === 'admin',
-                                    'border-zinc-300 bg-zinc-100 text-zinc-800' => $staf->peran === 'petugas',
+                                    'inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-medium capitalize',
+                                    'border-[#14532D]/15 bg-[#DCF1E3] text-[#14532D]' => $staf->peran === 'admin',
+                                    'border-[#14532D]/10 bg-[#E6EFE9] text-[#133A22]' => $staf->peran === 'petugas',
                                 ])>
                                     {{ $staf->peran }}
                                 </span>
@@ -126,10 +129,10 @@
     </div>
 
     {{-- Tab 2: Daftar Pelanggan --}}
-    <div x-show="tabAktif === 'pelanggan'" x-cloak class="mt-5 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div x-show="tabAktif === 'pelanggan'" x-cloak class="kartu-tabel mt-5">
         <div class="w-full overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                <thead class="border-b border-emerald-950/[0.06] bg-[#F7FAF7] text-[11px] font-semibold uppercase tracking-wider text-[#556B5D]">
                     <tr>
                         <th class="px-6 py-3">Pelanggan</th>
                         <th class="px-6 py-3">No. HP</th>
@@ -139,9 +142,9 @@
                         <th class="px-6 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-zinc-200">
+                <tbody class="divide-y divide-emerald-950/[0.06]">
                     @forelse ($daftarPelanggan as $pelanggan)
-                        <tr class="transition hover:bg-zinc-50/70">
+                        <tr class="transition-colors duration-150 hover:bg-[#F7FAF7]">
                             <td class="px-6 py-4">
                                 <p class="font-medium text-zinc-900">{{ $pelanggan->nama_lengkap }}</p>
                                 <p class="text-xs text-zinc-500">{{ $pelanggan->email }}</p>
@@ -183,11 +186,11 @@
     </div>
 
     {{-- Modal Tambah/Edit Pengguna --}}
-    <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden shadow-xl">
-            <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
-                <h3 class="text-sm font-semibold text-zinc-900" x-text="modeEdit ? 'Edit Akun Pengguna' : (peran === 'pelanggan' ? 'Tambah Akun Pelanggan' : 'Tambah Akun Admin / Petugas')"></h3>
-                <button type="button" @click="modalTerbuka = false" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">
+    <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/45 p-4 backdrop-blur-xs">
+        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.14)]">
+            <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-6 py-4">
+                <h3 class="text-sm font-semibold text-[#102A1B]" x-text="modeEdit ? 'Edit Akun Pengguna' : (peran === 'pelanggan' ? 'Tambah Akun Pelanggan' : 'Tambah Akun Admin / Petugas')"></h3>
+                <button type="button" @click="modalTerbuka = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>

@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\AlatCamping;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 class KeranjangController extends Controller
@@ -19,17 +21,25 @@ class KeranjangController extends Controller
         $keranjang = session(self::SESSION_KEY, []);
         $hariIni = Carbon::today();
 
-        $tanggalSewa = ! empty($keranjang['tanggal_sewa'])
-            ? Carbon::parse($keranjang['tanggal_sewa'])
-            : $hariIni->copy();
+        try {
+            $tanggalSewa = ! empty($keranjang['tanggal_sewa'])
+                ? Carbon::parse((string) $keranjang['tanggal_sewa'])->startOfDay()
+                : $hariIni->copy();
+        } catch (\Throwable) {
+            $tanggalSewa = $hariIni->copy();
+        }
 
         if ($tanggalSewa->lt($hariIni)) {
             $tanggalSewa = $hariIni->copy();
         }
 
-        $tanggalKembali = ! empty($keranjang['tanggal_kembali'])
-            ? Carbon::parse($keranjang['tanggal_kembali'])
-            : $tanggalSewa->copy()->addDay();
+        try {
+            $tanggalKembali = ! empty($keranjang['tanggal_kembali'])
+                ? Carbon::parse((string) $keranjang['tanggal_kembali'])->startOfDay()
+                : $tanggalSewa->copy()->addDay();
+        } catch (\Throwable) {
+            $tanggalKembali = $tanggalSewa->copy()->addDay();
+        }
 
         if ($tanggalKembali->lte($tanggalSewa)) {
             $tanggalKembali = $tanggalSewa->copy()->addDay();
@@ -72,10 +82,13 @@ class KeranjangController extends Controller
         $durasiHari = max(1, Carbon::parse($tanggalSewa)->diffInDays(Carbon::parse($tanggalKembali)));
 
         $alatIds = array_keys($keranjang['items']);
-        $koleksiAlat = AlatCamping::with('kategori')
+        $koleksiAlat = AlatCamping::ringkasMedia()
+            ->with('kategori:id,nama_kategori')
             ->whereIn('id', $alatIds)
             ->get()
             ->keyBy('id');
+
+        $stokBatch = AlatCamping::hitungStokTersediaBatch($koleksiAlat->values(), $tanggalSewa, $tanggalKembali);
 
         $itemTersimpan = [];
         $daftarItem = collect();
@@ -88,7 +101,7 @@ class KeranjangController extends Controller
             }
 
             $jumlah = (int) $entry['jumlah'];
-            $stokTersedia = $alat->hitungStokTersedia($tanggalSewa, $tanggalKembali);
+            $stokTersedia = (int) ($stokBatch[$alat->id] ?? 0);
             $subtotal = $durasiHari * $jumlah * (float) $alat->harga_per_hari;
 
             $itemTersimpan[$alatId] = $entry;
@@ -121,13 +134,25 @@ class KeranjangController extends Controller
     }
 
     // Tambahkan produk (dari kategori mana pun) ke keranjang menggunakan kunci alat_id
-    public function tambah(Request $request, AlatCamping $alatCamping): RedirectResponse
+    public function tambah(Request $request, AlatCamping $alatCamping): RedirectResponse|JsonResponse
     {
+        $inginJson = $request->expectsJson() || $request->ajax();
+
         if (Auth::check() && in_array(Auth::user()->peran, ['admin', 'petugas'], true)) {
-            return back()->with('galat', 'Keranjang penyewaan hanya tersedia untuk akun pelanggan.');
+            $pesan = 'Keranjang penyewaan hanya tersedia untuk akun pelanggan.';
+
+            if ($inginJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $pesan,
+                    'cart_count' => self::totalUnit(),
+                ], 422);
+            }
+
+            return back()->with('galat', $pesan);
         }
 
-        $dataValid = $request->validate([
+        $validator = Validator::make($request->all(), [
             'jumlah' => ['nullable', 'integer', 'min:1'],
             'tanggal_sewa' => ['nullable', 'date', 'after_or_equal:today'],
             'tanggal_kembali' => ['nullable', 'date', 'after:tanggal_sewa'],
@@ -136,6 +161,20 @@ class KeranjangController extends Controller
             'tanggal_kembali.after' => 'Tanggal kembali harus setelah tanggal ambil.',
         ]);
 
+        if ($validator->fails()) {
+            if ($inginJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $validator->errors()->first(),
+                    'errors' => $validator->errors(),
+                    'cart_count' => self::totalUnit(),
+                ], 422);
+            }
+
+            return back()->withErrors($validator)->withInput();
+        }
+
+        $dataValid = $validator->validated();
         $keranjang = self::ambilKeranjangNormal();
 
         $tanggalSewa = $dataValid['tanggal_sewa'] ?? $keranjang['tanggal_sewa'];
@@ -151,7 +190,17 @@ class KeranjangController extends Controller
 
         $stokTersedia = $alatCamping->hitungStokTersedia($tanggalSewa, $tanggalKembali);
         if ($stokTersedia < $jumlahBaru) {
-            return back()->with('galat', "Stok {$alatCamping->nama_alat} tidak mencukupi pada tanggal {$tanggalSewa} s/d {$tanggalKembali} (tersedia {$stokTersedia} unit).");
+            $pesanStok = "Stok {$alatCamping->nama_alat} tidak mencukupi pada tanggal {$tanggalSewa} s/d {$tanggalKembali} (tersedia {$stokTersedia} unit).";
+
+            if ($inginJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $pesanStok,
+                    'cart_count' => self::totalUnit(),
+                ], 422);
+            }
+
+            return back()->with('galat', $pesanStok);
         }
 
         $keranjang['tanggal_sewa'] = $tanggalSewa;
@@ -162,6 +211,22 @@ class KeranjangController extends Controller
         ];
 
         session([self::SESSION_KEY => $keranjang]);
+
+        $totalUnitTerbaru = self::totalUnit();
+
+        if ($inginJson) {
+            $payload = [
+                'success' => true,
+                'message' => "{$alatCamping->nama_alat} ditambahkan ke keranjang ({$jumlahBaru} unit).",
+                'cart_count' => $totalUnitTerbaru,
+            ];
+
+            if ($request->boolean('ke_keranjang')) {
+                $payload['redirect_url'] = route('keranjang.index');
+            }
+
+            return response()->json($payload);
+        }
 
         if ($request->boolean('ke_keranjang')) {
             return redirect()->route('keranjang.index')

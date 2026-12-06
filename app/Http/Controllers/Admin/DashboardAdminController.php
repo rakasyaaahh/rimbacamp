@@ -12,25 +12,38 @@ use Illuminate\View\View;
 
 class DashboardAdminController extends Controller
 {
-    // Tampilkan ringkasan statistik dan data grafik dashboard admin
+    // Tampilkan ringkasan statistik dan data grafik dashboard admin (hemat query & tanpa kolom Base64)
     public function indeks(): View
     {
+        $hitunganStatus = Penyewaan::selectRaw('status_sewa, COUNT(*) as total')
+            ->groupBy('status_sewa')
+            ->pluck('total', 'status_sewa');
+
         $statistik = [
             'total_alat' => AlatCamping::count(),
             'total_kategori' => KategoriAlat::count(),
-            'penyewaan_aktif' => Penyewaan::whereIn('status_sewa', ['menunggu_acc', 'siap_diambil', 'sedang_disewa'])->count(),
+            'penyewaan_aktif' => (int) (($hitunganStatus['menunggu_acc'] ?? 0) + ($hitunganStatus['siap_diambil'] ?? 0) + ($hitunganStatus['sedang_disewa'] ?? 0)),
             'total_pelanggan' => User::where('peran', 'pelanggan')->count(),
-            'total_pendapatan' => Penyewaan::whereIn('status_sewa', ['siap_diambil', 'sedang_disewa', 'selesai'])->sum('jumlah_dibayar'),
+            'total_pendapatan' => (float) Penyewaan::whereIn('status_sewa', ['siap_diambil', 'sedang_disewa', 'selesai'])->sum('jumlah_dibayar'),
         ];
 
-        $grafikBulanan = collect(range(5, 0))->map(function (int $mundur) {
+        // 1 query ringan untuk seluruh rekap 6 bulan terakhir (menggantikan 12 query terpisah)
+        $awalEnamBulan = Carbon::now()->subMonths(5)->startOfMonth();
+        $barisEnamBulan = Penyewaan::query()
+            ->select(['created_at', 'status_sewa', 'jumlah_dibayar'])
+            ->where('created_at', '>=', $awalEnamBulan)
+            ->get()
+            ->groupBy(fn (Penyewaan $item) => $item->created_at?->format('Y-m') ?? '');
+
+        $grafikBulanan = collect(range(5, 0))->map(function (int $mundur) use ($barisEnamBulan) {
             $bulan = Carbon::now()->subMonths($mundur);
-            $query = Penyewaan::whereYear('created_at', $bulan->year)->whereMonth('created_at', $bulan->month);
+            $kunci = $bulan->format('Y-m');
+            $grup = $barisEnamBulan->get($kunci, collect());
 
             return [
                 'label' => $bulan->locale('id')->translatedFormat('M Y'),
-                'transaksi' => (clone $query)->count(),
-                'pendapatan' => (float) (clone $query)
+                'transaksi' => $grup->count(),
+                'pendapatan' => (float) $grup
                     ->whereIn('status_sewa', ['siap_diambil', 'sedang_disewa', 'selesai'])
                     ->sum('jumlah_dibayar'),
             ];
@@ -43,10 +56,6 @@ class DashboardAdminController extends Controller
             'selesai' => 'Selesai',
             'ditolak' => 'Ditolak',
         ];
-
-        $hitunganStatus = Penyewaan::selectRaw('status_sewa, COUNT(*) as total')
-            ->groupBy('status_sewa')
-            ->pluck('total', 'status_sewa');
 
         $grafikStatus = collect($statusList)->map(fn (string $label, string $kode) => [
             'label' => $label,
@@ -61,7 +70,11 @@ class DashboardAdminController extends Controller
                 'total' => $kategori->alat_camping_count,
             ]);
 
-        $transaksiTerbaru = Penyewaan::with(['pelanggan', 'detailPenyewaan.alat'])
+        $transaksiTerbaru = Penyewaan::tanpaMedia()
+            ->with([
+                'pelanggan:id,nama_lengkap',
+                'detailPenyewaan.alat:id,nama_alat',
+            ])
             ->latest()
             ->take(5)
             ->get();

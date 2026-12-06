@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\KategoriAlat;
+use App\Providers\AppServiceProvider;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -34,6 +36,8 @@ class KelolaKategoriController extends Controller
             'slug' => Str::slug($dataValid['nama_kategori']),
         ]);
 
+        Cache::forget(AppServiceProvider::CACHE_KATEGORI_NAVBAR);
+
         return redirect()->route('admin.kategori.index')->with('sukses', 'Kategori alat baru berhasil ditambahkan.');
     }
 
@@ -49,6 +53,8 @@ class KelolaKategoriController extends Controller
             'slug' => Str::slug($dataValid['nama_kategori']),
         ]);
 
+        Cache::forget(AppServiceProvider::CACHE_KATEGORI_NAVBAR);
+
         return redirect()->route('admin.kategori.index')->with('sukses', 'Kategori alat berhasil diperbarui.');
     }
 
@@ -61,6 +67,8 @@ class KelolaKategoriController extends Controller
         }
 
         $kategoriAlat->delete();
+
+        Cache::forget(AppServiceProvider::CACHE_KATEGORI_NAVBAR);
 
         return redirect()->route('admin.kategori.index')->with('sukses', 'Kategori alat berhasil dihapus.');
     }

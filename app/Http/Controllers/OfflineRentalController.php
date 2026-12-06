@@ -32,19 +32,27 @@ class OfflineRentalController extends Controller
             ->orderBy('nama_lengkap')
             ->get(['id', 'nama_lengkap', 'email', 'no_hp', 'nik']);
 
-        $daftarAlat = AlatCamping::with('kategori')
+        $semuaAlat = AlatCamping::ringkasMedia()
+            ->with('kategori:id,nama_kategori')
             ->where('stok_total', '>', 0)
             ->orderBy('nama_alat')
-            ->get()
-            ->map(function (AlatCamping $alat) use ($hariIni, $besok) {
-                $alat->stok_tersedia = $alat->hitungStokTersedia($hariIni, $besok);
+            ->get();
+
+        $stokBatch = AlatCamping::hitungStokTersediaBatch($semuaAlat, $hariIni, $besok);
+
+        $daftarAlat = $semuaAlat
+            ->map(function (AlatCamping $alat) use ($stokBatch) {
+                $alat->stok_tersedia = (int) ($stokBatch[$alat->id] ?? 0);
 
                 return $alat;
             })
             ->filter(fn (AlatCamping $alat) => $alat->stok_tersedia > 0)
             ->values();
 
-        $daftarMetode = PaymentMethod::aktif()->orderBy('id')->get();
+        $daftarMetode = PaymentMethod::aktif()
+            ->select(['id', 'name', 'type'])
+            ->orderBy('id')
+            ->get();
 
         return view('petugas.pesanan-offline', compact(
             'daftarPelanggan',
@@ -66,11 +74,15 @@ class OfflineRentalController extends Controller
             'tanggal_kembali.after' => 'Tanggal kembali harus setelah tanggal ambil.',
         ]);
 
-        $stokPerAlat = AlatCamping::where('stok_total', '>', 0)
-            ->get()
-            ->mapWithKeys(fn (AlatCamping $alat) => [
-                $alat->id => $alat->hitungStokTersedia($dataValid['tanggal_sewa'], $dataValid['tanggal_kembali']),
-            ]);
+        $daftarAlat = AlatCamping::select(['id', 'stok_total'])
+            ->where('stok_total', '>', 0)
+            ->get();
+
+        $stokPerAlat = AlatCamping::hitungStokTersediaBatch(
+            $daftarAlat,
+            $dataValid['tanggal_sewa'],
+            $dataValid['tanggal_kembali']
+        );
 
         return response()->json(['stok' => $stokPerAlat]);
     }

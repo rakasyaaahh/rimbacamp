@@ -22,12 +22,12 @@
 
 @if ($daftarItem->isEmpty())
     <div class="kartu mt-8 flex flex-col items-center px-6 py-16 text-center">
-        <span class="flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-400">
+        <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-900/[0.06] text-[#14532D] ring-1 ring-emerald-950/[0.05]">
             <x-ikon nama="keranjang" kelas="h-6 w-6" />
         </span>
-        <p class="mt-4 text-base font-semibold text-zinc-900">Keranjang sewa masih kosong</p>
-        <p class="mt-1 max-w-md text-sm text-zinc-500">Pilih tenda, perlengkapan tidur, alat masak, atau perlengkapan outdoor lainnya dari berbagai kategori.</p>
-        <a href="{{ route('beranda') }}#katalog" class="tombol-utama mt-6">
+        <p class="mt-4 text-base font-semibold text-[#102A1B]">Keranjang sewa masih kosong</p>
+        <p class="mt-1 max-w-md text-sm text-[#546C5D]">Pilih tenda, perlengkapan tidur, alat masak, atau perlengkapan outdoor lainnya dari berbagai kategori.</p>
+        <a href="{{ route('beranda') }}#katalog" class="tombol-utama mt-6 px-6 py-3">
             Jelajahi Katalog
             <x-ikon nama="panah-kanan" kelas="h-4 w-4" />
         </a>
@@ -41,7 +41,7 @@
                 @method('PATCH')
 
                 <div
-                    class="border-b border-zinc-200/80 bg-[#F7F8F7] p-4 sm:p-5"
+                    class="border-b border-emerald-950/[0.06] bg-[#F7FAF7] p-4 sm:p-5"
                     x-data="{
                         hariIni: '{{ now()->toDateString() }}',
                         tglSewa: '{{ old('tanggal_sewa', $tanggalSewa) }}',
@@ -103,14 +103,14 @@
                     </p>
                 </div>
 
-                <div class="divide-y divide-zinc-200/80">
+                <div class="divide-y divide-emerald-950/[0.06]">
                     @foreach ($daftarItem as $item)
                         @php
                             $alat = $item->alat;
                         @endphp
                         <div class="flex flex-col gap-3.5 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5">
                             <div class="flex min-w-0 items-start gap-3.5 sm:gap-4">
-                                <a href="{{ route('alat.detail', $alat) }}" class="w-20 shrink-0 overflow-hidden rounded-lg border border-zinc-200/80 sm:w-24">
+                                <a href="{{ route('alat.detail', $alat) }}" class="w-20 shrink-0 overflow-hidden rounded-xl border border-emerald-950/[0.08] sm:w-24">
                                     <x-gambar-alat :alat="$alat" kelas="aspect-[4/3]" />
                                 </a>
                                 <div class="min-w-0 flex-1">
@@ -156,7 +156,7 @@
                                     form="hapus-item-{{ $alat->id }}"
                                     title="Hapus dari keranjang"
                                     aria-label="Hapus {{ $alat->nama_alat }}"
-                                    class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                                    class="flex h-9 w-9 transform-gpu items-center justify-center rounded-full border border-emerald-950/[0.08] text-[#667D6F] transition-[background-color,border-color,color,transform] duration-200 hover:border-[#F2C6C4] hover:bg-[#FDEEEC] hover:text-[#B3261E] active:scale-95"
                                 >
                                     <x-ikon nama="hapus" kelas="h-4 w-4" />
                                 </button>

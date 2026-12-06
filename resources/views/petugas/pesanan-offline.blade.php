@@ -37,11 +37,12 @@
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
-        <a href="{{ route('petugas.antrean') }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900">
+        <a href="{{ route('petugas.antrean') }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#546C5D] transition-colors duration-200 hover:text-[#102A1B]">
             <x-ikon nama="panah-kiri" kelas="h-3.5 w-3.5" />
             Kembali ke Antrean Pesanan
         </a>
-        <p class="mt-1.5 text-sm text-zinc-600">Catat penyewaan walk-in pelanggan yang datang langsung ke toko fisik.</p>
+        <h2 class="mt-2 text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">Input Pesanan Offline</h2>
+        <p class="mt-1 text-sm text-[#4F6758]">Catat penyewaan walk-in pelanggan yang datang langsung ke toko fisik.</p>
     </div>
 </div>
 
@@ -49,7 +50,7 @@
     action="{{ route('petugas.offline.store') }}"
     method="POST"
     enctype="multipart/form-data"
-    class="grid gap-8 lg:grid-cols-12"
+    class="grid gap-6 lg:grid-cols-12 lg:gap-8"
     x-data="{
         modePelanggan: '{{ old('mode_pelanggan', 'baru') }}',
         cariPelanggan: '',
