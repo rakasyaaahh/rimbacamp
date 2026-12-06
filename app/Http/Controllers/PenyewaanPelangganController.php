@@ -16,8 +16,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PenyewaanPelangganController extends Controller
@@ -386,7 +388,10 @@ class PenyewaanPelangganController extends Controller
                 $pathBuktiBayar = MediaHelper::toDataUri($request->file('bukti_bayar'));
                 $pathFotoKtp = MediaHelper::toDataUri($request->file('foto_ktp_jaminan'));
 
-                $pengguna->update($hasilNik['data']);
+                $dataNikBersih = collect($hasilNik['data'])
+                    ->map(fn ($v) => is_string($v) && trim($v) === '' ? null : $v)
+                    ->all();
+                $pengguna->update($dataNikBersih);
 
                 $penyewaan = Penyewaan::create([
                     'kode_booking' => 'CMP-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
@@ -438,6 +443,17 @@ class PenyewaanPelangganController extends Controller
             if ($hapusKeranjang) {
                 session()->forget(KeranjangController::SESSION_KEY);
             }
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('Gagal memproses checkout pelanggan', [
+                'user_id' => $pengguna->id,
+                'galat' => $e->getMessage(),
+            ]);
+
+            return back()
+                ->withInput($request->except(['bukti_bayar', 'foto_ktp_jaminan']))
+                ->with('galat', 'Terjadi kendala saat menyimpan pengajuan sewa Anda. Pastikan foto KTP & bukti bayar valid lalu coba kembali.');
         } finally {
             try {
                 $kunciProses?->release();

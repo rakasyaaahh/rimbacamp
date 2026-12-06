@@ -18,7 +18,12 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    'default' => env(
+        'LOG_CHANNEL',
+        (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']) || getenv('VERCEL') || ! is_writable(storage_path('logs')))
+            ? 'stderr'
+            : 'stack'
+    ),
 
     /*
     |--------------------------------------------------------------------------
@@ -54,7 +59,12 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => explode(',', (string) env(
+                'LOG_STACK',
+                (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']) || getenv('VERCEL') || ! is_writable(storage_path('logs')))
+                    ? 'stderr'
+                    : 'single'
+            )),
             'ignore_exceptions' => false,
         ],
 

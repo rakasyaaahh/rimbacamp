@@ -8,13 +8,16 @@ use Illuminate\Validation\ValidationException;
 
 class MediaHelper
 {
-    // Batas ukuran biner (byte) sebelum gambar dikompres ulang di server
-    public const BATAS_KOMPRESI = 600_000;
+    // Target ukuran biner maksimal (byte) di server agar penyimpanan Base64 ke PostgreSQL ringan (~80-180 KB)
+    public const BATAS_KOMPRESI = 180_000;
 
     // Batas ukuran biner (byte) hasil decode sebelum dikompres ulang saat di-stream
     public const BATAS_STREAM = 1_000_000;
 
-    // Konversi file upload menjadi string Base64 Data URI untuk disimpan langsung ke database
+    // Lebar/tinggi maksimal gambar sebelum di-resize proporsional oleh PHP GD
+    public const SISI_MAKS_DEFAULT = 1000;
+
+    // Konversi file upload langsung dari memori menjadi string Base64 Data URI terkompresi (tanpa tulis disk lokal)
     public static function toDataUri(UploadedFile $file): string
     {
         if (! $file->isValid() || ! $file->getRealPath()) {
@@ -31,7 +34,7 @@ class MediaHelper
         }
 
         $mime = $file->getMimeType() ?: $file->getClientMimeType() ?: 'image/jpeg';
-        $kompres = static::kompresBiner($konten, static::BATAS_KOMPRESI);
+        $kompres = static::kompresBiner($konten, static::BATAS_KOMPRESI, static::SISI_MAKS_DEFAULT, 75);
 
         // Hasil kompresi GD selalu JPEG; bila tidak dikompresi pertahankan MIME aslinya
         $mimeHasil = $kompres === $konten ? $mime : 'image/jpeg';
@@ -39,16 +42,18 @@ class MediaHelper
         return 'data:'.$mimeHasil.';base64,'.base64_encode($kompres);
     }
 
-    // Kompres cadangan di server memakai GD: skala sisi terpanjang lalu encode JPEG.
-    // No-op bila GD tidak tersedia atau ukuran sudah di bawah batas.
-    public static function kompresBiner(string $biner, int $batasByte, int $sisiMaks = 1280, int $kualitas = 75): string
-    {
-        if ($biner === '' || strlen($biner) <= $batasByte || ! extension_loaded('gd')) {
+    // Kompres & resize gambar di memori memakai PHP GD (width/height > 1000px atau ukuran > batasByte)
+    public static function kompresBiner(
+        string $biner,
+        int $batasByte,
+        int $sisiMaks = self::SISI_MAKS_DEFAULT,
+        int $kualitas = 75
+    ): string {
+        if ($biner === '' || ! extension_loaded('gd')) {
             return $biner;
         }
 
         $gambar = @imagecreatefromstring($biner);
-
         if ($gambar === false) {
             return $biner;
         }
@@ -57,22 +62,50 @@ class MediaHelper
         $tinggi = imagesy($gambar);
         $sisiTerpanjang = max($lebar, $tinggi);
 
+        // Jika dimensi sudah <= sisiMaks dan ukuran sudah ringan, tidak perlu re-encode
+        if ($sisiTerpanjang <= $sisiMaks && strlen($biner) <= $batasByte) {
+            imagedestroy($gambar);
+
+            return $biner;
+        }
+
+        $lebarBaru = $lebar;
+        $tinggiBaru = $tinggi;
         if ($sisiTerpanjang > $sisiMaks) {
             $skala = $sisiMaks / $sisiTerpanjang;
-            $gambar = imagescale($gambar, max(1, (int) round($lebar * $skala)), max(1, (int) round($tinggi * $skala)));
+            $lebarBaru = max(1, (int) round($lebar * $skala));
+            $tinggiBaru = max(1, (int) round($tinggi * $skala));
+        }
 
-            if ($gambar === false) {
-                return $biner;
+        // Render di kanvas putih bersih agar PNG transparan tidak berubah menjadi latar hitam saat encode JPEG
+        $kanvas = imagecreatetruecolor($lebarBaru, $tinggiBaru);
+        if ($kanvas === false) {
+            imagedestroy($gambar);
+
+            return $biner;
+        }
+
+        $putih = imagecolorallocate($kanvas, 255, 255, 255);
+        imagefill($kanvas, 0, 0, $putih);
+        imagecopyresampled($kanvas, $gambar, 0, 0, 0, 0, $lebarBaru, $tinggiBaru, $lebar, $tinggi);
+        imagedestroy($gambar);
+
+        $hasil = $biner;
+        foreach ([$kualitas, 65, 55] as $q) {
+            ob_start();
+            imagejpeg($kanvas, null, $q);
+            $kandidat = (string) ob_get_clean();
+            if ($kandidat !== '' && strlen($kandidat) < strlen($hasil)) {
+                $hasil = $kandidat;
+            }
+            if (strlen($hasil) <= $batasByte) {
+                break;
             }
         }
 
-        ob_start();
-        imagejpeg($gambar, null, $kualitas);
-        $hasil = (string) ob_get_clean();
-        imagedestroy($gambar);
+        imagedestroy($kanvas);
 
-        // Jangan sampai hasil kompresi justru lebih besar dari aslinya
-        return strlen($hasil) < strlen($biner) ? $hasil : $biner;
+        return $hasil;
     }
 
     // Kembalikan URL streaming /media/... agar biner gambar tidak pernah masuk ke HTML
@@ -100,6 +133,8 @@ class MediaHelper
             || str_starts_with($nilai, 'http://')
             || str_starts_with($nilai, 'https://')
             || app()->environment('production')
+            || isset($_ENV['VERCEL'])
+            || isset($_SERVER['VERCEL'])
         ) {
             return;
         }

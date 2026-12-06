@@ -18,6 +18,23 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']) || getenv('VERCEL')) {
+            $storageBase = '/tmp/storage';
+            foreach ([
+                $storageBase.'/framework/cache/data',
+                $storageBase.'/framework/sessions',
+                $storageBase.'/framework/views',
+                $storageBase.'/logs',
+            ] as $dir) {
+                if (! is_dir($dir)) {
+                    @mkdir($dir, 0777, true);
+                }
+            }
+
+            if ($this->app->storagePath() !== $storageBase) {
+                $this->app->useStoragePath($storageBase);
+            }
+        }
     }
 
     // Direktif Blade format rupiah, skema HTTPS proxy/produksi, dan View Composer hemat query

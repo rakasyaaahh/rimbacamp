@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -141,7 +142,8 @@ class OfflineRentalController extends Controller
             ->groupBy('alat_id')
             ->map(fn ($grup) => (int) $grup->sum('jumlah'));
 
-        $penyewaan = DB::transaction(function () use ($request, $dataValid, $itemTergabung, $durasiHari, $metodePembayaran, $ktpMatch) {
+        try {
+            $penyewaan = DB::transaction(function () use ($request, $dataValid, $itemTergabung, $durasiHari, $metodePembayaran, $ktpMatch) {
             $alatIds = $itemTergabung->keys()->sort()->values()->all();
             $daftarAlatTerkunci = AlatCamping::whereIn('id', $alatIds)
                 ->orderBy('id')
@@ -243,8 +245,20 @@ class OfflineRentalController extends Controller
                 ]);
             }
 
-            return $transaksi;
-        });
+                return $transaksi;
+            });
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('Gagal mencatat pesanan offline', [
+                'petugas_id' => Auth::id(),
+                'galat' => $e->getMessage(),
+            ]);
+
+            return back()
+                ->withInput($request->except(['bukti_bayar', 'foto_ktp_jaminan']))
+                ->with('galat', 'Terjadi kendala saat menyimpan pesanan offline. Silakan periksa kembali isian lalu coba lagi.');
+        }
 
         return redirect()->route('petugas.verifikasi.detail', $penyewaan->id)
             ->with('sukses', "Pesanan offline {$penyewaan->kode_booking} berhasil dicatat.");
