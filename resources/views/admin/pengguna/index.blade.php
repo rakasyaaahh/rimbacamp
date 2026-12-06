@@ -187,14 +187,14 @@
 
     {{-- Modal Tambah/Edit Pengguna --}}
     <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/45 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.14)]">
+        <div @click.outside="modalTerbuka = false" class="kartu max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-2xl p-4 shadow-[0_18px_44px_rgba(15,40,25,0.14)] sm:w-full sm:p-6">
             <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-6 py-4">
                 <h3 class="text-sm font-semibold text-[#102A1B]" x-text="modeEdit ? 'Edit Akun Pengguna' : (peran === 'pelanggan' ? 'Tambah Akun Pelanggan' : 'Tambah Akun Admin / Petugas')"></h3>
                 <button type="button" @click="modalTerbuka = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>
-            <form :action="aksiUrl" method="POST" class="space-y-4 overflow-y-auto p-6">
+            <form :action="aksiUrl" method="POST" class="space-y-4">
                 @csrf
                 <template x-if="modeEdit">
                     <input type="hidden" name="_method" value="PUT">

@@ -154,7 +154,7 @@
 
     {{-- Modal Tambah / Edit Metode Pembayaran --}}
     <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/45 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.14)]">
+        <div @click.outside="modalTerbuka = false" class="kartu max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-2xl p-4 shadow-[0_18px_44px_rgba(15,40,25,0.14)] sm:w-full sm:p-6">
             <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-6 py-4">
                 <h3 class="text-sm font-semibold text-[#102A1B]" x-text="modeEdit ? 'Edit Metode Pembayaran' : 'Tambah Metode Pembayaran'"></h3>
                 <button type="button" @click="modalTerbuka = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
@@ -162,7 +162,7 @@
                 </button>
             </div>
 
-            <form :action="aksiUrl" method="POST" enctype="multipart/form-data" class="space-y-4 overflow-y-auto p-6">
+            <form :action="aksiUrl" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <template x-if="modeEdit">
                     <input type="hidden" name="_method" value="PUT">
@@ -210,7 +210,7 @@
                                 <span class="text-xs text-zinc-600">Gambar QRIS saat ini. Unggah file baru untuk mengganti.</span>
                             </div>
                         </template>
-                        <input type="file" id="pm_qris_image" name="qris_image" accept="image/png,image/jpeg,image/webp" class="kolom-input py-2 text-xs">
+                        <input type="file" id="pm_qris_image" name="qris_image" accept="image/png,image/jpeg,image/webp" class="kolom-input text-base sm:text-sm">
                         <p class="mt-1 text-xs text-zinc-500">Format JPG, PNG, atau WEBP maksimal 15 MB (otomatis dikompresi).</p>
                     </div>
                 </div>
@@ -236,7 +236,7 @@
 
     {{-- Modal Preview Gambar QRIS --}}
     <div x-show="modalPreviewQris" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/55 p-4 backdrop-blur-xs">
-        <div @click.outside="modalPreviewQris = false" class="kartu max-h-[90dvh] w-full max-w-sm overflow-y-auto p-5 text-center shadow-[0_18px_44px_rgba(15,40,25,0.18)]">
+        <div @click.outside="modalPreviewQris = false" class="kartu max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-2xl p-4 text-center shadow-[0_18px_44px_rgba(15,40,25,0.18)] sm:w-full sm:p-6">
             <div class="flex items-center justify-between pb-3">
                 <h3 class="text-sm font-semibold text-[#102A1B]" x-text="judulPreviewQris"></h3>
                 <button type="button" @click="modalPreviewQris = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
@@ -244,7 +244,7 @@
                 </button>
             </div>
             <div class="rounded-lg border border-zinc-200 bg-white p-4">
-                <img :src="urlPreviewQris" :alt="judulPreviewQris" class="mx-auto max-h-72 object-contain">
+                <img :src="urlPreviewQris" :alt="judulPreviewQris" class="mx-auto w-full max-h-56 object-contain sm:max-h-64">
             </div>
             <div class="mt-4 flex justify-end gap-2">
                 <a :href="urlPreviewQris" download="qris-rimbacamp.png" class="tombol-utama w-full text-xs">Unduh Gambar QRIS</a>

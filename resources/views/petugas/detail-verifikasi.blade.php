@@ -609,7 +609,7 @@
     {{-- Modal Input Pelunasan DP --}}
     @if ($dpBelumLunas)
         <div x-show="modalPelunasan" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/45 p-4 backdrop-blur-xs">
-            <div @click.outside="modalPelunasan = false" class="kartu flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.14)]">
+            <div @click.outside="modalPelunasan = false" class="kartu max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-2xl p-4 shadow-[0_18px_44px_rgba(15,40,25,0.14)] sm:w-full sm:p-6">
                 <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-6 py-4">
                     <div>
                         <h3 class="text-sm font-semibold text-[#102A1B]">Input Pelunasan DP</h3>
@@ -620,7 +620,7 @@
                     </button>
                 </div>
 
-                <form action="{{ route('petugas.verifikasi.pelunasan-dp', $penyewaan) }}" method="POST" enctype="multipart/form-data" class="space-y-4 overflow-y-auto p-6">
+                <form :action="aksiPelunasan" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
                     @method('PATCH')
 
@@ -666,7 +666,7 @@
 
     {{-- Modal Pratinjau Gambar Dokumen (mendukung Base64 Data URI tanpa terblokir browser) --}}
     <div x-show="modalGambar" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/60 p-4 backdrop-blur-xs">
-        <div @click.outside="modalGambar = false" class="kartu flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.18)]">
+        <div @click.outside="modalGambar = false" class="kartu max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-2xl p-4 shadow-[0_18px_44px_rgba(15,40,25,0.18)] sm:w-full sm:p-6">
             <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-5 py-3.5">
                 <h3 class="text-sm font-semibold text-[#102A1B]" x-text="gambarPreviewJudul"></h3>
                 <button type="button" @click="modalGambar = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
@@ -674,7 +674,7 @@
                 </button>
             </div>
             <div class="flex flex-1 items-center justify-center overflow-auto bg-[#F4F4F5] p-4">
-                <img :src="gambarPreviewUrl" :alt="gambarPreviewJudul" class="max-h-[70vh] rounded-lg object-contain">
+                <img :src="gambarPreviewUrl" :alt="gambarPreviewJudul" class="mx-auto w-full max-h-56 rounded-lg object-contain sm:max-h-64">
             </div>
             <div class="flex flex-col-reverse gap-2 border-t border-zinc-200 bg-white px-5 py-3 sm:flex-row sm:justify-end">
                 <button type="button" @click="modalGambar = false" class="tombol-garis w-full text-xs sm:w-auto">Tutup</button>

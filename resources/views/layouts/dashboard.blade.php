@@ -186,7 +186,7 @@
     </aside>
 
     {{-- Area konten utama di atas tonal surface #F6F8F5 --}}
-    <div class="min-w-0 overflow-x-clip lg:pl-[268px]">
+    <div class="min-w-0 max-w-full overflow-x-clip lg:pl-[268px]">
         {{-- Topbar ringan menyatu dengan surface --}}
         <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-emerald-950/[0.06] bg-[#F6F8F5]/85 px-4 backdrop-blur-md sm:gap-4 sm:px-8">
             <button

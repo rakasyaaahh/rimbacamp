@@ -196,7 +196,7 @@
 
     {{-- Modal Input Pelunasan DP --}}
     <div x-show="modalPelunasan" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/45 p-4 backdrop-blur-xs">
-        <div @click.outside="modalPelunasan = false" class="kartu flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.14)]">
+        <div @click.outside="modalPelunasan = false" class="kartu max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-2xl p-4 shadow-[0_18px_44px_rgba(15,40,25,0.14)] sm:w-full sm:p-6">
             <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-6 py-4">
                 <div>
                     <h3 class="text-sm font-semibold text-[#102A1B]">Input Pelunasan DP</h3>
@@ -207,7 +207,7 @@
                 </button>
             </div>
 
-            <form :action="aksiPelunasan" method="POST" enctype="multipart/form-data" class="space-y-4 overflow-y-auto p-6">
+            <form :action="aksiPelunasan" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 @method('PATCH')
 
@@ -237,7 +237,7 @@
 
                 <div>
                     <label for="antrean_settlement_proof" class="label-input">Unggah Bukti Pelunasan</label>
-                    <input type="file" id="antrean_settlement_proof" name="settlement_proof" accept="image/png,image/jpeg,image/webp" required class="kolom-input py-2 text-xs">
+                    <input type="file" id="antrean_settlement_proof" name="settlement_proof" accept="image/png,image/jpeg,image/webp" required class="kolom-input text-base sm:text-sm">
                     <p class="mt-1 text-xs text-zinc-500">JPG, PNG, atau WEBP maksimal 15 MB (otomatis dikompresi) (foto kwitansi/nota bila tunai atau screenshot transfer/QRIS).</p>
                 </div>
 

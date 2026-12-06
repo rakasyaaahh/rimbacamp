@@ -36,7 +36,7 @@
     enctype="multipart/form-data"
     novalidate
     data-custom-submit
-    class="grid gap-8 lg:grid-cols-12"
+    class="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-12"
     x-data="{
         metodeId: '{{ $metodeDefault }}',
         petaMetode: @js($petaMetode),
@@ -193,23 +193,23 @@
 
                     {{-- Detail Metode Pembayaran Terpilih --}}
                     <template x-if="metodeAktif">
-                        <div class="mt-4 rounded-xl border border-emerald-950/[0.07] bg-[#F6F8F5] p-4">
+                        <div class="mt-4 min-w-0 rounded-xl border border-emerald-950/[0.07] bg-[#F6F8F5] p-4">
                             {{-- Tampilan QRIS --}}
                             <template x-if="metodeAktif.type === 'qris'">
-                                <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+                                <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
                                     <div class="shrink-0">
                                         <template x-if="metodeAktif.qris_url">
-                                            <div class="rounded-lg border border-zinc-200 bg-white p-2">
-                                                <img :src="metodeAktif.qris_url" :alt="metodeAktif.name" class="h-32 w-32 object-contain">
+                                            <div class="mx-auto w-fit max-w-full rounded-lg border border-zinc-200 bg-white p-2">
+                                                <img :src="metodeAktif.qris_url" :alt="metodeAktif.name" class="mx-auto h-44 w-44 object-contain sm:h-52 sm:w-52">
                                             </div>
                                         </template>
                                         <template x-if="!metodeAktif.qris_url">
-                                            <div class="flex h-32 w-32 items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white text-center text-[11px] text-zinc-400">
+                                            <div class="mx-auto flex h-44 w-44 max-w-full items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white text-center text-[11px] text-zinc-400 sm:h-52 sm:w-52">
                                                 QRIS belum diunggah
                                             </div>
                                         </template>
                                     </div>
-                                    <div class="flex-1 space-y-2 text-sm">
+                                    <div class="min-w-0 flex-1 space-y-2 text-sm">
                                         <div>
                                             <p class="font-semibold text-zinc-900" x-text="metodeAktif.name"></p>
                                             <p class="text-xs text-zinc-500" x-show="metodeAktif.account_name">a.n. <span x-text="metodeAktif.account_name"></span></p>
@@ -309,7 +309,7 @@
                 {{-- Hasil pratinjau API NIK --}}
                 <div id="hasil-nik" class="mt-4 hidden overflow-hidden rounded-lg border">
                     <div id="kepala-hasil-nik" class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium"></div>
-                    <dl id="isi-hasil-nik" class="hidden grid-cols-2 gap-px bg-zinc-200 sm:grid-cols-3"></dl>
+                    <dl id="isi-hasil-nik" class="hidden grid-cols-1 gap-2.5 bg-zinc-200 sm:grid-cols-2"></dl>
                 </div>
             </div>
 
@@ -379,19 +379,19 @@
                 </div>
 
                 <dl class="mt-5 space-y-2.5 text-sm">
-                    <div class="flex justify-between">
+                    <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                         <dt class="text-zinc-500">Total unit &amp; durasi</dt>
                         <dd class="text-zinc-900 tabular-nums">{{ ($daftarItemCheckout ?? collect())->sum('jumlah') ?: $jumlah }} unit &middot; {{ $durasiHari }} hari</dd>
                     </div>
-                    <div class="flex justify-between" x-show="metodeAktif">
+                    <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between" x-show="metodeAktif">
                         <dt class="text-zinc-500">Metode bayar</dt>
                         <dd class="font-medium text-zinc-900" x-text="metodeAktif?.name"></dd>
                     </div>
-                    <div class="flex justify-between border-t border-zinc-200 pt-3">
+                    <div class="flex flex-col gap-1 border-t border-zinc-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
                         <dt class="font-medium text-zinc-900">Total sewa</dt>
                         <dd class="font-semibold text-zinc-900 tabular-nums">@rupiah($totalHarga)</dd>
                     </div>
-                    <div class="flex items-center justify-between rounded-lg bg-[#14532D] px-4 py-3 text-white">
+                    <div class="flex flex-col gap-1 rounded-lg bg-[#14532D] px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between">
                         <dt class="text-sm">Bayar sekarang</dt>
                         <dd id="bayar-sekarang" class="text-lg font-semibold tabular-nums">@rupiah(old('tipe_pembayaran') === 'dp' ? $totalHarga * 0.5 : $totalHarga)</dd>
                     </div>
@@ -427,7 +427,7 @@
 
     {{-- Modal Perbesar Kode QRIS --}}
     <div x-show="modalQris" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/55 p-4 backdrop-blur-xs">
-        <div @click.outside="modalQris = false" class="kartu max-h-[90dvh] w-full max-w-sm overflow-y-auto p-5 text-center shadow-[0_18px_44px_rgba(15,40,25,0.18)]">
+        <div @click.outside="modalQris = false" class="kartu max-h-[88dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl p-4 text-center shadow-[0_18px_44px_rgba(15,40,25,0.18)] sm:w-full sm:max-w-lg sm:p-6">
             <div class="flex items-center justify-between pb-3">
                 <h3 class="text-sm font-semibold text-[#102A1B]" x-text="metodeAktif?.name"></h3>
                 <button type="button" @click="modalQris = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
@@ -447,7 +447,7 @@
 
 {{-- Modal Pernyataan dan Ketentuan Pelanggan --}}
 <div id="modal-pernyataan" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07150D]/50 p-3 backdrop-blur-xs sm:p-4" role="dialog" aria-modal="true" aria-labelledby="judul-modal-pernyataan">
-    <div class="kartu flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.18)]">
+        <div class="kartu flex max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-2xl flex-col overflow-y-auto rounded-2xl p-4 shadow-[0_18px_44px_rgba(15,40,25,0.18)] sm:w-full sm:p-6">
         <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-4 py-3.5 sm:px-6 sm:py-4">
             <div class="flex items-center gap-2.5">
                 <x-ikon nama="tameng" kelas="h-5 w-5 text-[#14532D]" />

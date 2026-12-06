@@ -106,14 +106,14 @@
 
     {{-- Modal Tambah/Edit Paket Sewa --}}
     <div x-show="modalTerbuka" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#07150D]/45 p-4 backdrop-blur-xs">
-        <div @click.outside="modalTerbuka = false" class="kartu flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden shadow-[0_18px_44px_rgba(15,40,25,0.14)]">
+        <div @click.outside="modalTerbuka = false" class="kartu max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-2xl p-4 shadow-[0_18px_44px_rgba(15,40,25,0.14)] sm:w-full sm:p-6">
             <div class="flex items-center justify-between border-b border-emerald-950/[0.06] px-6 py-4">
                 <h3 class="text-sm font-semibold text-[#102A1B]" x-text="modeEdit ? 'Edit Paket Sewa' : 'Tambah Paket Sewa'"></h3>
                 <button type="button" @click="modalTerbuka = false" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#667D6F] transition-colors duration-200 hover:bg-[#F2F6F1] hover:text-[#102A1B]">
                     <x-ikon nama="silang" kelas="h-4 w-4" />
                 </button>
             </div>
-            <form :action="aksiUrl" method="POST" enctype="multipart/form-data" class="space-y-4 overflow-y-auto p-6">
+            <form :action="aksiUrl" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <template x-if="modeEdit">
                     <input type="hidden" name="_method" value="PUT">
@@ -139,14 +139,14 @@
                     </div>
                     <div class="space-y-2">
                         <template x-for="(item, idx) in itemAlat" :key="idx">
-                            <div class="flex items-center gap-2">
-                                <select :name="`item_alat[${idx}][alat_id]`" x-model="item.alat_id" required class="kolom-input flex-1">
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                <select :name="`item_alat[${idx}][alat_id]`" x-model="item.alat_id" required class="kolom-input min-w-0 flex-1">
                                     <option value="">Pilih alat camping</option>
                                     @foreach ($daftarAlat as $alat)
                                         <option value="{{ $alat->id }}">{{ $alat->nama_alat }}</option>
                                     @endforeach
                                 </select>
-                                <input type="number" :name="`item_alat[${idx}][jumlah_dalam_paket]`" x-model="item.jumlah_dalam_paket" min="1" required class="kolom-input w-20 text-center" placeholder="Qty">
+                                <input type="number" :name="`item_alat[${idx}][jumlah_dalam_paket]`" x-model="item.jumlah_dalam_paket" min="1" required class="kolom-input w-full text-center sm:w-20" placeholder="Qty">
                                 <button type="button" @click="hapusBarisAlat(idx)" class="rounded-lg p-2 text-zinc-400 hover:bg-red-50 hover:text-red-700" title="Hapus baris">
                                     <x-ikon nama="silang" kelas="h-4 w-4" />
                                 </button>
@@ -156,7 +156,7 @@
                 </div>
                 <div>
                     <label class="label-input">Foto Paket (Opsional)</label>
-                    <input type="file" name="gambar" accept="image/png,image/jpeg,image/webp" class="kolom-input">
+                    <input type="file" name="gambar" accept="image/png,image/jpeg,image/webp" class="kolom-input text-base sm:text-sm">
                 </div>
                 <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                     <button type="button" @click="modalTerbuka = false" class="tombol-garis w-full sm:w-auto">Batal</button>

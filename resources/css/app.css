@@ -50,7 +50,7 @@
     }
 
     .kolom-input {
-        @apply w-full rounded-xl border border-[#D2E0D6] bg-[#FBFCFB] px-3.5 py-2.5 text-sm text-[#102A1B] placeholder:text-[#7E9285] hover:border-[#B1CBB9] focus:border-[#14532D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14532D]/15;
+        @apply w-full min-w-0 rounded-xl border border-[#D2E0D6] bg-[#FBFCFB] px-3.5 py-2.5 text-base text-[#102A1B] placeholder:text-[#7E9285] hover:border-[#B1CBB9] focus:border-[#14532D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14532D]/15 sm:text-sm;
         transition: border-color 220ms var(--ease-card), background-color 220ms var(--ease-card), box-shadow 220ms var(--ease-card);
     }
 

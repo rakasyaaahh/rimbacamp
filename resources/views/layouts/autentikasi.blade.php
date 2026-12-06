@@ -53,7 +53,7 @@
         </aside>
 
         {{-- Panel kanan: area bertekstur topografi halus + kartu form Material 3 + footer --}}
-        <main class="relative flex flex-1 flex-col justify-between overflow-hidden px-5 py-6 sm:px-10 sm:py-8 lg:px-12">
+        <main class="relative flex min-w-0 flex-1 flex-col justify-between overflow-x-clip px-5 py-6 sm:px-10 sm:py-8 lg:px-12">
             {{-- Pola SVG garis kontur peta topografi gunung halus (opasitas ~4%) --}}
             <svg
                 aria-hidden="true"

@@ -50,7 +50,7 @@
     action="{{ route('petugas.offline.store') }}"
     method="POST"
     enctype="multipart/form-data"
-    class="grid gap-6 lg:grid-cols-12 lg:gap-8"
+    class="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8"
     x-data="{
         modePelanggan: '{{ old('mode_pelanggan', 'baru') }}',
         cariPelanggan: '',
@@ -382,7 +382,7 @@
 
                 <div>
                     <label for="foto_ktp_jaminan" class="label-input">Upload Foto KTP (Opsional jika KTP fisik sudah diverifikasi)</label>
-                    <input type="file" id="foto_ktp_jaminan" name="foto_ktp_jaminan" accept="image/png,image/jpeg,image/webp" class="kolom-input py-2 text-xs">
+                    <input type="file" id="foto_ktp_jaminan" name="foto_ktp_jaminan" accept="image/png,image/jpeg,image/webp" class="kolom-input text-base sm:text-sm">
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -450,7 +450,7 @@
                         Upload Bukti Pembayaran
                         <span class="font-normal text-zinc-500" x-text="metodeAktif?.type === 'cash' ? '(Opsional untuk Tunai di Toko)' : '(Foto/Screenshot Transfer atau QRIS)'"></span>
                     </label>
-                    <input type="file" id="offline_bukti_bayar" name="bukti_bayar" accept="image/png,image/jpeg,image/webp" class="kolom-input py-2 text-xs">
+                    <input type="file" id="offline_bukti_bayar" name="bukti_bayar" accept="image/png,image/jpeg,image/webp" class="kolom-input text-base sm:text-sm">
                 </div>
             </div>
         </section>

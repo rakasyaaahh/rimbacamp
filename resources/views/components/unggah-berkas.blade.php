@@ -1,18 +1,19 @@
 @props(['nama', 'label', 'keterangan' => null, 'wajib' => true])
 
+
 {{-- Dropzone unggah berkas dengan pratinjau --}}
-<div>
+<div class="w-full min-w-0 max-w-full overflow-hidden">
     <span class="label-input">{{ $label }}</span>
     <label @class([
-        'group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center transition hover:border-[#14532D] hover:bg-zinc-50',
+        'group flex w-full max-w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed px-4 py-6 text-center transition hover:border-[#14532D] hover:bg-zinc-50',
         'border-red-300 bg-red-50/40' => $errors->has($nama),
         'border-zinc-300 bg-zinc-50/70' => ! $errors->has($nama),
     ])>
-        <img data-pratinjau-gambar class="hidden max-h-44 rounded-lg border border-zinc-200 object-contain" alt="Pratinjau {{ $label }}">
+        <img data-pratinjau-gambar class="hidden w-full max-h-56 max-w-full rounded-lg border border-zinc-200 object-contain mx-auto sm:max-h-64" alt="Pratinjau {{ $label }}">
         <span data-pratinjau-ikon class="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition group-hover:border-[#14532D]/30 group-hover:text-[#14532D]">
             <x-ikon nama="unggah" kelas="h-4 w-4" />
         </span>
-        <span data-pratinjau-nama class="text-sm font-medium text-zinc-700">Klik untuk memilih gambar</span>
+        <span data-pratinjau-nama class="block max-w-full truncate text-sm font-medium text-zinc-700">Klik untuk memilih gambar</span>
         <span class="text-xs text-zinc-500">JPG, PNG, atau WEBP, maksimal 15 MB (otomatis dikompresi)</span>
         <input type="file" name="{{ $nama }}" accept="image/png,image/jpeg,image/webp" @required($wajib) class="sr-only" data-pratinjau>
     </label>
